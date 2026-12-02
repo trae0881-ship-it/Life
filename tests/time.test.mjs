@@ -8,6 +8,12 @@ test("resolves a normal IANA wall time to a stable UTC instant", () => {
   assert.equal(result.resolvedOffset, "+05:30");
 });
 
+test("resolves second-precision birth times without rounding to a minute", () => {
+  const result = resolveBirthInput({ localDate: "2000-01-01", localTime: "12:00:37", timeZone: "Asia/Kolkata", latitude: 19.07, longitude: 72.87 });
+  assert.equal(result.instant.toISOString(), "2000-01-01T06:30:37.000Z");
+  assert.throws(() => resolveBirthInput({ localDate: "2000-01-01", localTime: "12:00:60", timeZone: "Asia/Kolkata", latitude: 19.07, longitude: 72.87 }), (error) => error instanceof InputError && error.code === "UNSUPPORTED_DATE");
+});
+
 test("chart display name is optional but bounded when supplied", () => {
   const birth = { localDate: "2000-01-01", localTime: "12:00", timeZone: "Etc/UTC", latitude: 0, longitude: 0 };
   assert.doesNotThrow(() => resolveBirthInput(birth));

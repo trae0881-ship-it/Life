@@ -23,13 +23,19 @@ export const KP_SIGN_LORDS = ["Mars", "Venus", "Mercury", "Moon", "Sun", "Mercur
 const NODE_NAMES = new Set(["Rahu", "Ketu"]);
 
 const NAKSHATRA_SPAN = 360 / 27; // 13°20'
-const wrap = (value: number) => ((value % 360) + 360) % 360;
+const wrap = (value: number) => {
+  const wrapped = value % 360;
+  return wrapped === 0 ? 0 : wrapped < 0 ? wrapped + 360 : wrapped;
+};
 const round = (value: number, places = 6) => Number(value.toFixed(places));
 
 export type KpLordChain = {
   longitude: number;
   sign: string;
   signIndex: number;
+  degrees: number;
+  minutes: number;
+  seconds: number;
   signLord: string;
   nakshatra: { name: string; index: number; lord: string; pada: number; startDegrees: number; spanDegrees: number };
   sub: { lord: KpLord; index: number; startDegrees: number; spanDegrees: number };
@@ -46,24 +52,30 @@ export function calculateKpLordChain(siderealLongitude: number): KpLordChain {
     throw new InputError("KP lord chain requires a finite sidereal longitude.", "INVALID_KP_LONGITUDE");
   }
   const longitude = wrap(siderealLongitude);
-  const signIndex = Math.min(11, Math.floor((longitude + 1e-10) / 30));
-  const nakshatraIndex = Math.min(26, Math.floor((longitude + 1e-10) / NAKSHATRA_SPAN));
+  const signIndex = Math.min(11, Math.floor(longitude / 30));
+  const nakshatraIndex = Math.min(26, Math.floor(longitude / NAKSHATRA_SPAN));
   const withinNakshatra = longitude - nakshatraIndex * NAKSHATRA_SPAN;
   const starLordIndex = nakshatraIndex % 9;
+  const signDegrees = longitude - signIndex * 30;
+  const totalSeconds = signDegrees * 3600;
 
-  const sub = splitVimshottari(withinNakshatra, NAKSHATRA_SPAN, starLordIndex);
-  const subSub = splitVimshottari(sub.offset, sub.span, sub.index);
+  const starStart = nakshatraIndex * NAKSHATRA_SPAN;
+  const sub = splitVimshottari(longitude, starStart, NAKSHATRA_SPAN, starLordIndex);
+  const subSub = splitVimshottari(longitude, starStart + sub.start, sub.span, sub.index);
 
   return {
     longitude,
     sign: KP_SIGNS[signIndex],
     signIndex,
+    degrees: Math.floor(totalSeconds / 3600),
+    minutes: Math.floor((totalSeconds % 3600) / 60),
+    seconds: Math.min(59.999999, round(totalSeconds % 60, 6)),
     signLord: KP_SIGN_LORDS[signIndex],
     nakshatra: {
       name: KP_NAKSHATRAS[nakshatraIndex],
       index: nakshatraIndex,
       lord: KP_VIMSHOTTARI_LORDS[starLordIndex],
-      pada: Math.min(4, Math.floor((withinNakshatra + 1e-10) / (NAKSHATRA_SPAN / 4)) + 1),
+      pada: Math.min(4, Math.floor(withinNakshatra / (NAKSHATRA_SPAN / 4)) + 1),
       startDegrees: round(nakshatraIndex * NAKSHATRA_SPAN),
       spanDegrees: round(NAKSHATRA_SPAN),
     },
@@ -72,25 +84,31 @@ export function calculateKpLordChain(siderealLongitude: number): KpLordChain {
   };
 }
 
-function splitVimshottari(offsetWithinParent: number, parentSpan: number, startLordIndex: number) {
-  let cursor = 0;
+function splitVimshottari(position: number, parentStart: number, parentSpan: number, startLordIndex: number) {
+  let elapsedYears = 0;
   for (let step = 0; step < 9; step++) {
     const index = (startLordIndex + step) % 9;
-    const span = (KP_VIMSHOTTARI_YEARS[index] / 120) * parentSpan;
+    const start = (parentSpan * elapsedYears) / 120;
+    elapsedYears += KP_VIMSHOTTARI_YEARS[index];
+    const span = (parentSpan * KP_VIMSHOTTARI_YEARS[index]) / 120;
     const isLast = step === 8;
-    // Segment is [start, end): a longitude exactly on a boundary belongs to the
-    // segment that starts there. The epsilon is applied to the offset so an
-    // accumulated floating-point overshoot does not steal the boundary value.
-    if (offsetWithinParent + 1e-9 < cursor + span || isLast) {
-      return { index, start: cursor, span, offset: Math.max(0, offsetWithinParent - cursor) };
+    // Segment is [start, end): a boundary belongs to the following lord. Avoid
+    // an epsilon here because it would also move representable values just
+    // before a boundary into that following segment.
+    if (position < parentStart + (parentSpan * elapsedYears) / 120 || isLast) {
+      return { index, start, span, offset: Math.max(0, position - (parentStart + start)) };
     }
-    cursor += span;
   }
   // Unreachable: the loop always returns on the final iteration.
   return { index: startLordIndex, start: 0, span: parentSpan, offset: 0 };
 }
 
-export type KpPlanetInput = { name: string; longitude: number };
+export type KpPlanetInput = {
+  name: string;
+  longitude: number;
+  retrograde?: boolean | null;
+  combustion?: boolean | null;
+};
 export type KpSignifications = {
   occupied: number[];
   owned: number[];
@@ -99,6 +117,12 @@ export type KpSignifications = {
   dispositorOccupied: number[];
   dispositorOwned: number[];
   houses: number[];
+};
+
+export type KpSignificationEvidence = {
+  house: number;
+  rule: "planet-in-star-of-occupant" | "occupant" | "planet-in-star-of-owner" | "owner" | "node-dispositor";
+  relatedPlanet: string;
 };
 
 export type KpCusp = KpLordChain & { house: number; signifiedBy: string[] };
@@ -122,6 +146,10 @@ export function calculateKpAstrology(input: { planets: KpPlanetInput[]; cusps: n
   }
 
   const cusps = input.cusps.map((longitude, index) => ({ house: index + 1, ...calculateKpLordChain(longitude) }));
+  const cuspSpans = cusps.map((cusp, index) => wrap(cusps[(index + 1) % 12].longitude - cusp.longitude));
+  if (cuspSpans.some((span) => span <= 1e-8) || Math.abs(cuspSpans.reduce((sum, span) => sum + span, 0) - 360) > 1e-8) {
+    throw new InputError("KP Placidus cusps must be distinct and in zodiac order.", "INVALID_KP_CUSP_ORDER");
+  }
 
   const houseOf = (longitude: number) => {
     const target = wrap(longitude);
@@ -162,7 +190,24 @@ export function calculateKpAstrology(input: { planets: KpPlanetInput[]; cusps: n
       dispositorOwned,
       houses: [...new Set([...occupied, ...owned, ...starLordOccupied, ...starLordOwned, ...dispositorOccupied, ...dispositorOwned])].sort((a, b) => a - b),
     };
-    return { name: planet.name, ...chain, house: occupied[0], significations };
+    return {
+      name: planet.name,
+      ...chain,
+      retrograde: planet.retrograde ?? null,
+      combustion: planet.combustion ?? null,
+      house: occupied[0],
+      houseOwnership: owned,
+      occupiedHouse: occupied[0],
+      significations,
+      significationEvidence: [
+        ...starLordOccupied.map((house) => ({ house, rule: "planet-in-star-of-occupant" as const, relatedPlanet: chain.nakshatra.lord })),
+        ...occupied.map((house) => ({ house, rule: "occupant" as const, relatedPlanet: planet.name })),
+        ...starLordOwned.map((house) => ({ house, rule: "planet-in-star-of-owner" as const, relatedPlanet: chain.nakshatra.lord })),
+        ...owned.map((house) => ({ house, rule: "owner" as const, relatedPlanet: planet.name })),
+        ...dispositorOccupied.map((house) => ({ house, rule: "node-dispositor" as const, relatedPlanet: dispositor! })),
+        ...dispositorOwned.map((house) => ({ house, rule: "node-dispositor" as const, relatedPlanet: dispositor! })),
+      ],
+    };
   });
 
   const signifiedBy = (house: number) =>

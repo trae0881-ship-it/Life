@@ -42,13 +42,14 @@ function availableSections(result: Record<string, unknown>): string[] {
   if (isRecord(result.transits)) sections.push("transits");
   if (isRecord(result.panchanga)) sections.push("panchanga");
   if (isRecord(result.kp)) sections.push("kp");
+  if (isRecord(result.kpReport) && result.kpReport.status === "COMPLETE") sections.push("kpCompleteReport");
   return sections;
 }
 
 function calculationConvention(result: Record<string, unknown>): string[] {
   const settings = result.settings;
   if (!isRecord(settings)) return [];
-  return ["ayanamsa", "houseSystem", "node"]
+  return ["ayanamsa", "houseSystem", "node", "kpAyanamsa", "kpHouseSystem", "kpNodeMode"]
     .map((key) => settings[key])
     .filter((value): value is string => typeof value === "string" && value.length > 0);
 }

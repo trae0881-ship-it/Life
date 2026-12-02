@@ -141,13 +141,20 @@ export function calculateDivisionalLongitude(longitude: number, division: number
   };
 }
 
-export function calculateVimshottariDasha(moonSiderealLongitude: number, birthInstant: Date) {
+export function calculateVimshottariDasha(
+  moonSiderealLongitude: number,
+  birthInstant: Date,
+  options: { strictNakshatraBoundaries?: boolean } = {},
+) {
   if (!Number.isFinite(moonSiderealLongitude) || !(birthInstant instanceof Date) || !Number.isFinite(birthInstant.getTime())) {
     throw new InputError("Vimshottari requires a finite Moon longitude and valid birth instant.", "INVALID_DASHA_INPUT");
   }
-  const longitude = wrap(moonSiderealLongitude);
+  const longitudeRemainder = moonSiderealLongitude % 360;
+  const longitude = options.strictNakshatraBoundaries
+    ? (longitudeRemainder === 0 ? 0 : longitudeRemainder < 0 ? longitudeRemainder + 360 : longitudeRemainder)
+    : wrap(moonSiderealLongitude);
   const segment = 360 / 27;
-  const nakshatraIndex = Math.min(26, Math.floor((longitude + 1e-10) / segment));
+  const nakshatraIndex = Math.min(26, Math.floor((longitude + (options.strictNakshatraBoundaries ? 0 : 1e-10)) / segment));
   const fractionElapsed = Math.max(0, Math.min(1, (longitude - nakshatraIndex * segment) / segment));
   const lordIndex = nakshatraIndex % 9;
   const startingLord = nakshatraLords[lordIndex];
@@ -167,7 +174,9 @@ export function calculateVimshottariDasha(moonSiderealLongitude: number, birthIn
       const subLordIndex = (sequenceIndex + offset) % 9;
       const subLord = nakshatraLords[subLordIndex];
       const subStart = subCursor;
-      const subEnd = subStart + (years * dashaYears[subLordIndex] / 120) * VIMSHOTTARI_YEAR_DAYS * DAY_MS;
+      const subEnd = offset === 8
+        ? end
+        : subStart + (years * dashaYears[subLordIndex] / 120) * VIMSHOTTARI_YEAR_DAYS * DAY_MS;
       subCursor = subEnd;
       if (subEnd > birthInstant.getTime() && subStart < horizon) {
         const pratyantardashas = [];

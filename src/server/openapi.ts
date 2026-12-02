@@ -112,7 +112,7 @@ export const LIFE_OPENAPI = {
           fullName: { type: "string", maxLength: 120 },
           birthPlace: { type: "string", maxLength: 160 },
           localDate: { type: "string", format: "date" },
-          localTime: { type: "string", pattern: "^([01]\\d|2[0-3]):[0-5]\\d$" },
+          localTime: { type: "string", pattern: "^([01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d)?$" },
           timeZone: { type: "string", description: "IANA timezone identifier." },
           latitude: { type: "number", minimum: -90, maximum: 90 },
           longitude: { type: "number", minimum: -180, maximum: 180 },

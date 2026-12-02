@@ -79,12 +79,12 @@ export function resolveBirthInput(input: BirthInput) {
   if (input.coordinateSource !== undefined && !["birth-record", "gazetteer", "manual-unknown"].includes(input.coordinateSource)) {
     throw new InputError("Choose a supported coordinate source.", "INVALID_COORDINATE_SOURCE");
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.localDate) || !/^\d{2}:\d{2}$/.test(input.localTime)) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.localDate) || !/^\d{2}:\d{2}(?::\d{2})?$/.test(input.localTime)) {
     throw new InputError("Enter a valid birth date and time.", "INVALID_DATE_TIME");
   }
   const [year, month, day] = input.localDate.split("-").map(Number);
-  const [hour, minute] = input.localTime.split(":").map(Number);
-  if (year < 1800 || year > 2399 || month < 1 || month > 12 || hour > 23 || minute > 59) {
+  const [hour, minute, second = 0] = input.localTime.split(":").map(Number);
+  if (year < 1800 || year > 2399 || month < 1 || month > 12 || hour > 23 || minute > 59 || second > 59) {
     throw new InputError("This first release supports dates from 1800 through 2399 and valid 24-hour times.", "UNSUPPORTED_DATE");
   }
   const calendarCheck = new Date(0);
@@ -98,10 +98,10 @@ export function resolveBirthInput(input: BirthInput) {
     throw new InputError("Latitude must be between −90 and 90; longitude between −180 and 180.", "INVALID_COORDINATES");
   }
 
-  const target: WallTime = { year, month, day, hour, minute, second: 0 };
+  const target: WallTime = { year, month, day, hour, minute, second };
   const wallAsUtc = new Date(0);
   wallAsUtc.setUTCFullYear(year, month - 1, day);
-  wallAsUtc.setUTCHours(hour, minute, 0, 0);
+  wallAsUtc.setUTCHours(hour, minute, second, 0);
   const naiveMs = wallAsUtc.getTime();
   const offsets = new Set<number>();
   let formatter: Intl.DateTimeFormat;

@@ -15,6 +15,7 @@ import { birthFormValues, canSubmitBirthForm, hasChartCalculationInputs, validat
 import { isLanguage, translate, type Language } from "@/presentation/language";
 import { readLanguagePreference, writeLanguagePreference } from "@/presentation/language-preference";
 import { resultCopy } from "@/presentation/result-copy";
+import type { KpReport as CalculationKpReport } from "../calculation/kp-report.ts";
 import { birthplaceFormFields, manualLocationEditSource } from "@/presentation/location-selection";
 import { currentDashaSummary } from "@/calculation/dasha-summary";
 import { analysisReadiness } from "@/calculation/analysis-readiness";
@@ -43,6 +44,8 @@ type Chart = {
   planetaryAspects: Aspects;
   yogasAndDoshas: YogaFinding[];
   kp: Kp | null;
+  kpUnavailableReason?: string | null;
+  kpReport?: KpReport | null;
   provenance: { resultHash: string; timezoneDatabaseVersion: string; engineVersion: string; status: string; fullyVerified: boolean; independentReferenceValidation: string; limitations: string[] };
   savedChartId?: string;
   savedChartProfileId?: string | null;
@@ -58,9 +61,10 @@ type Dignity = { name: string; sign: string; signIndex: number; degreesInSign: n
 type Aspects = { convention: string; details: { name: string; house: number; aspectsHouses: number[]; aspectsPlanets: string[] }[] };
 type YogaFinding = { id: string; name: string; category: "yoga" | "dosha"; present: boolean; rule: string; planets: string[]; detail?: string };
 type KpChain = { longitude: number; sign: string; signIndex: number; signLord: string; nakshatra: { name: string; index: number; lord: string; pada: number; startDegrees: number; spanDegrees: number }; sub: { lord: string; index: number; startDegrees: number; spanDegrees: number }; subSub: { lord: string; index: number; startDegrees: number; spanDegrees: number } };
-type KpPlanet = KpChain & { name: string; house: number; significations: { occupied: number[]; owned: number[]; starLordOccupied: number[]; starLordOwned: number[]; dispositorOccupied: number[]; dispositorOwned: number[]; houses: number[] } };
+type KpPlanet = KpChain & { name: string; house: number; significations: { occupied: number[]; owned: number[]; starLordOccupied: number[]; starLordOwned: number[]; dispositorOccupied: number[]; dispositorOwned: number[]; houses: number[] }; significationEvidence: { house: number; rule: string; relatedPlanet: string }[] };
 type KpCusp = KpChain & { house: number; signifiedBy: string[] };
 type Kp = { system: string; ayanamsa: string; houseSystem: string; ayanamsaValue: number; convention: Record<string, string>; planets: KpPlanet[]; cusps: KpCusp[] };
+type KpReport = CalculationKpReport;
 const houseShort: Record<string, string> = { Sun: "Su", Moon: "Mo", Mercury: "Me", Venus: "Ve", Mars: "Ma", Jupiter: "Ju", Saturn: "Sa", Uranus: "Ur", Neptune: "Ne", Pluto: "Pl", "Mean node": "Rm", "True node": "Rt", "Mean Ketu": "Km", "True Ketu": "Kt" };
 
 export default function ChartStudioWorkspace() {
@@ -519,7 +523,7 @@ function KpSection({ chart, language, savedChartId }: { chart: Chart; language: 
   const r = (key: Parameters<typeof resultCopy>[1]) => resultCopy(language, key);
   if (!chart.kp) return <section className="card positions-card" id="kp">
     <div className="card-head"><div><div className="section-index">KP</div><h2>{r("results.kpTitle")}</h2></div><span className="table-count">{translate(language, "overview.unavailable")}</span></div>
-    <p className="empty-result" role="status">{r("results.kpUnavailable")}</p>
+    <p className="empty-result" role="status">{chart.kpUnavailableReason || r("results.kpUnavailable")}</p>
   </section>;
   const ascendant = chart.kp.cusps.find((cusp) => cusp.house === 1);
   const moon = chart.kp.planets.find((planet) => planet.name === "Moon");
@@ -539,10 +543,28 @@ function KpSection({ chart, language, savedChartId }: { chart: Chart; language: 
   ];
   return <section className="card positions-card" id="kp">
     <div className="card-head"><div><div className="section-index">KP</div><h2>{r("results.kpTitle")}</h2></div><button className="report-print-control" type="button" onClick={() => printReport("kp")}>Print / save as PDF</button></div>
+    <p>KP settings: {chart.kp.ayanamsa} ayanamsa ({chart.kp.ayanamsaValue.toFixed(6)}°), {chart.kp.houseSystem} houses, True Node (Ketu exactly opposite).</p>
     <div className="kp-ruling-planets"><b>Ruling planets at birth</b><span>{rulingPlanets.length ? rulingPlanets.join(" · ") : "—"}</span></div>
-    <div className="table-scroll"><table><thead><tr><th>{r("results.body")}</th><th>{r("results.sign")}</th><th>{r("results.signLord")}</th><th>{r("results.starLord")}</th><th>{r("results.subLord")}</th><th>{r("results.subSubLord")}</th><th>{r("results.houseColumn")}</th><th>{r("results.signifies")}</th></tr></thead><tbody>{chart.kp.planets.map((planet) => <tr key={planet.name}><td>{planet.name}</td><td>{planet.sign}</td><td>{planet.signLord}</td><td>{planet.nakshatra.name} · {planet.nakshatra.lord}</td><td>{planet.sub.lord}</td><td>{planet.subSub.lord}</td><td>H{String(planet.house).padStart(2, "0")}</td><td>{planet.significations.houses.map((house) => `H${house}`).join(" · ") || "—"}</td></tr>)}</tbody></table></div>
-    <div className="table-scroll"><table><thead><tr><th>{r("results.cusp")}</th><th>{r("results.sign")}</th><th>{r("results.signLord")}</th><th>{r("results.starLord")}</th><th>{r("results.subLord")}</th><th>{r("results.subSubLord")}</th><th>{r("results.signifiedBy")}</th></tr></thead><tbody>{chart.kp.cusps.map((cusp) => <tr key={cusp.house}><td>H{String(cusp.house).padStart(2, "0")}</td><td>{cusp.sign}</td><td>{cusp.signLord}</td><td>{cusp.nakshatra.name} · {cusp.nakshatra.lord}</td><td>{cusp.sub.lord}</td><td>{cusp.subSub.lord}</td><td>{cusp.signifiedBy.join(" · ") || "—"}</td></tr>)}</tbody></table></div>
+    <div className="table-scroll"><table><thead><tr><th>{r("results.body")}</th><th>Longitude</th><th>{r("results.sign")}</th><th>{r("results.signLord")}</th><th>{r("results.starLord")}</th><th>{r("results.subLord")}</th><th>{r("results.subSubLord")}</th><th>{r("results.houseColumn")}</th><th>{r("results.signifies")}</th><th>Signification evidence</th></tr></thead><tbody>{chart.kp.planets.map((planet) => <tr key={planet.name}><td>{planet.name}</td><td>{planet.longitude.toFixed(6)}°</td><td>{planet.sign}</td><td>{planet.signLord}</td><td>{planet.nakshatra.name} · {planet.nakshatra.lord}</td><td>{planet.sub.lord}</td><td>{planet.subSub.lord}</td><td>H{String(planet.house).padStart(2, "0")}</td><td>{planet.significations.houses.map((house) => `H${house}`).join(" · ") || "—"}</td><td>{planet.significationEvidence.map((item) => `H${item.house}: ${item.rule} → ${item.relatedPlanet}`).join("; ") || "—"}</td></tr>)}</tbody></table></div>
+    <div className="table-scroll"><table><thead><tr><th>{r("results.cusp")}</th><th>Longitude</th><th>{r("results.sign")}</th><th>{r("results.signLord")}</th><th>{r("results.starLord")}</th><th>{r("results.subLord")}</th><th>{r("results.subSubLord")}</th><th>{r("results.signifiedBy")}</th></tr></thead><tbody>{chart.kp.cusps.map((cusp) => <tr key={cusp.house}><td>H{String(cusp.house).padStart(2, "0")}</td><td>{cusp.longitude.toFixed(6)}°</td><td>{cusp.sign}</td><td>{cusp.signLord}</td><td>{cusp.nakshatra.name} · {cusp.nakshatra.lord}</td><td>{cusp.sub.lord}</td><td>{cusp.subSub.lord}</td><td>{cusp.signifiedBy.join(" · ") || "—"}</td></tr>)}</tbody></table></div>
     <div className="kp-interpretation"><div className="card-head"><div><div className="section-index">HOUSE THEMES</div><h2>KP house themes</h2></div></div><div className="kp-interpretation-grid">{chart.kp.cusps.map((cusp) => <article key={cusp.house}><b>House {cusp.house} · {houseThemes[cusp.house - 1]}</b><span>Sub-lord: {cusp.sub.lord}</span><span>Significators: {cusp.signifiedBy.join(" · ") || "—"}</span></article>)}</div></div>
+    {chart.kpReport?.status === "COMPLETE" && <>
+      {chart.kpReport.vimshottariDasha && <p>KP Vimshottari is calculated from the KP Moon at {chart.kpReport.vimshottariDasha.birthMoon.longitude.toFixed(6)}° sidereal longitude; it is separate from the selected-chart Dasha. Reference and outcome validation has not been completed.</p>}
+      {chart.kpReport.calculationMetadata.warnings?.map((warning) => <p key={warning} className="muted">{warning}</p>)}
+      <div className="kp-interpretation"><div className="card-head"><div><div className="section-index">KP LIFE ANALYSIS</div><h2>Life predictions and KP periods</h2></div></div><div className="kp-interpretation-grid">{chart.kpReport.lifeSections.map((section) => <article key={section.key}>
+        <b>{section.title} · {section.status}</b>
+        <span>{section.interpretation}</span>
+        <span>{section.reasoning}</span>
+        <span>Evidence quality: {section.evidenceQuality}; relevant cusps: {section.relevantCusps.map((cusp) => `H${cusp.house} sub ${cusp.subLord} (star ${cusp.starLord}; signifies ${cusp.significators.join(", ") || "none"})`).join(" · ") || "none available"}.</span>
+        <span>Supporting significators: {section.supportingSignificators.map((item) => `${item.planet} H${item.houses.join("/")}: ${item.evidence || "house connection"}`).join(" · ") || "none established"}.</span>
+        <span>Contradicting significators: {section.contradictingSignificators.join(", ") || "not configured by a validated rule"}.</span>
+        <span>Relevant periods: {section.periods.length ? section.periods.map((period) => `${period.mahadasha}/${period.bhukti}/${period.antara} (${period.start.slice(0, 10)}–${period.end.slice(0, 10)})`).join(" · ") : "No sufficiently supported period identified"}.</span>
+        <span>Uncertainty: {section.uncertainty}</span>
+      </article>)}</div></div>
+      <div className="kp-interpretation"><div className="card-head"><div><div className="section-index">KP DASHA TIMELINE</div><h2>Past, current and upcoming periods</h2></div></div><div className="table-scroll"><table><thead><tr><th>Period</th><th>Dates</th><th>Dasha / Bhukti / Antara</th><th>Life themes</th></tr></thead><tbody>{chart.kpReport.lifeTimeline.map((period, index) => <tr key={`${period.start}-${index}`}><td>{period.period}</td><td>{period.start.slice(0, 10)}–{period.end.slice(0, 10)}</td><td>{period.mahadasha}/{period.bhukti}/{period.antara}</td><td>{period.themes.join(" · ")}</td></tr>)}</tbody></table></div></div>
+      {chart.kpReport.currentPeriod && <div className="kp-interpretation"><div className="card-head"><div><div className="section-index">CURRENT PERIOD</div><h2>{chart.kpReport.currentPeriod.mahadasha} / {chart.kpReport.currentPeriod.bhukti} / {chart.kpReport.currentPeriod.antara}</h2></div></div><p>Activated houses: {chart.kpReport.currentPeriod.activatedHouses.join(", ") || "None established"}.</p><p>Possibilities: {chart.kpReport.currentPeriod.possibilities.join(" · ") || "No established KP topic support"}</p><p>{chart.kpReport.currentPeriod.challenges.join(" ")}</p></div>}
+      <div className="kp-interpretation"><div className="card-head"><div><div className="section-index">FINAL KP SUMMARY</div><h2>Key indications</h2></div></div><p><b>Strongest indications:</b> {chart.kpReport.finalSummary.strongestIndications.join(" · ") || "No strong indication established"}</p><p><b>Key themes:</b> {chart.kpReport.finalSummary.keyLifeThemes.join(" · ") || "None established"}</p><p><b>Important periods:</b> {chart.kpReport.finalSummary.importantPeriods.join(" · ") || "No sufficiently supported period identified"}</p><p><b>Uncertainties:</b> {chart.kpReport.finalSummary.uncertainties.join(" · ")}</p></div>
+    </>}
     <KundliSectionQuestions savedChartId={savedChartId} sectionKey="kp" sectionLabel={r("results.kpTitle")} language={language} />
   </section>;
 }

@@ -179,6 +179,23 @@ function isKp(value: unknown): boolean {
     && Array.isArray(value.cusps) && value.cusps.every(isKpCusp);
 }
 
+function isCompleteKpReport(value: unknown): boolean {
+  if (value === null) return true;
+  if (!isRecord(value) || value.reportVersion !== "kp-report-v1"
+    || value.status !== "COMPLETE"
+    || !isString(value.engineVersion) || !isString(value.generatedAt)
+    || !isRecord(value.calculationMetadata)
+    || (value.vimshottariDasha !== undefined && !isDasha(value.vimshottariDasha))
+    || !Array.isArray(value.houseSignifications) || value.houseSignifications.length !== 12
+    || !Array.isArray(value.lifeSections) || value.lifeSections.length < 8
+    || !isRecord(value.dashaAnalysis) || !Array.isArray(value.dashaAnalysis.periods)
+    || !Array.isArray(value.lifeTimeline)
+    || (!(isRecord(value.currentPeriod) || value.currentPeriod === null))
+    || !isRecord(value.futureOutlook)
+    || !isRecord(value.finalSummary)) return false;
+  return true;
+}
+
 export function isRestorableSavedChartResult(value: unknown): value is RecordValue {
   if (!isRecord(value)) return false;
   const settings = value.settings;
@@ -199,6 +216,7 @@ export function isRestorableSavedChartResult(value: unknown): value is RecordVal
     || !isAspects(value.planetaryAspects)
     || !Array.isArray(value.yogasAndDoshas) || !value.yogasAndDoshas.every(isYoga)
     || !isKp(value.kp)
+    || !isCompleteKpReport(value.kpReport)
     || !isRecord(value.provenance) || !isString(value.provenance.resultHash)
     || !isString(value.provenance.engineVersion) || value.provenance.status !== "calculated") return false;
   return true;

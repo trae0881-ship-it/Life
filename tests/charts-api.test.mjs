@@ -120,6 +120,7 @@ test("rise/set response reports real times or an explicit no-event, never a gues
   // Placidus cusps for KP are undefined at this latitude; KP degrades to null while
   // the rest of the chart (Whole Sign houses) still calculates.
   assert.equal(polar.kp, null);
+  assert.match(polar.kpUnavailableReason, /Placidus \(KP\).*No substitute house system/i);
   assert.equal(polar.houses.length, 12);
 });
 
@@ -176,6 +177,7 @@ test("KP response exposes star, sub and sub-sub lords plus significators", () =>
   assert.equal(kp.houseSystem, "Placidus");
   assert.ok(Number.isFinite(kp.ayanamsaValue) && kp.ayanamsaValue > 23 && kp.ayanamsaValue < 25);
   assert.equal(kp.planets.length, 9);
+  assert.equal(kp.planets.find((planet) => planet.name === "Ketu").retrograde, kp.planets.find((planet) => planet.name === "Rahu").retrograde);
   for (const planet of kp.planets) {
     assert.ok(planet.nakshatra.lord && planet.sub.lord && planet.subSub.lord);
     assert.ok(planet.house >= 1 && planet.house <= 12);
@@ -188,6 +190,19 @@ test("KP response exposes star, sub and sub-sub lords plus significators", () =>
     assert.ok(Array.isArray(cusp.signifiedBy));
     assert.ok(cusp.sub.lord && cusp.subSub.lord);
   }
+  for (const section of chart.kpReport.lifeSections) {
+    const cuspSupport = section.cuspSubLords.length > 0 && section.cuspSubLords.every((lord) =>
+      kp.planets.find((planet) => planet.name === lord)?.significations.houses.some((house) => section.houses.includes(house)),
+    );
+    if (!cuspSupport) assert.equal(section.periods.length, 0, `${section.key} periods require support from every key cusp sub lord`);
+  }
+  const tropicalSun = chart.planets.find((planet) => planet.name === "Sun").tropicalLongitude;
+  const kpSun = kp.planets.find((planet) => planet.name === "Sun").longitude;
+  assert.ok(Math.abs((((tropicalSun - kpSun) % 360) + 360) % 360 - kp.ayanamsaValue) < 1e-8);
+
+  const differentGeneralSettings = calculateBirthChart({ ...studioPayload, ayanamsa: "Raman", houseSystem: "Equal", nodeMode: "mean" });
+  assert.deepEqual(differentGeneralSettings.kp, kp, "KP positions and Placidus cusps use their own settings");
+  assert.deepEqual(differentGeneralSettings.kpReport.vimshottariDasha, chart.kpReport.vimshottariDasha);
 });
 
 test("identical studio payloads produce an identical, reproducible response hash", () => {
@@ -195,6 +210,7 @@ test("identical studio payloads produce an identical, reproducible response hash
   const second = calculateBirthChart({ ...studioPayload });
   assert.equal(first.provenance.resultHash, second.provenance.resultHash);
   assert.deepEqual(first.kp.planets, second.kp.planets);
+  assert.deepEqual(first.kpReport.vimshottariDasha, second.kpReport.vimshottariDasha);
   assert.deepEqual(first.riseSet, second.riseSet);
   assert.deepEqual(first.transits.bodies.map((body) => body.nextSignIngress), second.transits.bodies.map((body) => body.nextSignIngress));
   const recalculated = calculateBirthChart({ ...studioPayload, localTime: "11:30", latitude: 18.5204, longitude: 73.8567 });

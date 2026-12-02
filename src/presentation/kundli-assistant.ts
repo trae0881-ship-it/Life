@@ -3,6 +3,8 @@ import type { InterpretationCategory } from "../interpretation/catalog.ts";
 import { assistantQuestionCatalog, type AssistantQuestionId } from "./assistant-questions.ts";
 import { languages, translate, type Language } from "./language.ts";
 import { calculateMarriageTiming, type MarriageTimingChart } from "./marriage-timing.ts";
+import type { KpReport } from "../calculation/kp-report.ts";
+import { calculateVimshottariDasha } from "../calculation/rules.ts";
 import { formatMarriageAnswer } from "./assistant-answer-format.ts";
 import { calculateTransits } from "../calculation/events.ts";
 import { assistantTopicForSection, divisionalSection, type AssistantReportSection } from "./assistant-section-context.ts";
@@ -42,7 +44,8 @@ export type AssistantChart = Omit<InterpretationChart, "planets" | "transits" | 
     karana?: string;
     weekday?: string;
   };
-  kp?: { system?: string; ayanamsa?: string; houseSystem?: string; planets?: { name: string; nakshatra: { lord: string }; sub: { lord: string }; subSub: { lord: string }; significations: { houses: number[] } }[]; cusps?: { house: number; signLord: string; nakshatra: { lord: string }; sub: { lord: string }; subSub: { lord: string }; signifiedBy: string[] }[] } | null;
+  kp?: { system?: string; ayanamsa?: string; houseSystem?: string; planets?: { name: string; longitude: number; nakshatra: { lord: string }; sub: { lord: string }; subSub: { lord: string }; significations: { houses: number[] } }[]; cusps?: { house: number; longitude: number; sign: string; signLord: string; nakshatra: { lord: string }; sub: { lord: string }; subSub: { lord: string }; signifiedBy: string[] }[] } | null;
+  kpReport?: Pick<KpReport, "vimshottariDasha"> | null;
   vara?: { civilWeekday: string; sunriseBasedVara: string | null; status: string };
   riseSet?: { sunrise: { status: string; localTime: string | null }; sunset: { status: string; localTime: string | null }; moonrise: { status: string; localTime: string | null }; moonset: { status: string; localTime: string | null } };
   provenance?: { resultHash: string; engineVersion: string; ruleSetVersion?: string; calculatedAt?: string; status: string };
@@ -245,11 +248,12 @@ export function answerKundliQuestion(
       normalizedQuestion(translate(candidateLanguage, `assistant.popular.${item.id}`)) === normalizedQuery,
     ),
   );
-  const inferredTopic = Object.hasOwn(topicKeys, query) ? query as AssistantTopic : inferTopic(query);
+  const inferredTopic = Object.hasOwn(topicKeys, query) ? query as AssistantTopic
+    : /\b(kp|krishnamurti)\b/u.test(normalizedQuery) ? "kp" : inferTopic(query);
   const topic = popularQuestion?.topic ?? (
     inferredTopic === "interpretation" ? assistantTopicForSection(sectionKey) ?? inferredTopic
       : inferredTopic ?? assistantTopicForSection(sectionKey)
-  ) ?? null;
+  ) ?? (/\b(kp|cusp|sub lord|significator|career|job|business|finance|financial|wealth|money|marriage|education|foreign|property|travel|health|wellbeing|dasha|bhukti|antara|supportive|challenging)\b|करियर|नौकरी|व्यापार|वित्त|धन|शादी|विवाह|शिक्षा|विदेश|संपत्ति|दशा/u.test(normalizedQuery) ? "kp" : null);
   const promptKey = popularQuestion ? `assistant.popular.${popularQuestion.id}` : undefined;
   const followUpIds = topic ? followUps[topic] ?? [] : [];
   const answer: AssistantAnswer = {
@@ -270,6 +274,138 @@ export function answerKundliQuestion(
     } : null,
   };
   if (!chart || !topic) return answer;
+
+  const kpQuestion = topic === "kp" || Boolean(chart?.kp && !popularQuestion
+    && /\b(career|job|business|finance|financial|wealth|money|marriage|education|foreign|property|travel|dasha|bhukti|antara|cusp|sub lord|significator|supportive|challenging)\b|करियर|नौकरी|व्यापार|वित्त|धन|शादी|विवाह|शिक्षा|विदेश|संपत्ति|दशा/u.test(normalizedQuery));
+  if (kpQuestion) {
+    const kp = chart.kp;
+    if (!kp?.cusps?.length || !kp.planets?.length) {
+      return {
+        ...answer,
+        status: "unavailable",
+        topic: "kp",
+        explanation: "The saved chart does not contain complete KP cusps or planetary significators.",
+        evidence: ["Missing calculation: KP planetary table or 12-house cusp table."],
+        limitations: ["No KP-specific answer can be calculated until both the KP chart and Dasha hierarchy are available."],
+      };
+    }
+    const tenth = kp.cusps.find((cusp) => cusp.house === 10);
+    const cuspMatch = normalizedQuery.match(/(?:^|\s)(\d{1,2})(?:st|nd|rd|th)?\s+cusp\b/) ?? normalizedQuery.match(/\bcusp\s*(\d{1,2})\b/);
+    const requestedCusp = cuspMatch ? Number(cuspMatch[1]) : null;
+    if (requestedCusp !== null && (requestedCusp < 1 || requestedCusp > 12)) {
+      return {
+        ...answer,
+        status: "unavailable",
+        topic: "kp",
+        explanation: "KP has twelve cusps; the requested cusp number is outside that range.",
+        evidence: [],
+        limitations: ["No cusp result was substituted for the invalid house number."],
+      };
+    }
+    const topicHouses = requestedCusp === 7 ? [2, 7, 11]
+      : requestedCusp === 10 || requestedCusp === 6 ? [2, 6, 10, 11]
+      : requestedCusp === 4 || requestedCusp === 5 || requestedCusp === 9 ? [4, 5, 9]
+      : requestedCusp ? [requestedCusp]
+      : popularQuestion?.category === "marriage" || normalizedQuery.match(/marriage|relationship|विवाह|शादी/) ? [2, 7, 11]
+      : popularQuestion?.category === "business" || normalizedQuery.match(/business|व्यापार/) ? [2, 7, 10, 11]
+      : normalizedQuery.match(/career|job|नौकरी|करियर/) ? [2, 6, 10, 11]
+      : normalizedQuery.match(/money|finance|financial|wealth|धन|पैसा/) ? [2, 6, 10, 11]
+      : normalizedQuery.match(/health|wellbeing|medical|स्वास्थ्य/) ? [1, 6, 8, 12]
+      : normalizedQuery.match(/education|study|exam|शिक्षा|पढ़ाई/) ? [4, 5, 9]
+      : normalizedQuery.match(/foreign|settlement|travel|विदेश/) ? [3, 9, 12]
+      : normalizedQuery.match(/property|assets|संपत्ति/) ? [4, 11, 12]
+      : [1, 10];
+    const keyCuspHouses = requestedCusp !== null ? [requestedCusp]
+      : topicHouses.includes(7) ? [7]
+      : topicHouses.includes(10) ? [6, 10].filter((house) => topicHouses.includes(house))
+      : topicHouses.includes(8) && topicHouses.includes(12) ? [1, 6].filter((house) => topicHouses.includes(house))
+      : topicHouses.includes(4) ? [4]
+      : topicHouses.includes(9) ? [9, 12].filter((house) => topicHouses.includes(house))
+      : [topicHouses[0]];
+    const relevantCusps = kp.cusps.filter((cusp) => keyCuspHouses.includes(cusp.house));
+    if (relevantCusps.length !== keyCuspHouses.length) {
+      return {
+        ...answer,
+        status: "unavailable",
+        topic: "kp",
+        explanation: "The saved chart is missing the requested KP cusp; no other cusp was substituted.",
+        evidence: [`Missing KP cusp data for house${keyCuspHouses.length === 1 ? "" : "s"} ${keyCuspHouses.filter((house) => !relevantCusps.some((cusp) => cusp.house === house)).join(", ")}.`],
+        limitations: ["A direct cusp answer requires the corresponding saved KP cusp calculation."],
+      };
+    }
+    const cuspSubLords = relevantCusps.map((cusp) => cusp.sub.lord);
+    const relevantPlanets = kp.planets.filter((planet) => planet.significations.houses.some((house) => topicHouses.includes(house)));
+    const cuspEvidence = relevantCusps.map((cusp) => language === "hi"
+      ? `भाव ${cusp.house}: ${cusp.sign} ${cusp.longitude.toFixed(6)}°; स्टार लॉर्ड ${cusp.nakshatra.lord}, सब लॉर्ड ${cusp.sub.lord}, सब-सब लॉर्ड ${cusp.subSub.lord}; significators ${cusp.signifiedBy.join(", ") || "उपलब्ध नहीं"}.`
+      : `House ${cusp.house}: ${cusp.sign} ${cusp.longitude.toFixed(6)}°; star lord ${cusp.nakshatra.lord}, sub lord ${cusp.sub.lord}, sub-sub lord ${cusp.subSub.lord}; significators ${cusp.signifiedBy.join(", ") || "none available"}.`);
+    const kpMoon = kp.planets.find((planet) => planet.name === "Moon");
+    const kpDasha = chart.kpReport?.vimshottariDasha
+      ?? (kpMoon ? calculateVimshottariDasha(kpMoon.longitude, new Date(chart.input.utc), { strictNakshatraBoundaries: true }) : null);
+    if (!kpDasha) {
+      return {
+        ...answer,
+        status: "unavailable",
+        topic: "kp",
+        explanation: "The saved chart is missing its KP Moon longitude, so a KP-specific Vimshottari timeline cannot be calculated.",
+        evidence: ["Missing calculation: KP Moon longitude and birth instant."],
+        limitations: ["The selected-chart Dasha was not substituted for the KP Dasha."],
+      };
+    }
+    const currentMaha = kpDasha.mahadashas.find((period) => Date.parse(period.start) <= at.getTime() && at.getTime() < Date.parse(period.end));
+    const currentBhukti = currentMaha?.antardashas.find((period) => Date.parse(period.start) <= at.getTime() && at.getTime() < Date.parse(period.end));
+    const currentAntara = currentBhukti?.pratyantardashas.find((period) => Date.parse(period.start) <= at.getTime() && at.getTime() < Date.parse(period.end));
+    const horizon = at.getTime() + 5 * 365.25 * 86_400_000;
+    const supportingPeriods = kpDasha.mahadashas.flatMap((maha) => maha.antardashas.flatMap((bhukti) =>
+      bhukti.pratyantardashas.filter((antara) => Date.parse(antara.end) > at.getTime() && Date.parse(antara.start) < horizon
+        && [maha.lord, bhukti.lord, antara.lord].every((lord) => kp.planets?.find((planet) => planet.name === lord)?.significations.houses.some((house) => topicHouses.includes(house))))
+        .map((antara) => `${maha.lord}/${bhukti.lord}/${antara.lord} (${antara.start.slice(0, 10)}–${antara.end.slice(0, 10)})`)));
+    const dashaSummary = currentMaha && currentBhukti && currentAntara
+      ? `Current KP Vimshottari period: ${currentMaha.lord}/${currentBhukti.lord}/${currentAntara.lord} (${currentAntara.start.slice(0, 10)}–${currentAntara.end.slice(0, 10)}).`
+      : "Current Mahadasha/Bhukti/Antara is unavailable in this saved chart.";
+    const localizedReasoning = language === "hi"
+      ? `सहेजे गए चार्ट के भाव ${topicHouses.join(", ")} देखे गए हैं। चुने गए मुख्य cusp sub-lords ${cuspSubLords.join(", ") || "उपलब्ध नहीं"} हैं।`
+      : language === "hinglish"
+        ? `Saved chart ke KP houses ${topicHouses.join(", ")} check kiye gaye. Key cusp sub-lords ${cuspSubLords.join(", ") || "available nahi"} hain.`
+        : `This saved chart is evaluated through KP houses ${topicHouses.join(", ")}. Key cusp sub lords are ${cuspSubLords.join(", ") || "unavailable"}.`;
+    const cuspAnswer = requestedCusp !== null
+        ? language === "hi"
+          ? `${requestedCusp}वें cusp का sub lord ${relevantCusps[0].sub.lord} है।`
+          : language === "hinglish"
+            ? `${requestedCusp}th cusp ka sub lord ${relevantCusps[0].sub.lord} hai.`
+            : `The ${requestedCusp}${requestedCusp === 1 ? "st" : requestedCusp === 2 ? "nd" : requestedCusp === 3 ? "rd" : "th"} cusp sub lord is ${relevantCusps[0].sub.lord}.`
+        : null;
+    const noSupport = language === "hi"
+      ? "पर्याप्त KP समर्थन वाला कोई Dasha/Bhukti/Antara नहीं मिला; घटना की तारीख का अनुमान नहीं लगाया गया।"
+      : language === "hinglish"
+        ? "Is topic ke liye sufficient KP support wala Dasha/Bhukti/Antara nahi mila; event date guess nahi ki gayi."
+        : "No sufficiently supported Dasha/Bhukti/Antara was identified; no event date is guessed.";
+    return {
+      ...answer,
+      status: "limited",
+      topic: "kp",
+      explanation: language === "hi"
+        ? `${cuspAnswer ?? localizedReasoning} ${requestedCusp === null && tenth ? `10वें cusp का sub lord ${tenth.sub.lord}, star lord ${tenth.nakshatra.lord}, sub-sub lord ${tenth.subSub.lord} है।` : ""}`
+        : language === "hinglish"
+          ? `${cuspAnswer ?? localizedReasoning} ${requestedCusp === null && tenth ? `10th cusp sub lord ${tenth.sub.lord}, star lord ${tenth.nakshatra.lord}, sub-sub lord ${tenth.subSub.lord} hai.` : ""}`
+          : `${cuspAnswer ?? localizedReasoning} ${requestedCusp === null ? tenth ? `The 10th cusp sub lord is ${tenth.sub.lord}, with star lord ${tenth.nakshatra.lord} and sub-sub lord ${tenth.subSub.lord}.` : "The 10th cusp is unavailable." : ""}`,
+      evidence: unique([
+        ...cuspEvidence,
+        language === "hi"
+          ? `इन भावों को signify करने वाले ग्रह: ${relevantPlanets.map((planet) => planet.name).join(", ") || "कोई स्थापित नहीं"}.`
+          : `Planets signifying these houses: ${relevantPlanets.map((planet) => planet.name).join(", ") || "none established"}.`,
+        dashaSummary,
+        supportingPeriods.length
+          ? `${language === "hi" ? "आगामी समर्थित Dasha अवधि" : "Upcoming supported Dasha periods"}: ${supportingPeriods.slice(0, 6).join("; ")}.`
+          : noSupport,
+      ]),
+      limitations: [language === "hi"
+        ? "यह पारंपरिक ज्योतिषीय संकेत है, गारंटी या निश्चित घटना-तिथि नहीं। विरोधी भावों के लिए कोई सत्यापित विषय-विशिष्ट नियम कॉन्फ़िगर नहीं है।"
+        : language === "hinglish"
+          ? "Yeh traditional astrology indication hai, guarantee ya fixed event date nahi. Contradictory houses ke liye validated topic-specific rule configured nahi hai."
+          : "This is a traditional astrological indication, not a guarantee or fixed event date. No validated topic-specific contrary-house rule is configured.",
+        ...(normalizedQuery.match(/health|wellbeing|medical|स्वास्थ्य/) ? ["Astrology is not medical advice or a diagnosis; consult a qualified health professional for health concerns."] : [])],
+    };
+  }
 
   const report = interpretChart(chart, at);
   const sectionItems = (names: InterpretationCategory[]) => report.sections
@@ -643,20 +779,6 @@ export function answerKundliQuestion(
       status: "answered",
       explanation: localize(language, topicKeys.yogas.explanation),
       evidence: findings.length ? unique(findings.map((item) => `${item.category}: ${item.name}`)) : [localize(language, "assistant.noYogaMatches")],
-    };
-  }
-
-  if (topic === "kp") {
-    if (!chart.kp) return { ...answer, status: "unavailable", explanation: localize(language, "assistant.kpUnavailable") };
-    return {
-      ...answer,
-      status: "answered",
-      explanation: localize(language, topicKeys.kp.explanation),
-      evidence: unique([
-        `${chart.kp.system ?? "KP"}; ayanamsa: ${chart.kp.ayanamsa ?? "not specified"}; houses: ${chart.kp.houseSystem ?? "not specified"}`,
-        ...(chart.kp.planets?.slice(0, 5).map((planet) => `${planet.name}: star lord ${planet.nakshatra.lord}, sub-lord ${planet.sub.lord}, sub-sub-lord ${planet.subSub.lord}; significator houses ${planet.significations.houses.join(", ")}`) ?? []),
-        ...(chart.kp.cusps?.slice(0, 12).map((cusp) => `House ${cusp.house} cusp: sign lord ${cusp.signLord}, star lord ${cusp.nakshatra.lord}, sub-lord ${cusp.sub.lord}, sub-sub-lord ${cusp.subSub.lord}; signified by ${cusp.signifiedBy.join(", ") || "none listed"}`) ?? []),
-      ]),
     };
   }
 

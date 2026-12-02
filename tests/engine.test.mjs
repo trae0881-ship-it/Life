@@ -62,6 +62,10 @@ test("D1 chart receipt is repeatable and the sensitivity sweep is minute-stepped
     assert.equal(ketu.latitude, 0);
   }
   assert.equal(first.provenance.resultHash, second.provenance.resultHash);
+  assert.ok(Math.abs(first.kpReport.vimshottariDasha.birthMoon.longitude - first.kp.planets.find((planet) => planet.name === "Moon").longitude) < 1e-12);
+  assert.notEqual(first.kpReport.vimshottariDasha.birthMoon.longitude, first.vimshottariDasha.birthMoon.longitude);
+  assert.equal(first.kpReport.calculationMetadata.ayanamsa, "Krishnamurti");
+  assert.equal(first.kpReport.calculationMetadata.houseSystem, "Placidus");
   assert.equal(first.settings.bindingVersion, "1.4.0");
   assert.equal(first.settings.runtimeVersion, process.version);
   assert.equal(first.settings.swissEphemerisLibraryVersion, "not-exposed-by-binding");

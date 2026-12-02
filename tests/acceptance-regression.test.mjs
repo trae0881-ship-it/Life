@@ -35,6 +35,9 @@ test("TC-01 / TC-03 / TC-04: valid, missing-date and invalid-input boundaries", 
   assert.equal(chart.input.timeZone, birthInput.timeZone);
   assert.equal(chart.provenance.status, "calculated");
   assert.equal(isRestorableSavedChartResult(chart), true);
+  const legacyReport = structuredClone(chart);
+  delete legacyReport.kpReport.vimshottariDasha;
+  assert.equal(isRestorableSavedChartResult(legacyReport), true);
   assert.equal(isRestorableSavedChartResult({ ...chart, planets: [] }), false);
   assert.equal(isRestorableSavedChartResult({ input: chart.input, provenance: chart.provenance }), false);
   assert.equal(validateBirthForm({ ...birthInput, localDate: "" }).valid, false);

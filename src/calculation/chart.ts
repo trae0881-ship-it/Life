@@ -16,6 +16,7 @@ import { calculateIshtakaal, calculateSunMoonRiseSet, calculateTransits, calcula
 import { calculateKpAstrology } from "./kp.ts";
 import { calculateGrahaAspects, calculatePlanetaryDignity, calculateYogasAndDoshas } from "./yogas.ts";
 import { findHouseForLongitude } from "./house-analysis.ts";
+import { generateKpReport } from "./kp-report.ts";
 
 const CLASSICAL_PLANETS = new Set(["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"]);
 
@@ -161,6 +162,9 @@ export function calculateBirthChart(input: BirthInput) {
     ayanamsa: ayanamsaName,
     houseSystem: houseName,
     node: nodeMode,
+    kpAyanamsa: "Krishnamurti",
+    kpHouseSystem: "Placidus",
+    kpNodeMode: "True node; Ketu exactly opposite",
     flags: siderealFlags,
     tropicalFlags: flags,
     ruleSetVersion: "life-core-0.2.0",
@@ -227,10 +231,10 @@ export function calculateBirthChart(input: BirthInput) {
     ].map(([name, body]) => {
       const sidereal = calculatePosition(jdUt, body as number, siderealFlags);
       if ((sidereal.flags & CalculationFlag.SwissEphemeris) === 0) throw new UnsupportedEphemerisDateError();
-      return { name: name as string, longitude: sidereal.longitude };
+      return { name: name as string, longitude: sidereal.longitude, retrograde: sidereal.longitudeSpeed < 0, combustion: null };
     });
     const rahu = kpPlanets.find((planet) => planet.name === "Rahu")!;
-    kpPlanets.push({ name: "Ketu", longitude: wrap(rahu.longitude + 180) });
+    kpPlanets.push({ name: "Ketu", longitude: wrap(rahu.longitude + 180), retrograde: rahu.retrograde, combustion: null });
     let kpCusps: number[];
     try {
       const kpHouses = calculateHouses(jdUt, input.latitude, input.longitude, HouseSystem.Placidus);
@@ -239,25 +243,39 @@ export function calculateBirthChart(input: BirthInput) {
       throw new UnsupportedHouseCalculationError("Placidus (KP)");
     }
     if (kpCusps.length !== 12 || kpCusps.some((cusp) => !Number.isFinite(cusp))) throw new UnsupportedHouseCalculationError("Placidus (KP)");
-    return { ...calculateKpAstrology({ planets: kpPlanets, cusps: kpCusps }), ayanamsaValue: Number(kpAyanamsa.toFixed(6)) };
+    return { ...calculateKpAstrology({ planets: kpPlanets, cusps: kpCusps }), ayanamsaValue: kpAyanamsa };
   };
   // KP significators require Placidus cusps, which are undefined near the polar
   // circle. That must not fail a chart the user can otherwise calculate (for example
   // with Whole Sign houses), so KP is reported as unavailable rather than silently
   // substituting a different house system.
   let kp: ReturnType<typeof computeKp> | null = null;
+  let kpUnavailableReason: string | null = null;
   try {
     kp = computeKp();
   } catch (error) {
     if (!(error instanceof UnsupportedHouseCalculationError)) throw error;
+    kpUnavailableReason = error.message;
   } finally {
     setSiderealMode(ayanamsaOptions[ayanamsaName]);
   }
 
-  const resultCore = { input: inputSnapshot, settings, ayanamsa, ascendant, mc, houses, planets: positionsWithHouses, divisionalCharts, vimshottariDasha, panchanga, riseSet, ishtakaal, vara, transits, planetaryDignity, planetaryAspects, yogasAndDoshas, kp };
+  let kpReport: ReturnType<typeof generateKpReport> | null = null;
+  if (kp) {
+    const kpMoon = kp.planets.find((planet) => planet.name === "Moon");
+    if (!kpMoon) throw new Error("KP Moon position is required for the KP Vimshottari timeline.");
+    const kpVimshottariDasha = calculateVimshottariDasha(kpMoon.longitude, utc, { strictNakshatraBoundaries: true });
+    kpReport = generateKpReport({
+      input: inputSnapshot,
+      kp,
+      vimshottariDasha: kpVimshottariDasha,
+    });
+  }
+  const resultCore = { input: inputSnapshot, settings, ayanamsa, ascendant, mc, houses, planets: positionsWithHouses, divisionalCharts, vimshottariDasha, panchanga, riseSet, ishtakaal, vara, transits, planetaryDignity, planetaryAspects, yogasAndDoshas, kp, kpUnavailableReason };
   const resultHash = createHash("sha256").update(JSON.stringify(resultCore)).digest("hex");
   return {
     ...resultCore,
+    kpReport,
     provenance: {
       resultHash,
       timezoneDatabaseVersion: resolved.timezoneDatabaseVersion,

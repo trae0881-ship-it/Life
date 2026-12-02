@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateKpAstrology, calculateKpLordChain } from "../src/calculation/kp.ts";
+import { calculateKpAstrology, calculateKpLordChain, KP_VIMSHOTTARI_LORDS, KP_VIMSHOTTARI_YEARS } from "../src/calculation/kp.ts";
 import { InputError } from "../src/calculation/time.ts";
 import { readFileSync } from "node:fs";
+import { calculateVimshottariDasha } from "../src/calculation/rules.ts";
 
 // Placidus cusps for a clean whole-sign test chart (one sign per house).
 const WHOLE_SIGN_CUSPS = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
@@ -19,10 +20,18 @@ test("star (nakshatra) lords follow the Vimshottari cycle at the 13°20′ bound
   assert.equal(calculateKpLordChain(359.99).nakshatra.lord, "Mercury");
 });
 
+test("KP DMS does not round a longitude before a sign boundary into 60 seconds", () => {
+  const before = calculateKpLordChain(30 - 1e-12);
+  const at = calculateKpLordChain(30);
+  assert.deepEqual([before.degrees, before.minutes], [29, 59]);
+  assert.ok(before.seconds < 60);
+  assert.deepEqual([at.sign, at.degrees, at.minutes, at.seconds], ["Taurus", 0, 0, 0]);
+});
+
 test("exact KP star, sub, and sub-sub boundaries belong to the following interval", () => {
   const nakshatraSpan = 360 / 27;
   const firstSubBoundary = nakshatraSpan * 7 / 120;
-  const venusSubSpan = nakshatraSpan * 20 / 120;
+  const venusSubSpan = nakshatraSpan * 27 / 120 - firstSubBoundary;
   const firstSubSubBoundary = firstSubBoundary + venusSubSpan * 20 / 120;
 
   assert.equal(calculateKpLordChain(nakshatraSpan - 1e-8).nakshatra.lord, "Ketu");
@@ -31,6 +40,76 @@ test("exact KP star, sub, and sub-sub boundaries belong to the following interva
   assert.equal(calculateKpLordChain(firstSubBoundary).sub.lord, "Venus");
   assert.equal(calculateKpLordChain(firstSubSubBoundary - 1e-8).subSub.lord, "Venus");
   assert.equal(calculateKpLordChain(firstSubSubBoundary).subSub.lord, "Sun");
+});
+
+test("every KP sub and sub-sub boundary distinguishes the adjacent representable longitudes", () => {
+  const buffer = new ArrayBuffer(8);
+  const view = new DataView(buffer);
+  const nextUp = (value) => {
+    view.setFloat64(0, value);
+    view.setBigUint64(0, view.getBigUint64(0) + 1n);
+    return view.getFloat64(0);
+  };
+  const nextDown = (value) => {
+    view.setFloat64(0, value);
+    view.setBigUint64(0, view.getBigUint64(0) - 1n);
+    return view.getFloat64(0);
+  };
+  const nakshatraSpan = 360 / 27;
+
+  for (let nakshatra = 0; nakshatra < 27; nakshatra++) {
+    const starStart = nakshatra * nakshatraSpan;
+    const starIndex = nakshatra % 9;
+    let elapsedYears = 0;
+    for (let subOffset = 0; subOffset < 8; subOffset++) {
+      const lordIndex = (starIndex + subOffset) % 9;
+      elapsedYears += KP_VIMSHOTTARI_YEARS[lordIndex];
+      const boundary = starStart + nakshatraSpan * elapsedYears / 120;
+      const nextLord = KP_VIMSHOTTARI_LORDS[(lordIndex + 1) % 9];
+      assert.equal(calculateKpLordChain(nextDown(boundary)).sub.lord, KP_VIMSHOTTARI_LORDS[lordIndex], `star ${nakshatra}, sub before ${subOffset}`);
+      assert.equal(calculateKpLordChain(boundary).sub.lord, nextLord, `star ${nakshatra}, sub at ${subOffset}`);
+      assert.equal(calculateKpLordChain(nextUp(boundary)).sub.lord, nextLord, `star ${nakshatra}, sub after ${subOffset}`);
+    }
+
+    elapsedYears = 0;
+    for (let subOffset = 0; subOffset < 9; subOffset++) {
+      const subLordIndex = (starIndex + subOffset) % 9;
+      const subStart = nakshatraSpan * elapsedYears / 120;
+      const subYears = KP_VIMSHOTTARI_YEARS[subLordIndex];
+      let subSubElapsedYears = 0;
+      for (let subSubOffset = 0; subSubOffset < 8; subSubOffset++) {
+        const lordIndex = (subLordIndex + subSubOffset) % 9;
+        subSubElapsedYears += KP_VIMSHOTTARI_YEARS[lordIndex];
+        const boundary = starStart + subStart + nakshatraSpan * subYears / 120 * subSubElapsedYears / 120;
+        const nextLord = KP_VIMSHOTTARI_LORDS[(lordIndex + 1) % 9];
+        assert.equal(calculateKpLordChain(nextDown(boundary)).subSub.lord, KP_VIMSHOTTARI_LORDS[lordIndex], `star ${nakshatra}, sub ${subOffset}, sub-sub before ${subSubOffset}`);
+        assert.equal(calculateKpLordChain(boundary).subSub.lord, nextLord, `star ${nakshatra}, sub ${subOffset}, sub-sub at ${subSubOffset}`);
+        assert.equal(calculateKpLordChain(nextUp(boundary)).subSub.lord, nextLord, `star ${nakshatra}, sub ${subOffset}, sub-sub after ${subSubOffset}`);
+      }
+      elapsedYears += subYears;
+    }
+  }
+});
+
+test("KP Vimshottari selects nakshatra lords without promoting pre-boundary longitudes", () => {
+  const boundary = 360 / 27;
+  const buffer = new ArrayBuffer(8);
+  const view = new DataView(buffer);
+  const nextDown = (value) => {
+    view.setFloat64(0, value);
+    view.setBigUint64(0, view.getBigUint64(0) - 1n);
+    return view.getFloat64(0);
+  };
+  const nextUp = (value) => {
+    view.setFloat64(0, value);
+    view.setBigUint64(0, view.getBigUint64(0) + 1n);
+    return view.getFloat64(0);
+  };
+  const dasha = (longitude) => calculateVimshottariDasha(longitude, new Date("2000-01-01T00:00:00.000Z"), { strictNakshatraBoundaries: true });
+
+  assert.equal(dasha(nextDown(boundary)).startingMahadasha, "Ketu");
+  assert.equal(dasha(boundary).startingMahadasha, "Venus");
+  assert.equal(dasha(nextUp(boundary)).startingMahadasha, "Venus");
 });
 
 test("sub lords are the nakshatra split into 9 Vimshottari-proportional parts", () => {
@@ -85,6 +164,7 @@ test("planet significators apply the four-fold KP rule", () => {
   // Sun: occupies 5, owns 5 (Leo), star lord Venus occupies 2, Venus owns 2 and 7.
   assert.deepEqual(byName.Sun.significations.houses, [2, 5, 7]);
   assert.deepEqual(byName.Sun.significations.starLordOwned, [2, 7]);
+  assert.ok(byName.Sun.significationEvidence.some((item) => item.house === 2 && item.rule === "planet-in-star-of-owner" && item.relatedPlanet === "Venus"));
   // Venus: occupies 2, owns 2 and 7, star lord Moon owns 4 (Moon not placed in the chart).
   assert.deepEqual(byName.Venus.significations.houses, [2, 4, 7]);
   assert.deepEqual(byName.Venus.significations.starLordOccupied, []);
@@ -125,4 +205,5 @@ test("KP report keeps its tables and print action without embedded calculation n
 test("rejects malformed inputs", () => {
   assert.throws(() => calculateKpAstrology({ planets: [], cusps: WHOLE_SIGN_CUSPS }), (error) => error instanceof InputError && error.code === "INVALID_KP_PLANETS");
   assert.throws(() => calculateKpAstrology({ planets: [{ name: "Sun", longitude: 0 }], cusps: [0, 1, 2] }), (error) => error instanceof InputError && error.code === "INVALID_KP_CUSPS");
+  assert.throws(() => calculateKpAstrology({ planets: [{ name: "Sun", longitude: 0 }], cusps: [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 30] }), (error) => error instanceof InputError && error.code === "INVALID_KP_CUSP_ORDER");
 });

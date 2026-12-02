@@ -42,7 +42,7 @@ export function validateBirthRecord(value: Record<string, unknown>): BirthRecord
   const timeZone = optionalString("timeZone");
   const latitude = optionalNumber("latitude", -90, 90);
   const longitude = optionalNumber("longitude", -180, 180);
-  if (localTime && !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(localTime)) {
+  if (localTime && !/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(localTime)) {
     throw new InputError("Enter a valid local time in 24-hour format.", "INVALID_BIRTH_PROFILE");
   }
   if (birthPlace && birthPlace.length > 160) {
