@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { calculateBirthChart } from "../src/calculation/chart.ts";
 import { answerKundliQuestion } from "../src/presentation/kundli-assistant.ts";
+import { auditKpQuestionAnswers, KP_AUDIT_QUESTION_PROMPTS } from "../src/server/kp-question-benchmark.ts";
 
 const chart = calculateBirthChart({
   fullName: "AMRENDRA KUMAR PAAL",
@@ -18,44 +19,9 @@ const chart = calculateBirthChart({
 });
 const at = new Date("2026-03-01T00:00:00.000Z");
 
-test("30 KP questions use this saved chart and return cusp, significator, Dasha, and uncertainty evidence", () => {
-  const questions = [
-    "KP career change prospects",
-    "KP business prospects",
-    "KP financial development",
-    "KP marriage indicators",
-    "KP education indicators",
-    "KP foreign travel indicators",
-    "KP property prospects",
-    "Current KP Mahadasha",
-    "Upcoming KP Bhukti",
-    "10th cusp sub lord in KP",
-    "7th cusp sub lord in KP",
-    "KP significators of house 10",
-    "KP supportive career periods",
-    "KP challenging periods",
-    "KP houses for marriage",
-    "KP business partnership",
-    "KP financial timing",
-    "KP study and education",
-    "KP foreign settlement",
-    "KP property timing",
-    "KP money houses",
-    "Current KP running Dasha Bhukti Antara",
-    "Next KP Bhukti after now",
-    "KP sub lord of 4th cusp",
-    "KP sub lord of 9th cusp",
-    "KP sub lord of 12th cusp",
-    "KP career houses 2 6 10 11",
-    "KP marriage houses 2 7 11",
-    "KP evidence for health houses",
-    "KP में करियर परिवर्तन के संकेत?",
-    "Hamare KP chart me business ka yog?",
-    "KP वित्तीय विकास",
-    "KP mein shaadi ke yog?",
-    "KP mein videsh yatra ke sanket?",
-  ];
-
+test("34 KP questions use this saved chart and return cusp, significator, Dasha, and uncertainty evidence", () => {
+  const questions = KP_AUDIT_QUESTION_PROMPTS;
+  assert.equal(questions.length, 34);
   assert.ok(questions.length >= 30);
   for (const question of questions) {
     const answer = answerKundliQuestion(chart, question, "en", at);
@@ -67,6 +33,13 @@ test("30 KP questions use this saved chart and return cusp, significator, Dasha,
     assert.ok(answer.evidence.some((item) => item.startsWith("Planets signifying these houses:")), question);
     assert.ok(answer.limitations.length > 0, question);
   }
+});
+
+test("the 34-prompt audit checks chart identity, cusp, significator, Dasha and sensitivity evidence", () => {
+  const result = auditKpQuestionAnswers(chart, at);
+  assert.equal(result.tested, 34);
+  assert.equal(result.passed, 34);
+  assert.deepEqual(result.failures, []);
 });
 
 test("direct 7th and 10th cusp questions answer from their own saved cusp data", () => {

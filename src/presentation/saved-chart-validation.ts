@@ -22,6 +22,10 @@ function isFiniteNumberArray(value: unknown): value is number[] {
   return Array.isArray(value) && value.every(isFiniteNumber);
 }
 
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(isString);
+}
+
 function isIsoInstant(value: unknown): value is string {
   return isString(value) && Number.isFinite(Date.parse(value));
 }
@@ -179,6 +183,28 @@ function isKp(value: unknown): boolean {
     && Array.isArray(value.cusps) && value.cusps.every(isKpCusp);
 }
 
+function isKpBirthTimeSensitivity(value: unknown): boolean {
+  if (!isRecord(value) || !["declared-exact", "not-assessed", "inconclusive", "sensitive", "stable-at-sample-resolution"].includes(String(value.status))
+    || !(value.windowMinutes === null || isFiniteNumber(value.windowMinutes))
+    || !isFiniteNumber(value.stepSeconds) || !isFiniteNumber(value.sampleCount)
+    || !Array.isArray(value.sensitiveCusps) || !isFiniteNumberArray(value.sensitiveCusps)
+    || !Array.isArray(value.stableCusps) || !isFiniteNumberArray(value.stableCusps)
+    || !Array.isArray(value.cusps) || !value.cusps.every((cusp) => isRecord(cusp)
+      && isFiniteNumber(cusp.house) && isFiniteNumber(cusp.baselineLongitude)
+      && isFiniteNumber(cusp.minimumLongitude) && isFiniteNumber(cusp.maximumLongitude)
+      && isString(cusp.baselineSubLord) && isStringArray(cusp.observedSubLords)
+      && isStringArray(cusp.subLordChanges) && isString(cusp.baselineSubSubLord)
+      && isStringArray(cusp.observedSubSubLords) && isStringArray(cusp.subSubLordChanges)
+      && isFiniteNumber(cusp.maximumAngularMovementDegrees))
+    || !isString(value.explanation)) return false;
+  if (value.dasha === null) return true;
+  return isRecord(value.dasha) && isStringArray(value.dasha.startingMahadashaLords)
+    && typeof value.dasha.startingMahadashaStable === "boolean"
+    && isStringArray(value.dasha.moonNakshatras) && typeof value.dasha.moonNakshatraStable === "boolean"
+    && isFiniteNumber(value.dasha.minimumBalanceYears) && isFiniteNumber(value.dasha.maximumBalanceYears)
+    && isFiniteNumber(value.dasha.balanceRangeDays);
+}
+
 function isCompleteKpReport(value: unknown): boolean {
   if (value === null) return true;
   if (!isRecord(value) || value.reportVersion !== "kp-report-v1"
@@ -193,6 +219,22 @@ function isCompleteKpReport(value: unknown): boolean {
     || (!(isRecord(value.currentPeriod) || value.currentPeriod === null))
     || !isRecord(value.futureOutlook)
     || !isRecord(value.finalSummary)) return false;
+  if (value.statusMeaning !== undefined && value.statusMeaning !== "Report payload generated; independent accuracy and predictive validation are tracked separately.") return false;
+  if (value.validationStatus !== undefined) {
+    const status = value.validationStatus;
+    if (!isRecord(status) || status.internalCalculationTests !== "not-evaluated-at-runtime"
+      || !["pending", "incomplete", "benchmarked"].includes(String(status.independentReferenceBenchmark))
+      || !["pending", "insufficient-dataset", "evaluated"].includes(String(status.historicalBacktesting))
+      || !["pending", "insufficient-dataset", "evaluated"].includes(String(status.predictiveValidation))) return false;
+  }
+  if (value.birthTimeSensitivity !== undefined && !isKpBirthTimeSensitivity(value.birthTimeSensitivity)) return false;
+  if (Array.isArray(value.lifeSections) && value.lifeSections.some((section) => isRecord(section) && section.conclusion !== undefined
+    && (!["qualifying-period-found", "no-qualifying-period", "insufficient-calculation-evidence", "negative-indication-under-documented-rules", "uncertain-timing"].includes(String(section.conclusion))
+      || !isRecord(section.birthTimeSensitivity)
+      || !["declared-exact", "not-assessed", "inconclusive", "sensitive", "stable-at-sample-resolution"].includes(String(section.birthTimeSensitivity.status))
+      || !isFiniteNumberArray(section.birthTimeSensitivity.relevantCusps)
+      || !isFiniteNumberArray(section.birthTimeSensitivity.changedCusps)
+      || !isString(section.birthTimeSensitivity.explanation)))) return false;
   return true;
 }
 

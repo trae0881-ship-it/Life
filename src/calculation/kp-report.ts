@@ -2,6 +2,38 @@ import type { calculateVimshottariDasha } from "./rules.ts";
 
 type KpVimshottariDasha = ReturnType<typeof calculateVimshottariDasha>;
 
+export type KpBirthTimeSensitivity = {
+  status: "declared-exact" | "not-assessed" | "inconclusive" | "sensitive" | "stable-at-sample-resolution";
+  windowMinutes: number | null;
+  stepSeconds: number;
+  sampleCount: number;
+  cusps: {
+    house: number;
+    baselineLongitude: number;
+    minimumLongitude: number;
+    maximumLongitude: number;
+    baselineSubLord: string;
+    observedSubLords: string[];
+    subLordChanges: string[];
+    baselineSubSubLord: string;
+    observedSubSubLords: string[];
+    subSubLordChanges: string[];
+    maximumAngularMovementDegrees: number;
+  }[];
+  sensitiveCusps: number[];
+  stableCusps: number[];
+  dasha: {
+    startingMahadashaLords: string[];
+    startingMahadashaStable: boolean;
+    moonNakshatras: string[];
+    moonNakshatraStable: boolean;
+    minimumBalanceYears: number;
+    maximumBalanceYears: number;
+    balanceRangeDays: number;
+  } | null;
+  explanation: string;
+};
+
 export type KpReportChart = {
   input: { fullName?: string | null; birthPlace?: string | null; localDate: string; localTime: string; timeZone: string; latitude: number; longitude: number; birthTimeAccuracy?: string };
   kp: {
@@ -10,7 +42,15 @@ export type KpReportChart = {
     cusps: { house: number; longitude: number; degrees: number; minutes: number; seconds: number; sign: string; signLord: string; nakshatra: { name: string; lord: string; pada: number }; sub: { lord: string }; subSub: { lord: string }; signifiedBy: string[] }[];
   };
   vimshottariDasha: KpVimshottariDasha;
+  birthTimeSensitivity?: KpBirthTimeSensitivity;
 };
+
+export type KpEvidenceConclusion =
+  | "qualifying-period-found"
+  | "no-qualifying-period"
+  | "insufficient-calculation-evidence"
+  | "negative-indication-under-documented-rules"
+  | "uncertain-timing";
 
 export type KpPredictionSection = {
   key: string;
@@ -25,6 +65,14 @@ export type KpPredictionSection = {
   reasoning: string;
   periods: { mahadasha: string; bhukti: string; antara: string; start: string; end: string }[];
   evidenceQuality: "sufficient" | "partial" | "insufficient";
+  conclusion: KpEvidenceConclusion;
+  evidenceReasonCode: "qualifying-period" | "missing-calculation-data" | "no-relevant-significators" | "key-cusp-rule-not-met" | "no-dasha-intersection" | "three-lord-rule-not-met" | "period-timing-sensitive";
+  birthTimeSensitivity: {
+    status: KpBirthTimeSensitivity["status"];
+    relevantCusps: number[];
+    changedCusps: number[];
+    explanation: string;
+  };
   uncertainty: string;
   status: "supportive" | "uncertain";
 };
@@ -34,7 +82,15 @@ export type KpReport = {
   engineVersion: "kp-local-v1";
   generatedAt: string;
   status: "COMPLETE";
+  statusMeaning: "Report payload generated; independent accuracy and predictive validation are tracked separately.";
+  validationStatus: {
+    internalCalculationTests: "not-evaluated-at-runtime";
+    independentReferenceBenchmark: "pending" | "incomplete" | "benchmarked";
+    historicalBacktesting: "pending" | "insufficient-dataset" | "evaluated";
+    predictiveValidation: "pending" | "insufficient-dataset" | "evaluated";
+  };
   calculationMetadata: { ayanamsa: "Krishnamurti"; ayanamsaValue: number; houseSystem: "Placidus"; nodeMode: "True node; Ketu exactly opposite"; birthDataVerified: false; warnings: string[] };
+  birthTimeSensitivity: KpBirthTimeSensitivity;
   vimshottariDasha: KpVimshottariDasha;
   houseSignifications: { house: number; theme: string; significators: string[]; cuspSubLord: string; starLord: string; interpretation: string }[];
   lifeSections: KpPredictionSection[];
@@ -67,9 +123,38 @@ function periodIntersects(period: { start: string; end: string }, at: Date, hori
   return Date.parse(period.end) > at.getTime() && Date.parse(period.start) < horizon.getTime();
 }
 
-export function generateKpReport(chart: KpReportChart, at = new Date()): KpReport {
+export function kpDashaPeriodQualifies(
+  chart: Pick<KpReportChart, "kp">,
+  topicHouses: readonly number[],
+  keyCuspHouses: readonly number[],
+  period: { mahadasha: string; bhukti: string; antara: string },
+): boolean {
   const planetByName = new Map(chart.kp.planets.map((planet) => [planet.name, planet]));
   const cuspByHouse = new Map(chart.kp.cusps.map((cusp) => [cusp.house, cusp]));
+  const cuspSupport = keyCuspHouses.length > 0 && keyCuspHouses.every((house) => {
+    const cusp = cuspByHouse.get(house);
+    return Boolean(cusp && planetByName.get(cusp.sub.lord)?.significations.houses.some((signifiedHouse) => topicHouses.includes(signifiedHouse)));
+  });
+  return cuspSupport && [period.mahadasha, period.bhukti, period.antara].every((lord) =>
+    planetByName.get(lord)?.significations.houses.some((house) => topicHouses.includes(house)));
+}
+
+export function generateKpReport(chart: KpReportChart, at = new Date()): KpReport {
+  const birthTimeSensitivity: KpBirthTimeSensitivity = chart.birthTimeSensitivity ?? {
+    status: "not-assessed",
+    windowMinutes: null,
+    stepSeconds: 30,
+    sampleCount: 0,
+    cusps: [],
+    sensitiveCusps: [],
+    stableCusps: [],
+    dasha: null,
+    explanation: "Birth-time sensitivity was not supplied; no sensitivity conclusion is inferred.",
+  };
+  const planetByName = new Map(chart.kp.planets.map((planet) => [planet.name, planet]));
+  const cuspByHouse = new Map(chart.kp.cusps.map((cusp) => [cusp.house, cusp]));
+  const dashaDataAvailable = chart.vimshottariDasha.mahadashas.length > 0
+    && chart.vimshottariDasha.mahadashas.some((maha) => maha.antardashas.some((bhukti) => bhukti.pratyantardashas.length > 0));
 
   const houseSignifications = chart.kp.cusps.map((cusp) => ({
     house: cusp.house,
@@ -111,21 +196,76 @@ export function generateKpReport(chart: KpReportChart, at = new Date()): KpRepor
         houses: planet.significations.houses.filter((house) => topic.houses.includes(house)),
         evidence: planet.significationEvidence.filter((evidence) => topic.houses.includes(evidence.house)).map((evidence) => `${evidence.rule} (${evidence.relatedPlanet})`).join("; "),
       }));
-    const cuspSupport = cuspSubLords.length > 0 && cuspSubLords.every((lord) => {
+    const requiredCuspsAvailable = topic.keyCusps.every((house) => cuspByHouse.has(house))
+      && topic.houses.every((house) => cuspByHouse.has(house));
+    const calculationDataAvailable = requiredCuspsAvailable && chart.kp.planets.length > 0 && dashaDataAvailable;
+    const cuspSupport = relevantCusps.length === topic.keyCusps.length && cuspSubLords.length > 0 && cuspSubLords.every((lord) => {
       const planet = planetByName.get(lord);
       return Boolean(planet?.significations.houses.some((house) => topic.houses.includes(house)));
     });
-    const periods = supportingPeriods.filter((period) => {
-      if (!cuspSupport) return false;
+    const periodsInHorizon = supportingPeriods.filter((period) =>
+      periodIntersects(period, at, new Date(at.getTime() + 5 * 365.25 * 86_400_000)));
+    const periodsWithAnyDashaSupport = periodsInHorizon.filter((period) =>
+      [period.mahadasha, period.bhukti, period.antara].some((lord) =>
+        planetByName.get(lord)?.significations.houses.some((house) => topic.houses.includes(house))));
+    const periodsWithThreeLordSupport = periodsInHorizon.filter((period) => {
       const lords = [period.mahadasha, period.bhukti, period.antara];
-      const lordSignifiesTopic = lords.every((lord) => {
-        const planet = planetByName.get(lord);
-        return planet?.significations.houses.some((house) => topic.houses.includes(house));
+      return lords.every((lord) => planetByName.get(lord)?.significations.houses.some((house) => topic.houses.includes(house)));
+    });
+    const periods = calculationDataAvailable && cuspSupport
+      ? periodsWithThreeLordSupport.filter((period) => kpDashaPeriodQualifies(chart, topic.houses, topic.keyCusps, period)).slice(0, 12)
+      : [];
+    const relevantCuspNumbers = relevantCusps.map((cusp) => cusp.house);
+    const changedCusps = birthTimeSensitivity.cusps
+      .filter((cusp) => relevantCuspNumbers.includes(cusp.house) && cusp.subLordChanges.length > 0)
+      .map((cusp) => cusp.house);
+    const hasUnknownTimeSensitivity = birthTimeSensitivity.status === "not-assessed" || birthTimeSensitivity.status === "inconclusive";
+    const isTimeSensitive = changedCusps.length > 0 || hasUnknownTimeSensitivity;
+    const evidenceQuality = !calculationDataAvailable
+      ? "insufficient"
+      : cuspSupport && periods.length > 0 ? "sufficient"
+        : cuspSupport || significators.length > 0 ? "partial" : "insufficient";
+    let evidenceReasonCode: KpPredictionSection["evidenceReasonCode"];
+    let reasoning: string;
+    let conclusion: KpEvidenceConclusion;
+    if (!calculationDataAvailable) {
+      evidenceReasonCode = "missing-calculation-data";
+      conclusion = "insufficient-calculation-evidence";
+      reasoning = `Required calculation data is missing: ${[
+        ...topic.keyCusps.filter((house) => !cuspByHouse.has(house)).map((house) => `cusp ${house}`),
+        ...topic.houses.filter((house) => !cuspByHouse.has(house)).map((house) => `house ${house} significator data`),
+        ...(!chart.kp.planets.length ? ["KP planets"] : []),
+        ...(!dashaDataAvailable ? ["KP Dasha hierarchy"] : []),
+      ].join(", ")}. No conclusion is inferred.`;
+    } else if (!significators.length) {
+      evidenceReasonCode = "no-relevant-significators";
+      conclusion = "no-qualifying-period";
+      reasoning = `No calculated significators were found for topic houses ${topic.houses.join(", ")}. This means no qualifying period was found under the configured evidence rules; it is not a negative event prediction.`;
+    } else if (!cuspSupport) {
+      evidenceReasonCode = "key-cusp-rule-not-met";
+      conclusion = "no-qualifying-period";
+      const failedCusps = relevantCusps.filter((cusp) =>
+        !planetByName.get(cusp.subLord)?.significations.houses.some((house) => topic.houses.includes(house)));
+      const failed = failedCusps.map((cusp) => {
+        const lord = planetByName.get(cusp.subLord);
+        return `cusp ${cusp.house} sub lord ${cusp.subLord} signifies houses ${lord?.significations.houses.join(", ") || "none recorded"}`;
       });
-      return lordSignifiesTopic && periodIntersects(period, at, new Date(at.getTime() + 5 * 365.25 * 86_400_000));
-    }).slice(0, 12);
-    const evidenceQuality = cuspSupport && periods.length > 0 ? "sufficient" : cuspSupport || significators.length > 0 ? "partial" : "insufficient";
-    const status = evidenceQuality === "sufficient" ? "supportive" : "uncertain";
+      reasoning = `${failed.length ? failed.join("; ") : `The key cusp sub lords ${cuspSubLords.join(", ") || "are unavailable"}`} do not all connect to topic houses ${topic.houses.join(", ")}. The configured cusp gate therefore yields no qualifying period; it is not a negative event indication.`;
+      evidenceReasonCode = "key-cusp-rule-not-met";
+    } else if (!periodsWithAnyDashaSupport.length) {
+      evidenceReasonCode = "no-dasha-intersection";
+      conclusion = "no-qualifying-period";
+      reasoning = `The key cusp sub-lords connect to topic houses ${topic.houses.join(", ")}, but none of the Mahadasha/Bhukti/Antara lords in the next five years signify those houses. No qualifying Dasha intersection was found.`;
+    } else if (!periodsWithThreeLordSupport.length) {
+      evidenceReasonCode = "three-lord-rule-not-met";
+      conclusion = "no-qualifying-period";
+      reasoning = `Some Dasha lords signify topic houses ${topic.houses.join(", ")}, but no next-five-year period has all three Mahadasha, Bhukti, and Antara lords connected. That is a limitation of the configured three-lord rule, not evidence that an event cannot occur.`;
+    } else {
+      evidenceReasonCode = isTimeSensitive ? "period-timing-sensitive" : "qualifying-period";
+      conclusion = isTimeSensitive ? "uncertain-timing" : "qualifying-period-found";
+      reasoning = `Every selected key cusp sub lord (${cuspSubLords.join(", ")}) and all three Dasha lords in each candidate period signify at least one topic house. This is rule-based evidence, not a validated event probability.${isTimeSensitive ? ` Relevant cusp sensitivity: ${birthTimeSensitivity.explanation}` : ""}`;
+    }
+    const status = conclusion === "qualifying-period-found" && evidenceQuality === "sufficient" ? "supportive" : "uncertain";
     return {
       key: topic.key,
       title: topic.title,
@@ -137,11 +277,19 @@ export function generateKpReport(chart: KpReportChart, at = new Date()): KpRepor
       cuspSubLords,
       status,
       evidenceQuality,
+      conclusion,
+      evidenceReasonCode,
+      birthTimeSensitivity: {
+        status: birthTimeSensitivity.status,
+        relevantCusps: relevantCuspNumbers,
+        changedCusps,
+        explanation: changedCusps.length
+          ? `Relevant cusp sub-lord changes are observed at houses ${changedCusps.join(", ")} within the declared uncertainty interval. Candidate timing is uncertain.`
+          : birthTimeSensitivity.explanation,
+      },
       interpretation: `${topic.title} is evaluated through houses ${topic.houses.join(", ")}. KP cusp sub lords are ${cuspSubLords.join(", ") || "not available"} and the calculated significators are ${significators.join(", ") || "not available"}.`,
-      reasoning: cuspSupport
-        ? `Every selected key cusp sub lord (${cuspSubLords.join(", ")}) signifies at least one topic house; each candidate period also requires all three Dasha lords to signify a topic house.`
-        : "The selected key cusp sub lords do not all signify a topic house. The report does not infer a negative event from missing support.",
-      uncertainty: "No validated, topic-specific contrary-house rule is configured; contradictory significators are left empty rather than inferred. Candidate periods are traditional indications, not guaranteed events.",
+      reasoning,
+      uncertainty: `${birthTimeSensitivity.explanation} No validated, topic-specific contrary-house rule is configured, so contradictory significators are not inferred. Candidate periods are traditional indications, not guaranteed events.`,
       periods,
     } satisfies KpPredictionSection;
   });
@@ -223,13 +371,27 @@ export function generateKpReport(chart: KpReportChart, at = new Date()): KpRepor
     engineVersion: "kp-local-v1",
     generatedAt: at.toISOString(),
     status: "COMPLETE",
+    statusMeaning: "Report payload generated; independent accuracy and predictive validation are tracked separately.",
+    validationStatus: {
+      internalCalculationTests: "not-evaluated-at-runtime",
+      independentReferenceBenchmark: "pending",
+      historicalBacktesting: "pending",
+      predictiveValidation: "pending",
+    },
+    birthTimeSensitivity,
     calculationMetadata: {
       ayanamsa: "Krishnamurti",
       ayanamsaValue: chart.kp.ayanamsaValue,
       houseSystem: "Placidus",
       nodeMode: "True node; Ketu exactly opposite",
       birthDataVerified: false,
-      warnings: ["Planetary combustion is not calculated and is stored as unavailable.", "No transit filter is used to qualify KP periods.", "The birth record and coordinates are user-provided and not independently verified.", "No independent KP-mode reference vectors or documented historical-event dataset are available; this report is not an accuracy or predictive-validation claim."],
+      warnings: [
+        "Planetary combustion is not calculated and is stored as unavailable.",
+        "No transit filter is used to qualify KP periods.",
+        "The birth record and coordinates are user-provided and are not independently verified.",
+        "No independent KP-mode reference vectors or documented historical-event dataset are available; this report is not an accuracy or predictive-validation claim.",
+        birthTimeSensitivity.explanation,
+      ],
     },
     vimshottariDasha: chart.vimshottariDasha,
     houseSignifications,

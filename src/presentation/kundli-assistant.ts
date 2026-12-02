@@ -45,7 +45,7 @@ export type AssistantChart = Omit<InterpretationChart, "planets" | "transits" | 
     weekday?: string;
   };
   kp?: { system?: string; ayanamsa?: string; houseSystem?: string; planets?: { name: string; longitude: number; nakshatra: { lord: string }; sub: { lord: string }; subSub: { lord: string }; significations: { houses: number[] } }[]; cusps?: { house: number; longitude: number; sign: string; signLord: string; nakshatra: { lord: string }; sub: { lord: string }; subSub: { lord: string }; signifiedBy: string[] }[] } | null;
-  kpReport?: Pick<KpReport, "vimshottariDasha"> | null;
+  kpReport?: Pick<KpReport, "vimshottariDasha" | "birthTimeSensitivity" | "lifeSections"> | null;
   vara?: { civilWeekday: string; sunriseBasedVara: string | null; status: string };
   riseSet?: { sunrise: { status: string; localTime: string | null }; sunset: { status: string; localTime: string | null }; moonrise: { status: string; localTime: string | null }; moonset: { status: string; localTime: string | null } };
   provenance?: { resultHash: string; engineVersion: string; ruleSetVersion?: string; calculatedAt?: string; status: string };
@@ -355,10 +355,40 @@ export function answerKundliQuestion(
     const currentBhukti = currentMaha?.antardashas.find((period) => Date.parse(period.start) <= at.getTime() && at.getTime() < Date.parse(period.end));
     const currentAntara = currentBhukti?.pratyantardashas.find((period) => Date.parse(period.start) <= at.getTime() && at.getTime() < Date.parse(period.end));
     const horizon = at.getTime() + 5 * 365.25 * 86_400_000;
-    const supportingPeriods = kpDasha.mahadashas.flatMap((maha) => maha.antardashas.flatMap((bhukti) =>
-      bhukti.pratyantardashas.filter((antara) => Date.parse(antara.end) > at.getTime() && Date.parse(antara.start) < horizon
-        && [maha.lord, bhukti.lord, antara.lord].every((lord) => kp.planets?.find((planet) => planet.name === lord)?.significations.houses.some((house) => topicHouses.includes(house))))
-        .map((antara) => `${maha.lord}/${bhukti.lord}/${antara.lord} (${antara.start.slice(0, 10)}–${antara.end.slice(0, 10)})`)));
+    const cuspSupport = relevantCusps.every((cusp) =>
+      kp.planets?.find((planet) => planet.name === cusp.sub.lord)?.significations.houses.some((house) => topicHouses.includes(house)));
+    const dashaPeriods = kpDasha.mahadashas.flatMap((maha) => maha.antardashas.flatMap((bhukti) =>
+      bhukti.pratyantardashas.filter((antara) => Date.parse(antara.end) > at.getTime() && Date.parse(antara.start) < horizon)
+        .map((antara) => ({ maha, bhukti, antara }))));
+    const periodsWithAnyDashaSupport = dashaPeriods.filter(({ maha, bhukti, antara }) =>
+      [maha.lord, bhukti.lord, antara.lord].some((lord) =>
+        kp.planets?.find((planet) => planet.name === lord)?.significations.houses.some((house) => topicHouses.includes(house))));
+    const supportingPeriods = cuspSupport
+      ? dashaPeriods.filter(({ maha, bhukti, antara }) =>
+        [maha.lord, bhukti.lord, antara.lord].every((lord) =>
+          kp.planets?.find((planet) => planet.name === lord)?.significations.houses.some((house) => topicHouses.includes(house))))
+        .map(({ maha, bhukti, antara }) => `${maha.lord}/${bhukti.lord}/${antara.lord} (${antara.start.slice(0, 10)}–${antara.end.slice(0, 10)})`)
+      : [];
+    const predictionReason = !relevantPlanets.length
+      ? `No calculated significators connect with topic houses ${topicHouses.join(", ")}. No qualifying period was found; this is not a negative event prediction.`
+      : !cuspSupport
+        ? `No qualifying period was found because the selected cusp sub-lord(s) ${relevantCusps.filter((cusp) =>
+          !kp.planets?.find((planet) => planet.name === cusp.sub.lord)?.significations.houses.some((house) => topicHouses.includes(house)))
+          .map((cusp) => `H${cusp.house} ${cusp.sub.lord}`).join(", ")} do not connect to topic houses ${topicHouses.join(", ")}. The configured cusp rule is not an event denial.`
+        : !periodsWithAnyDashaSupport.length
+          ? `The selected cusp sub-lords connect to topic houses, but no Mahadasha/Bhukti/Antara lord in the next five years signifies houses ${topicHouses.join(", ")}.`
+          : !supportingPeriods.length
+            ? "Some Dasha lords connect to topic houses, but no period has all three Mahadasha, Bhukti, and Antara lords connected under the current rule."
+            : `Found ${supportingPeriods.length} candidate period(s) under the selected cusp and three-lord significator rules; these are not validated event predictions.`;
+    const timeSensitivity = chart.kpReport?.birthTimeSensitivity;
+    const sensitiveRelevantCusps = timeSensitivity?.cusps
+      .filter((cusp) => keyCuspHouses.includes(cusp.house) && cusp.subLordChanges.length > 0)
+      .map((cusp) => cusp.house) ?? [];
+    const sensitivityEvidence = sensitiveRelevantCusps.length
+      ? `Birth-time sensitivity warning: sub lord changes at relevant cusp${sensitiveRelevantCusps.length === 1 ? "" : "s"} ${sensitiveRelevantCusps.join(", ")} within the declared uncertainty interval.`
+      : timeSensitivity
+        ? `Birth-time sensitivity: ${timeSensitivity.explanation}`
+        : "Birth-time sensitivity was not assessed for this saved KP chart.";
     const dashaSummary = currentMaha && currentBhukti && currentAntara
       ? `Current KP Vimshottari period: ${currentMaha.lord}/${currentBhukti.lord}/${currentAntara.lord} (${currentAntara.start.slice(0, 10)}–${currentAntara.end.slice(0, 10)}).`
       : "Current Mahadasha/Bhukti/Antara is unavailable in this saved chart.";
@@ -375,10 +405,10 @@ export function answerKundliQuestion(
             : `The ${requestedCusp}${requestedCusp === 1 ? "st" : requestedCusp === 2 ? "nd" : requestedCusp === 3 ? "rd" : "th"} cusp sub lord is ${relevantCusps[0].sub.lord}.`
         : null;
     const noSupport = language === "hi"
-      ? "पर्याप्त KP समर्थन वाला कोई Dasha/Bhukti/Antara नहीं मिला; घटना की तारीख का अनुमान नहीं लगाया गया।"
+      ? `KP नियम का निष्कर्ष: ${predictionReason} घटना की तारीख का अनुमान नहीं लगाया गया।`
       : language === "hinglish"
-        ? "Is topic ke liye sufficient KP support wala Dasha/Bhukti/Antara nahi mila; event date guess nahi ki gayi."
-        : "No sufficiently supported Dasha/Bhukti/Antara was identified; no event date is guessed.";
+        ? `KP rule ka result: ${predictionReason} Event date guess nahi ki gayi.`
+        : `KP rule result: ${predictionReason} No event date is guessed.`;
     return {
       ...answer,
       status: "limited",
@@ -397,12 +427,13 @@ export function answerKundliQuestion(
         supportingPeriods.length
           ? `${language === "hi" ? "आगामी समर्थित Dasha अवधि" : "Upcoming supported Dasha periods"}: ${supportingPeriods.slice(0, 6).join("; ")}.`
           : noSupport,
+        sensitivityEvidence,
       ]),
       limitations: [language === "hi"
-        ? "यह पारंपरिक ज्योतिषीय संकेत है, गारंटी या निश्चित घटना-तिथि नहीं। विरोधी भावों के लिए कोई सत्यापित विषय-विशिष्ट नियम कॉन्फ़िगर नहीं है।"
+        ? "यह पारंपरिक ज्योतिषीय संकेत है, सत्यापित भविष्यवाणी नहीं; कोई घटना-तिथि या परिणाम गारंटीकृत नहीं। विरोधी भावों के लिए कोई सत्यापित विषय-विशिष्ट नियम कॉन्फ़िगर नहीं है।"
         : language === "hinglish"
-          ? "Yeh traditional astrology indication hai, guarantee ya fixed event date nahi. Contradictory houses ke liye validated topic-specific rule configured nahi hai."
-          : "This is a traditional astrological indication, not a guarantee or fixed event date. No validated topic-specific contrary-house rule is configured.",
+          ? "Yeh traditional astrology indication hai, independently validated prediction ya fixed event date nahi. Contradictory houses ke liye validated topic-specific rule configured nahi hai."
+          : "This is a traditional astrology indication, not an independently validated prediction or fixed event date. No validated topic-specific contrary-house rule is configured.",
         ...(normalizedQuery.match(/health|wellbeing|medical|स्वास्थ्य/) ? ["Astrology is not medical advice or a diagnosis; consult a qualified health professional for health concerns."] : [])],
     };
   }

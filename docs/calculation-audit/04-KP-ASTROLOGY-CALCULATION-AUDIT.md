@@ -4,7 +4,9 @@
 
 **INCOMPLETE — internal implementation checks pass, but acceptance-level independent KP validation has not been performed.**
 
-There are no independently generated KP-mode golden vectors for three birth profiles and no documented historical-event dataset. Consequently, planetary/cusp differences against an independent KP reference, historical backtest accuracy, and predictive accuracy are **not available**. Internal consistency checks and Swiss/JPL tropical fixtures do not satisfy that requirement. Do not describe this audit as complete or the predictions as validated.
+There are no independently generated KP-mode golden vectors for three birth profiles and no verified historical events. The Phase 3 import/comparison and separate development/validation dataset infrastructure is present, but its reference and event files are empty. Consequently, planetary/cusp differences against an independent KP reference, historical backtest accuracy, and predictive accuracy are **not available**. Internal consistency checks and Swiss/JPL tropical fixtures do not satisfy that requirement. Do not describe this audit as complete or the predictions as validated.
+
+Phase 3 import/comparison methodology, dashboard status, Rajpura 11-time sensitivity results, and current prediction-gate diagnosis are documented in [05-KP-INDEPENDENT-VALIDATION.md](./05-KP-INDEPENDENT-VALIDATION.md).
 
 ## Calculation pipeline and settings
 
@@ -118,7 +120,7 @@ The implemented significator hierarchy is traceable and limited to planet occupa
 
 Report topic houses are explicit software conventions: career/finance 2/6/10/11; business 2/7/10/11; marriage 2/7/11; education 4/5/9; property 4/11/12; foreign matters 3/9/12; health 1/6/8/12 (not a diagnosis). A report candidate period is now emitted only if every selected topic cusp sub lord signifies a topic house **and** all three Dasha lords do so during that period. `sufficient` means only that those configured checks returned evidence; it does not mean statistically sufficient or predictive. Contrary significators remain empty because no validated topic-specific contrary rule is configured.
 
-No historical event profiles, verified event dates, training/validation split, backtest results, or predictive accuracy statistics are available. No one-person calibration was performed.
+No verified historical event profiles or dates, backtest results, or predictive accuracy statistics are available. Separate development/validation datasets are defined but empty. No one-person calibration was performed.
 
 ## Question and saved-report checks
 
@@ -142,8 +144,8 @@ Remaining limitations include user-verified birth data/location, UTC-as-UT1 time
 
 ## Validation executed
 
-- Focused KP, KP question, engine, Dasha, time, chart API, and acceptance tests: passed.
-- Full `npm test`: 580 passed, 0 failed on the recorded full-suite run; additional focused tests were run after subsequent edge-case changes.
-- `npx tsc --noEmit`: passed.
-- `npm run build`: passed.
+- Focused KP, KP question, engine, Dasha, time, chart API, acceptance, import, comparison, and dashboard tests: passed.
+- Final full `npm test`: 602 passed, 0 failed.
+- `npx tsc --noEmit`: passed; production build's TypeScript step also passed.
+- `npm run build`: passed, including `/super-admin/kp-accuracy` and its API route.
 - No deployment or destructive database migration was run.

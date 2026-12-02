@@ -146,6 +146,23 @@
 @media(max-width:760px){.seo-editor{grid-template-columns:1fr}.seo-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.seo-history li{flex-direction:column}}
 @media(max-width:620px){.developer-application-form{grid-template-columns:1fr}.developer-application-form label,.developer-application-form label:nth-child(n+4),.developer-application-form button{grid-column:1}}
 @media(max-width:760px){.api-analytics-columns{grid-template-columns:1fr}.api-billing-product-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.api-billing-form{grid-template-columns:1fr}.api-billing-products,.api-billing-form-actions{grid-column:1}}
+.kp-audit-metrics{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.kp-audit-panel{display:grid;gap:12px;margin-top:22px;padding:17px;border:1px solid #e7e5de;border-radius:4px;background:#fff}
+.kp-audit-panel h2{margin:0;color:#263749;font:500 19px var(--serif)}
+.kp-audit-panel p,.kp-audit-panel li,.kp-audit-limitations{color:#59666c;font-size:11px;line-height:1.6}
+.kp-audit-panel p{margin:0}
+.kp-audit-panel ul,.kp-audit-limitations{display:grid;gap:6px;padding-left:20px}
+.kp-audit-import-controls{display:flex;align-items:end;gap:14px;flex-wrap:wrap}
+.kp-audit-import-controls label{display:grid;gap:7px;min-width:min(250px,100%);color:#59666c;font:10px var(--mono)}
+.kp-audit-import-controls select,.kp-audit-import-controls input{min-height:38px;max-width:min(520px,100%);padding:7px 9px;border:1px solid #deded8;border-radius:3px;background:#fff;color:#283746;font:11px var(--sans)}
+.kp-audit-import-controls :focus-visible{outline:2px solid #cba96d;outline-offset:2px}
+.kp-audit-preview{display:grid;gap:9px;padding:13px;border:1px solid #c8ddcf;border-radius:3px;background:#f6fbf7;color:#2e6241;font-size:11px;line-height:1.6}
+.kp-audit-preview p{color:#2e6241}
+.kp-audit-preview details{display:grid;gap:8px}
+.kp-audit-preview summary{cursor:pointer}
+.kp-audit-preview pre{max-height:420px;overflow:auto;padding:12px;background:#142132;color:#e5e8e8;font:10px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.kp-audit-limitations{margin-top:20px}
+@media(max-width:760px){.kp-audit-panel{padding:13px}}
 .developers-page{min-height:100vh;background:#f4f3ef;color:#1d2430}
 .developers-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px clamp(18px,5vw,72px);border-bottom:1px solid #e5e3dc;background:#faf9f6}
 .developers-header>a{color:#203349;text-decoration:none;font:600 16px var(--sans);letter-spacing:.08em}

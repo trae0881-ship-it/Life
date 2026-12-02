@@ -10,10 +10,10 @@ import { CalculationFlag, HouseSystem, LunarPoint, Planet, SiderealMode } from "
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { type BirthInput, resolveBirthInput } from "./time.ts";
+import { InputError, type BirthInput, resolveBirthInput } from "./time.ts";
 import { calculateDivisionalLongitude, calculatePanchanga, calculateVimshottariDasha } from "./rules.ts";
 import { calculateIshtakaal, calculateSunMoonRiseSet, calculateTransits, calculateVara, type AyanamsaName } from "./events.ts";
-import { calculateKpAstrology } from "./kp.ts";
+import { calculateKpAstrology, calculateKpLordChain } from "./kp.ts";
 import { calculateGrahaAspects, calculatePlanetaryDignity, calculateYogasAndDoshas } from "./yogas.ts";
 import { findHouseForLongitude } from "./house-analysis.ts";
 import { generateKpReport } from "./kp-report.ts";
@@ -265,10 +265,17 @@ export function calculateBirthChart(input: BirthInput) {
     const kpMoon = kp.planets.find((planet) => planet.name === "Moon");
     if (!kpMoon) throw new Error("KP Moon position is required for the KP Vimshottari timeline.");
     const kpVimshottariDasha = calculateVimshottariDasha(kpMoon.longitude, utc, { strictNakshatraBoundaries: true });
+    const kpBirthTimeSensitivity = calculateKpBirthTimeSensitivity(input, {
+      cusps: kp.cusps.map((cusp) => ({ house: cusp.house, longitude: cusp.longitude, subLord: cusp.sub.lord, subSubLord: cusp.subSub.lord })),
+      moonLongitude: kpMoon.longitude,
+      startingMahadasha: kpVimshottariDasha.startingMahadasha,
+      balanceYears: kpVimshottariDasha.remainingMahadashaBalanceYears,
+    });
     kpReport = generateKpReport({
       input: inputSnapshot,
       kp,
       vimshottariDasha: kpVimshottariDasha,
+      birthTimeSensitivity: kpBirthTimeSensitivity,
     });
   }
   const resultCore = { input: inputSnapshot, settings, ayanamsa, ascendant, mc, houses, planets: positionsWithHouses, divisionalCharts, vimshottariDasha, panchanga, riseSet, ishtakaal, vara, transits, planetaryDignity, planetaryAspects, yogasAndDoshas, kp, kpUnavailableReason };
@@ -289,6 +296,200 @@ export function calculateBirthChart(input: BirthInput) {
       fullyVerified: false,
       limitations: ["D2-D60 vargas and Vimshottari including Pratyantardasha use documented rule conventions but lack independent Vedic reference comparisons. Non-classical varga factors use an explicitly labeled Parivritti Cyclic custom mapping. The JPL fixtures compare tropical longitude/latitude for ten bodies at J2000 and Sun, Moon, and Mars at a second epoch, plus Mercury's retrograde rate at another epoch; they do not validate this complete chart.", "Yoga, dosha, dignity, aspect and KP results are rule-derived from documented conventions with boundary unit tests but no independent classical-text cross-check; the Moon's conditional (paksha-dependent) benefic status is not applied to Amala/Adhi. Rise/set inherits the UTC-as-UT1 approximation and the binding's default refraction, and reports no-event when the engine finds none. KP uses its own Krishnamurti ayanamsa and Placidus cusps independently of the selected chart ayanamsa/house system, and is reported as unavailable (null) when Placidus cusps are undefined near the polar circle.", "This individual chart has not been independently reference-validated."],
     },
+  };
+}
+
+type KpSensitivitySample = {
+  cusps: { house: number; longitude: number; subLord: string; subSubLord: string }[];
+  moonLongitude: number;
+  moonNakshatra: string;
+  startingMahadasha: string;
+  balanceYears: number;
+};
+type KpSensitivityBaseline = Omit<KpSensitivitySample, "moonNakshatra">;
+
+const kpTimeWindows = {
+  "within-5-minutes": 5,
+  "within-15-minutes": 15,
+  "within-1-hour": 60,
+} as const;
+
+function shiftedWallTimeInput(input: BirthInput, shiftSeconds: number): BirthInput {
+  const [year, month, day] = input.localDate.split("-").map(Number);
+  const [hour, minute, second = 0] = input.localTime.split(":").map(Number);
+  const wallTime = new Date(Date.UTC(year, month - 1, day, hour, minute, second) + shiftSeconds * 1000);
+  return {
+    ...input,
+    localDate: `${String(wallTime.getUTCFullYear()).padStart(4, "0")}-${String(wallTime.getUTCMonth() + 1).padStart(2, "0")}-${String(wallTime.getUTCDate()).padStart(2, "0")}`,
+    localTime: `${String(wallTime.getUTCHours()).padStart(2, "0")}:${String(wallTime.getUTCMinutes()).padStart(2, "0")}:${String(wallTime.getUTCSeconds()).padStart(2, "0")}`,
+  };
+}
+
+function calculateKpSensitivitySample(input: BirthInput): KpSensitivitySample {
+  const resolved = resolveBirthInput(input);
+  const instant = resolved.instant;
+  const jdUt = julianDay(instant.getUTCFullYear(), instant.getUTCMonth() + 1, instant.getUTCDate(), instant.getUTCHours() + instant.getUTCMinutes() / 60 + instant.getUTCSeconds() / 3600);
+  setEphemerisPath(path.join(process.cwd(), "data", "ephemeris"));
+  setSiderealMode(SiderealMode.Krishnamurti);
+  const ayanamsa = getAyanamsaExUt(jdUt, CalculationFlag.SwissEphemeris);
+  const houses = calculateHouses(jdUt, input.latitude, input.longitude, HouseSystem.Placidus);
+  const cusps = houses.cusps.slice(1, 13).map((cusp, index) => {
+    const longitude = wrap(cusp - ayanamsa);
+    const chain = calculateKpLordChain(longitude);
+    return { house: index + 1, longitude, subLord: chain.sub.lord, subSubLord: chain.subSub.lord };
+  });
+  if (cusps.length !== 12 || cusps.some((cusp) => !Number.isFinite(cusp.longitude))) {
+    throw new UnsupportedHouseCalculationError("Placidus (KP sensitivity)");
+  }
+  const moon = calculatePosition(jdUt, Planet.Moon, CalculationFlag.SwissEphemeris | CalculationFlag.Speed | CalculationFlag.Sidereal);
+  if ((moon.flags & CalculationFlag.SwissEphemeris) === 0 || !Number.isFinite(moon.longitude)) throw new UnsupportedEphemerisDateError();
+  const dasha = calculateVimshottariDasha(moon.longitude, instant, { strictNakshatraBoundaries: true });
+  return {
+    cusps,
+    moonLongitude: moon.longitude,
+    moonNakshatra: dasha.birthMoon.nakshatra,
+    startingMahadasha: dasha.startingMahadasha,
+    balanceYears: dasha.remainingMahadashaBalanceYears,
+  };
+}
+
+export function calculateKpSensitivityProfiles(input: BirthInput, localTimes: readonly string[]) {
+  if (!localTimes.length || localTimes.length > 25 || new Set(localTimes).size !== localTimes.length
+    || localTimes.some((time) => !/^\d{2}:\d{2}:\d{2}$/.test(time))) {
+    throw new InputError("KP sensitivity profiles require 1–25 unique local times in HH:mm:ss format.", "INVALID_KP_SENSITIVITY_TIMES");
+  }
+  const ayanamsaName = input.ayanamsa ?? "Lahiri";
+  const ayanamsaOptions = { Lahiri: SiderealMode.Lahiri, Raman: SiderealMode.Raman, Krishnamurti: SiderealMode.Krishnamurti } as const;
+  try {
+    return localTimes.map((localTime) => {
+      const sample = calculateKpSensitivitySample({ ...input, localTime });
+      return {
+        localTime,
+        ascendantLongitude: sample.cusps[0].longitude,
+        cusps: sample.cusps,
+        moonLongitude: sample.moonLongitude,
+        moonNakshatra: sample.moonNakshatra,
+        startingMahadasha: sample.startingMahadasha,
+        birthBalanceYears: sample.balanceYears,
+      };
+    });
+  } finally {
+    setSiderealMode(ayanamsaOptions[ayanamsaName]);
+  }
+}
+
+export function calculateKpBirthTimeSensitivity(input: BirthInput, baseline?: KpSensitivityBaseline) {
+  const accuracy = input.birthTimeAccuracy;
+  const windowMinutes = accuracy ? kpTimeWindows[accuracy as keyof typeof kpTimeWindows] : undefined;
+  if (accuracy === "exact") {
+    return {
+      status: "declared-exact" as const,
+      windowMinutes: 0,
+      stepSeconds: 30,
+      sampleCount: 0,
+      cusps: [],
+      sensitiveCusps: [],
+      stableCusps: [],
+      dasha: null,
+      explanation: "The birth record is marked exact; no uncertainty interval was declared, so no alternate-time sensitivity was assessed.",
+    };
+  }
+  if (accuracy === "approximate" || !windowMinutes) {
+    return {
+      status: "not-assessed" as const,
+      windowMinutes: null,
+      stepSeconds: 30,
+      sampleCount: 0,
+      cusps: [],
+      sensitiveCusps: [],
+      stableCusps: [],
+      dasha: null,
+      explanation: accuracy === "approximate"
+        ? "The birth time is marked approximate without a numeric uncertainty interval; KP cusp sensitivity cannot be bounded."
+        : "No numeric birth-time uncertainty interval was declared; KP cusp sensitivity was not assessed.",
+    };
+  }
+
+  const stepSeconds = 30;
+  const baselineValues = baseline ?? calculateKpSensitivitySample(input);
+  const baselineSample: KpSensitivitySample = {
+    ...baselineValues,
+    moonNakshatra: calculateVimshottariDasha(baselineValues.moonLongitude, resolveBirthInput(input).instant, { strictNakshatraBoundaries: true }).birthMoon.nakshatra,
+  };
+  const byMinute = new Map<number, KpSensitivitySample>();
+  byMinute.set(0, baselineSample);
+  try {
+    for (let offsetSeconds = -windowMinutes * 60; offsetSeconds <= windowMinutes * 60; offsetSeconds += stepSeconds) {
+      if (offsetSeconds === 0) continue;
+      const sampleInput = shiftedWallTimeInput(input, offsetSeconds);
+      byMinute.set(offsetSeconds / 60, calculateKpSensitivitySample(sampleInput));
+    }
+  } catch (error) {
+    const explanation = error instanceof Error ? error.message : "The sensitivity interval could not be calculated.";
+    return {
+      status: "inconclusive" as const,
+      windowMinutes,
+      stepSeconds,
+      sampleCount: 0,
+      cusps: [],
+      sensitiveCusps: [],
+      stableCusps: [],
+      dasha: null,
+      explanation: `KP birth-time sensitivity is inconclusive: ${explanation}`,
+    };
+  } finally {
+    const ayanamsaName = input.ayanamsa ?? "Lahiri";
+    const ayanamsaOptions = { Lahiri: SiderealMode.Lahiri, Raman: SiderealMode.Raman, Krishnamurti: SiderealMode.Krishnamurti } as const;
+    setSiderealMode(ayanamsaOptions[ayanamsaName]);
+  }
+
+  const readings = [...byMinute.entries()].sort(([a], [b]) => a - b).map(([offsetMinutes, reading]) => ({
+    offsetMinutes,
+    cusps: reading.cusps,
+    moonNakshatra: reading.moonNakshatra,
+    startingMahadasha: reading.startingMahadasha,
+    balanceYears: reading.balanceYears,
+  }));
+  const cuspChanges = baselineSample.cusps.map((base) => {
+    const observed = readings.map((reading) => reading.cusps.find((cusp) => cusp.house === base.house)!).filter(Boolean);
+    const longitudeValues = observed.map((cusp) => cusp.longitude);
+    const angularMovement = observed.map((cusp) => Math.abs((((cusp.longitude - base.longitude) + 540) % 360) - 180));
+    return {
+      house: base.house,
+      baselineLongitude: base.longitude,
+      minimumLongitude: longitudeValues.reduce((best, value) => (value - base.longitude + 540) % 360 - 180 < (best - base.longitude + 540) % 360 - 180 ? value : best, longitudeValues[0] ?? base.longitude),
+      maximumLongitude: longitudeValues.reduce((best, value) => (value - base.longitude + 540) % 360 - 180 > (best - base.longitude + 540) % 360 - 180 ? value : best, longitudeValues[0] ?? base.longitude),
+      baselineSubLord: base.subLord,
+      observedSubLords: [...new Set(observed.map((cusp) => cusp.subLord))],
+      subLordChanges: [...new Set(observed.map((cusp) => cusp.subLord))].filter((lord) => lord !== base.subLord),
+      baselineSubSubLord: base.subSubLord,
+      observedSubSubLords: [...new Set(observed.map((cusp) => cusp.subSubLord))],
+      subSubLordChanges: [...new Set(observed.map((cusp) => cusp.subSubLord))].filter((lord) => lord !== base.subSubLord),
+      maximumAngularMovementDegrees: Math.max(0, ...angularMovement),
+    };
+  });
+  const balances = readings.map((reading) => reading.balanceYears);
+  const dashaLords = [...new Set(readings.map((reading) => reading.startingMahadasha))];
+  const moonNakshatras = [...new Set(readings.map((reading) => reading.moonNakshatra))];
+  const cuspsWithChanges = cuspChanges.filter((cusp) => cusp.subLordChanges.length || cusp.subSubLordChanges.length);
+  return {
+    status: cuspsWithChanges.length ? "sensitive" as const : "stable-at-sample-resolution" as const,
+    windowMinutes,
+    stepSeconds,
+    sampleCount: readings.length,
+    cusps: cuspChanges,
+    dasha: {
+      startingMahadashaLords: dashaLords,
+      startingMahadashaStable: dashaLords.length === 1,
+      moonNakshatras,
+      moonNakshatraStable: moonNakshatras.length === 1,
+      minimumBalanceYears: Math.min(...balances),
+      maximumBalanceYears: Math.max(...balances),
+      balanceRangeDays: (Math.max(...balances) - Math.min(...balances)) * 365.2425,
+    },
+    sensitiveCusps: cuspsWithChanges.map((cusp) => cusp.house),
+    stableCusps: cuspChanges.filter((cusp) => !cusp.subLordChanges.length && !cusp.subSubLordChanges.length).map((cusp) => cusp.house),
+    explanation: `The declared ±${windowMinutes}-minute interval was sampled every ${stepSeconds} seconds. This detects sampled cusp-lord changes but does not root-refine transition instants; a stable result is limited to this sampling resolution.`,
   };
 }
 
