@@ -1,10 +1,64 @@
 "use client";
 
-import { useEffect, useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 
 type DashboardData = {
   statuses: Record<string, string>;
   referenceProfiles: { independentlyBenchmarked: string; importedProfiles: number; verifiedReferenceFixtures: number; minimumProfilesRequired: number };
+  benchmarkReport: {
+    importedProfiles: number;
+    approvedProfiles: number;
+    requiredProfiles: number;
+    missingProfileSlots: number;
+    planetaryReferencesAvailable: number;
+    planetaryReferencesRequired: number;
+    missingPlanetaryReferences: number;
+    cuspReferencesAvailable: number;
+    cuspReferencesRequired: number;
+    missingCuspReferences: number;
+    profilesMissingDashaReferences: number;
+    calculationDiscrepancies: number;
+    remainingRequirements: string[];
+  };
+  birthTimeReliability: {
+    birth: { localDate: string; localTime: string; timeZone: string; source: string; uncertaintyMinutes: number | null };
+    interpretation: string;
+    ascendant: { movementAcrossSamplesDegrees: number };
+    cusps: {
+      house: number;
+      minimumLongitude: number;
+      maximumLongitude: number;
+      observedSubLords: string[];
+      observedSubSubLords: string[];
+      samples: { localTime: string; longitude: number; starLord: string; subLord: string; subSubLord: string }[];
+    }[];
+    dasha: {
+      moonNakshatraStable: boolean;
+      moonNakshatras: string[];
+      birthMahadashaStable: boolean;
+      birthMahadashas: string[];
+      minimumBirthBalanceYears: number;
+      maximumBirthBalanceYears: number;
+      balanceRangeDays: number;
+    };
+    potentiallyAffectedLifeTopics: {
+      topic: string;
+      relevantCusps: number[];
+      changedCusps: number[];
+      observedConclusions: string[];
+      conclusionChangesAcrossSamples: boolean;
+      reliabilityNote: string;
+    }[];
+    ruleEvaluationInstant: string;
+    samples: {
+      localTime: string;
+      ascendantLongitude: number;
+      moonLongitude: number;
+      moonNakshatra: string;
+      startingMahadasha: string;
+      birthBalanceYears: number;
+    }[];
+  };
   comparisons: {
     profileId: string;
     referenceSoftware: string;
@@ -53,10 +107,50 @@ type ImportPreview = {
   persisted: false;
   importedProfiles?: number;
   verifiedProfiles?: number;
-  comparison?: { comparisons: unknown[]; outstandingDiscrepancies: unknown[] };
+  profilePreviews?: {
+    profileId: string | null;
+    complete: boolean;
+    eligibleForReview: boolean;
+    missingFields: string[];
+    warnings: string[];
+    validationErrors: string[];
+    sourceEvidence: { description: string; location: string } | null;
+    referenceSoftware: string | null;
+    referenceVersion: string | null;
+    settings: { ayanamsa: string | null; houseSystem: string | null; nodeConfiguration: string | null };
+    verified: boolean;
+  }[];
+  expectedSettings?: { ayanamsa: string; houseSystem: string; nodeConfiguration: string } | null;
+  comparison?: { comparisons: unknown[]; outstandingDiscrepancies: unknown[] } | null;
   summary?: { dataset: string; total: number; verified: number; userReported: number; unverified: number; profilesWithVerifiedCoverage: number };
   coverageRecords?: number;
   verifiedCoverageRecords?: number;
+  events?: { eventId: string; profileId: string; category: string; verificationStatus: string; birthVerified: boolean }[];
+};
+
+type SourceImport = { content: string; format: "json" | "csv"; collection: string };
+type HistoricalEventForm = {
+  eventId: string;
+  profileId: string;
+  birthDate: string;
+  birthTime: string;
+  timeZone: string;
+  selectedOffset: string;
+  latitude: string;
+  longitude: string;
+  birthTimeConfidence: string;
+  birthSourceDescription: string;
+  birthSourceLocation: string;
+  category: string;
+  eventStart: string;
+  eventEnd: string;
+  datePrecision: string;
+  relevantHouses: string;
+  mahadasha: string;
+  bhukti: string;
+  antara: string;
+  eventSourceDescription: string;
+  eventSourceLocation: string;
 };
 
 const statusLabels: Record<string, string> = {
@@ -70,13 +164,67 @@ const statusLabels: Record<string, string> = {
   predictiveValidation: "Prediction validation",
   questionEngineIndependentValidation: "Question engine",
 };
+const eventCategories = [
+  ["education", "Education"],
+  ["first-job", "First employment"],
+  ["career-change", "Career change"],
+  ["business-start", "Business start"],
+  ["marriage", "Marriage"],
+  ["property-purchase", "Property purchase"],
+  ["foreign-travel", "Foreign travel"],
+  ["major-relocation", "Major relocation"],
+] as const;
+const eventHouses: Record<string, string> = {
+  education: "4,5,9",
+  "first-job": "2,6,10,11",
+  "career-change": "2,6,10,11",
+  "business-start": "2,7,10,11",
+  marriage: "2,7,11",
+  "property-purchase": "4,11,12",
+  "foreign-travel": "3,9,12",
+  "major-relocation": "",
+};
+const vimshottariLords = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"];
+const emptyEventForm: HistoricalEventForm = {
+  eventId: "",
+  profileId: "",
+  birthDate: "",
+  birthTime: "",
+  timeZone: "",
+  selectedOffset: "",
+  latitude: "",
+  longitude: "",
+  birthTimeConfidence: "unknown",
+  birthSourceDescription: "",
+  birthSourceLocation: "",
+  category: "education",
+  eventStart: "",
+  eventEnd: "",
+  datePrecision: "day",
+  relevantHouses: eventHouses.education,
+  mahadasha: "Ketu",
+  bhukti: "Ketu",
+  antara: "Ketu",
+  eventSourceDescription: "",
+  eventSourceLocation: "",
+};
 
 export default function KpAccuracyDashboard({ email }: { email: string }) {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [collection, setCollection] = useState("reference");
   const [preview, setPreview] = useState<ImportPreview | null>(null);
+  const [sourceImport, setSourceImport] = useState<SourceImport | null>(null);
+  const [reviewTargetId, setReviewTargetId] = useState("");
+  const [reviewConfirmed, setReviewConfirmed] = useState(false);
+  const [reviewNotes, setReviewNotes] = useState("");
+  const [birthReviewNotes, setBirthReviewNotes] = useState("");
+  const [eventReviewNotes, setEventReviewNotes] = useState("");
+  const [approvalDownload, setApprovalDownload] = useState<{ filename: string; content: string } | null>(null);
+  const [historicalEvent, setHistoricalEvent] = useState<HistoricalEventForm>(emptyEventForm);
+  const [eventDataset, setEventDataset] = useState<"development-events" | "validation-events">("development-events");
   const [loading, setLoading] = useState(true);
   const [importing, setImporting] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
   const [error, setError] = useState("");
 
   async function loadDashboard() {
@@ -98,21 +246,21 @@ export default function KpAccuracyDashboard({ email }: { email: string }) {
 
   useEffect(() => { void loadDashboard(); }, []);
 
-  async function previewFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
+  async function previewContent(content: string, format: "json" | "csv", selectedCollection: string) {
     setImporting(true);
     setError("");
     setPreview(null);
+    setSourceImport({ content, format, collection: selectedCollection });
+    setApprovalDownload(null);
+    setReviewConfirmed(false);
+    setReviewNotes("");
+    setBirthReviewNotes("");
+    setEventReviewNotes("");
     try {
-      if (file.size > 900_000) throw new Error("Choose a validation file no larger than 900 KB.");
-      const format = file.name.toLowerCase().endsWith(".csv") ? "csv" : file.name.toLowerCase().endsWith(".json") ? "json" : null;
-      if (!format) throw new Error("Choose a JSON or CSV file.");
       const response = await fetch("/api/super-admin/kp-accuracy", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ collection, format, content: await file.text() }),
+        body: JSON.stringify({ collection: selectedCollection, format, content }),
       });
       const result: unknown = await response.json();
       if (!response.ok) {
@@ -121,11 +269,122 @@ export default function KpAccuracyDashboard({ email }: { email: string }) {
         throw new Error(message);
       }
       setPreview(result as ImportPreview);
+      const responsePreview = result as ImportPreview;
+      const target = selectedCollection === "reference"
+        ? responsePreview.profilePreviews?.find((profile) => profile.eligibleForReview)?.profileId
+        : responsePreview.events?.find((item) => item.verificationStatus !== "verified")?.eventId;
+      setReviewTargetId(target ?? "");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Validation preview failed.");
     } finally {
       setImporting(false);
     }
+  }
+
+  async function previewFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    try {
+      if (file.size > 900_000) throw new Error("Choose a validation file no larger than 900 KB.");
+      const format = file.name.toLowerCase().endsWith(".csv") ? "csv" : file.name.toLowerCase().endsWith(".json") ? "json" : null;
+      if (!format) throw new Error("Choose a JSON or CSV file.");
+      await previewContent(await file.text(), format, collection);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Validation preview failed.");
+    }
+  }
+
+  async function approveReviewedSource() {
+    const isReference = sourceImport?.collection === "reference";
+    if (!sourceImport || !reviewTargetId || !reviewConfirmed
+      || (isReference ? !reviewNotes.trim() : !birthReviewNotes.trim() || !eventReviewNotes.trim())) return;
+    setReviewing(true);
+    setError("");
+    setApprovalDownload(null);
+    try {
+      const response = await fetch("/api/super-admin/kp-accuracy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: isReference ? "approve-reference" : "approve-event",
+          collection: sourceImport.collection,
+          format: sourceImport.format,
+          content: sourceImport.content,
+          profileId: isReference ? reviewTargetId : undefined,
+          eventId: isReference ? undefined : reviewTargetId,
+          confirmSourceReviewed: reviewConfirmed,
+          notes: isReference ? reviewNotes : undefined,
+          birthReviewNotes: isReference ? undefined : birthReviewNotes,
+          eventReviewNotes: isReference ? undefined : eventReviewNotes,
+        }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok || !result || typeof result !== "object") {
+        const message = result && typeof result === "object" && "error" in result && typeof result.error === "string"
+          ? result.error : "Source review could not be recorded.";
+        throw new Error(message);
+      }
+      const record = isReference && "verifiedFixture" in result
+        ? { schemaVersion: 1, fixtures: [result.verifiedFixture] }
+        : "verifiedDataset" in result ? result.verifiedDataset : null;
+      if (!record) throw new Error("Reviewer approval response did not contain a downloadable record.");
+      setApprovalDownload({
+        filename: isReference ? `${reviewTargetId}-reviewed-reference.json` : `${sourceImport.collection}.reviewed.json`,
+        content: JSON.stringify(record, null, 2),
+      });
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Source review could not be recorded.");
+    } finally {
+      setReviewing(false);
+    }
+  }
+
+  async function previewHistoricalEvent(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const houses = historicalEvent.relevantHouses.split(",").map((house) => house.trim()).filter(Boolean).map(Number).filter(Number.isInteger);
+    const latitude = historicalEvent.latitude.trim() ? Number(historicalEvent.latitude) : Number.NaN;
+    const longitude = historicalEvent.longitude.trim() ? Number(historicalEvent.longitude) : Number.NaN;
+    const eventId = historicalEvent.eventId.trim()
+      || `${historicalEvent.profileId.trim()}-${historicalEvent.category}-${historicalEvent.eventStart}`.replace(/[^a-zA-Z0-9-]/g, "-");
+    const payload = {
+      schemaVersion: 1,
+      dataset: eventDataset === "development-events" ? "development" : "validation",
+      coverage: [],
+      events: [{
+        eventId,
+        profileId: historicalEvent.profileId.trim(),
+        birth: {
+          localDate: historicalEvent.birthDate,
+          localTime: historicalEvent.birthTime,
+          timeZone: historicalEvent.timeZone.trim(),
+          ...(historicalEvent.selectedOffset.trim() ? { selectedOffset: historicalEvent.selectedOffset.trim() } : {}),
+          latitude,
+          longitude,
+          verified: false,
+          sourceEvidence: {
+            description: historicalEvent.birthSourceDescription.trim(),
+            location: historicalEvent.birthSourceLocation.trim(),
+          },
+        },
+        category: historicalEvent.category,
+        actualDateRange: { start: historicalEvent.eventStart, end: historicalEvent.eventEnd || historicalEvent.eventStart },
+        datePrecision: historicalEvent.datePrecision,
+        birthTimeConfidence: historicalEvent.birthTimeConfidence,
+        verificationStatus: "user-reported",
+        sourceEvidence: {
+          description: historicalEvent.eventSourceDescription.trim(),
+          location: historicalEvent.eventSourceLocation.trim(),
+        },
+        relevantHouses: houses,
+        runningDasha: {
+          mahadasha: historicalEvent.mahadasha,
+          bhukti: historicalEvent.bhukti,
+          antara: historicalEvent.antara,
+        },
+      }],
+    };
+    await previewContent(JSON.stringify(payload, null, 2), "json", eventDataset);
   }
 
   const cards = dashboard ? [
@@ -173,12 +432,50 @@ export default function KpAccuracyDashboard({ email }: { email: string }) {
                   </table>
                 </div>
               </section>
+              <section className="kp-audit-panel" aria-labelledby="kp-acquisition-heading">
+                <h2 id="kp-acquisition-heading">Reference acquisition downloads</h2>
+                <p>The three-profile template contains blank capture slots only. Rajpura files include LIFE-calculated baselines, not independent reference values; the reference fields remain empty and unverified.</p>
+                <div className="kp-audit-downloads">
+                  <a href="/api/super-admin/kp-accuracy?download=template-json">Three-profile JSON template</a>
+                  <a href="/api/super-admin/kp-accuracy?download=template-csv">Three-profile CSV template</a>
+                  <a href="/api/super-admin/kp-accuracy?download=rajpura-json">Rajpura nine-time JSON comparison package</a>
+                  <a href="/api/super-admin/kp-accuracy?download=rajpura-csv">Rajpura nine-time CSV comparison package</a>
+                  <a href="/api/super-admin/kp-accuracy?download=rajpura-reliability">Rajpura birth-time reliability data</a>
+                </div>
+              </section>
+              <section className="kp-audit-panel" aria-labelledby="kp-benchmark-report-heading">
+                <h2 id="kp-benchmark-report-heading">Benchmark report</h2>
+                <p>{dashboard.benchmarkReport.importedProfiles} reference profiles imported; {dashboard.benchmarkReport.approvedProfiles} source-reviewed. Required profiles: {dashboard.benchmarkReport.requiredProfiles}; remaining profile slots: {dashboard.benchmarkReport.missingProfileSlots}.</p>
+                <p>Planetary references: {dashboard.benchmarkReport.planetaryReferencesAvailable}/{dashboard.benchmarkReport.planetaryReferencesRequired}; missing {dashboard.benchmarkReport.missingPlanetaryReferences}. Cusp references: {dashboard.benchmarkReport.cuspReferencesAvailable}/{dashboard.benchmarkReport.cuspReferencesRequired}; missing {dashboard.benchmarkReport.missingCuspReferences}. Profiles missing Dasha references: {dashboard.benchmarkReport.profilesMissingDashaReferences}. Reviewed calculation discrepancies: {dashboard.benchmarkReport.calculationDiscrepancies}.</p>
+                <ul>{dashboard.benchmarkReport.remainingRequirements.map((requirement) => <li key={requirement}>{requirement}</li>)}</ul>
+              </section>
+              <section className="kp-audit-panel" aria-labelledby="kp-birth-reliability-heading">
+                <h2 id="kp-birth-reliability-heading">Birth Time Reliability · Rajpura</h2>
+                <p>Declared time: {dashboard.birthTimeReliability.birth.localDate} {dashboard.birthTimeReliability.birth.localTime} ({dashboard.birthTimeReliability.birth.timeZone}). Source: {dashboard.birthTimeReliability.birth.source}. Estimated uncertainty: {dashboard.birthTimeReliability.birth.uncertaintyMinutes === null ? "not documented" : `${dashboard.birthTimeReliability.birth.uncertaintyMinutes} minutes`}.</p>
+                <p>{dashboard.birthTimeReliability.interpretation} Across the requested samples, the Ascendant moves {dashboard.birthTimeReliability.ascendant.movementAcrossSamplesDegrees.toFixed(6)}°. Birth Mahadasha stable: {dashboard.birthTimeReliability.dasha.birthMahadashaStable ? dashboard.birthTimeReliability.dasha.birthMahadashas.join(", ") : `no (${dashboard.birthTimeReliability.dasha.birthMahadashas.join(", ")})`}; Moon Nakshatra stable: {dashboard.birthTimeReliability.dasha.moonNakshatraStable ? dashboard.birthTimeReliability.dasha.moonNakshatras.join(", ") : `no (${dashboard.birthTimeReliability.dasha.moonNakshatras.join(", ")})`}. Birth-balance spread: {dashboard.birthTimeReliability.dasha.balanceRangeDays.toFixed(1)} days.</p>
+                <p>Affected life-topic calculations (LIFE rule outcomes at {dashboard.birthTimeReliability.ruleEvaluationInstant}; sensitivity only): {dashboard.birthTimeReliability.potentiallyAffectedLifeTopics.map((topic) => `${topic.topic} (cusps ${topic.changedCusps.join(", ")}; conclusion(s): ${topic.observedConclusions.join(", ") || "unavailable"}; ${topic.conclusionChangesAcrossSamples ? "conclusions vary" : "no conclusion change observed"})`).join("; ") || "none observed"}.</p>
+                <div className="super-admin-table-wrap"><table className="super-admin-audit-table">
+                  <thead><tr><th scope="col">Cusp</th><th scope="col">Longitude range</th><th scope="col">Observed Sub Lords</th><th scope="col">Observed Sub-Sub Lords</th></tr></thead>
+                  <tbody>{dashboard.birthTimeReliability.cusps.map((cusp) => <tr key={cusp.house}>
+                    <td>{cusp.house}</td><td>{cusp.minimumLongitude.toFixed(6)}°–{cusp.maximumLongitude.toFixed(6)}°</td>
+                    <td>{cusp.observedSubLords.join(", ")}</td><td>{cusp.observedSubSubLords.join(", ")}</td>
+                  </tr>)}</tbody>
+                </table></div>
+                <details><summary>All nine sampled local times and Dasha-at-birth results</summary>
+                  <div className="super-admin-table-wrap"><table className="super-admin-audit-table">
+                    <thead><tr><th scope="col">Local time</th><th scope="col">Ascendant</th><th scope="col">Moon Nakshatra</th><th scope="col">Birth Mahadasha</th><th scope="col">Balance (years)</th></tr></thead>
+                    <tbody>{dashboard.birthTimeReliability.samples.map((sample) => <tr key={sample.localTime}>
+                      <td>{sample.localTime}</td><td>{sample.ascendantLongitude.toFixed(6)}°</td><td>{sample.moonNakshatra}</td><td>{sample.startingMahadasha}</td><td>{sample.birthBalanceYears.toFixed(6)}</td>
+                    </tr>)}</tbody>
+                  </table></div>
+                </details>
+              </section>
               <section className="kp-audit-panel" aria-labelledby="kp-audit-import-heading">
                 <h2 id="kp-audit-import-heading">Validate a manual import</h2>
-                <p>JSON or CSV uploads are preview-only and are not saved to production or counted as reviewed evidence. Reference imports must provide all nine KP planets, 12 cusps, source settings, precision, and Dasha dates.</p>
+                <p>JSON or CSV uploads are preview-only and are not saved to production. Incomplete reference templates show missing fields. A complete unverified fixture can be compared for preview, but is not counted until a Super Admin reviews the cited source.</p>
                 <div className="kp-audit-import-controls">
                   <label>Dataset
-                    <select disabled={importing} onChange={(event) => { setCollection(event.target.value); setPreview(null); }} value={collection}>
+                    <select disabled={importing} onChange={(event) => { setCollection(event.target.value); setPreview(null); setSourceImport(null); setApprovalDownload(null); }} value={collection}>
                       <option value="reference">Independent reference calculations</option>
                       <option value="development-events">Development historical events</option>
                       <option value="validation-events">Validation historical events</option>
@@ -190,11 +487,50 @@ export default function KpAccuracyDashboard({ email }: { email: string }) {
                 </div>
                 {importing && <p aria-live="polite" className="super-admin-state">Validating import…</p>}
                 {preview && <div className="kp-audit-preview" role="status">
-                  <strong>Preview valid · not persisted</strong>
+                  <strong>Preview completed · not persisted</strong>
                   {preview.importedProfiles !== undefined && <p>{preview.importedProfiles} reference profile(s) parsed; none are independently verified until their evidence is reviewed.</p>}
                   {preview.summary && <p>{preview.summary.dataset}: {preview.summary.total} event(s), {preview.summary.verified} verified, {preview.summary.userReported} user-reported, {preview.summary.unverified} unverified; {preview.coverageRecords} coverage record(s).</p>}
+                  {preview.expectedSettings && <p>Required settings: {preview.expectedSettings.ayanamsa} ayanamsa; {preview.expectedSettings.houseSystem}; {preview.expectedSettings.nodeConfiguration}.</p>}
+                  {preview.profilePreviews?.map((profile, index) => <details key={`${profile.profileId ?? "unnamed"}-${index}`}>
+                    <summary>{profile.profileId ?? `Profile ${index + 1}`}: {profile.complete ? "complete" : "incomplete"}{profile.eligibleForReview ? " · eligible for review" : ""}</summary>
+                    <p>Reference source: {profile.referenceSoftware ?? "not provided"} {profile.referenceVersion ?? ""}. Status: {profile.verified ? "claimed verified (rejected for import)" : "unverified"}.</p>
+                    <p>Reported settings: {profile.settings.ayanamsa ?? "ayanamsa missing"}; {profile.settings.houseSystem ?? "house system missing"}; {profile.settings.nodeConfiguration ?? "node configuration missing"}.</p>
+                    {profile.sourceEvidence && <p>Source evidence: {profile.sourceEvidence.description} · {profile.sourceEvidence.location}</p>}
+                    {profile.missingFields.length > 0 && <p>Missing or invalid fields: {profile.missingFields.join(", ")}</p>}
+                    {profile.warnings.map((warning) => <p key={warning}>{warning}</p>)}
+                    {profile.validationErrors.map((validationError) => <p key={validationError}>{validationError}</p>)}
+                  </details>)}
                   {preview.comparison && <details><summary>Comparison details (reference values are rounded to source precision)</summary><pre>{JSON.stringify(preview.comparison, null, 2)}</pre></details>}
-                  <p>To retain the fixture, review its original source and add the normalized data to the versioned KP validation dataset; preview uploads are never stored.</p>
+                  {sourceImport && <a href={`data:application/json;charset=utf-8,${encodeURIComponent(sourceImport.content)}`} download={sourceImport.collection === "reference" ? "kp-reference-preview.json" : `${sourceImport.collection}.json`}>Download staged import</a>}
+                  {sourceImport && (sourceImport.collection === "reference"
+                    ? preview.profilePreviews?.some((profile) => profile.eligibleForReview)
+                    : preview.events?.some((item) => item.verificationStatus !== "verified")) && (
+                    <div className="kp-audit-review">
+                      <h3>Reviewer approval</h3>
+                      <p>Approval uses your Super Admin account ID and creates a downloadable reviewed record. It does not write to a database or versioned dataset.</p>
+                      <label>Record to review
+                        <select value={reviewTargetId} onChange={(event) => setReviewTargetId(event.target.value)}>
+                          {sourceImport.collection === "reference"
+                            ? preview.profilePreviews?.filter((profile) => profile.eligibleForReview).map((profile) => <option key={profile.profileId} value={profile.profileId ?? ""}>{profile.profileId}</option>)
+                            : preview.events?.filter((item) => item.verificationStatus !== "verified").map((item) => <option key={item.eventId} value={item.eventId}>{item.eventId} · {item.profileId} · {item.category}</option>)}
+                        </select>
+                      </label>
+                      {sourceImport.collection === "reference"
+                        ? <label>Review notes<textarea value={reviewNotes} onChange={(event) => setReviewNotes(event.target.value)} rows={3} /></label>
+                        : <>
+                          <label>Birth-data review notes<textarea value={birthReviewNotes} onChange={(event) => setBirthReviewNotes(event.target.value)} rows={3} /></label>
+                          <label>Event-source review notes<textarea value={eventReviewNotes} onChange={(event) => setEventReviewNotes(event.target.value)} rows={3} /></label>
+                        </>}
+                      <label className="kp-audit-confirm"><input checked={reviewConfirmed} onChange={(event) => setReviewConfirmed(event.target.checked)} type="checkbox" />
+                        I inspected the external source evidence{sourceImport.collection === "reference" ? "." : ", the birth-data source, and the event source."}
+                      </label>
+                      <button disabled={reviewing || !reviewTargetId || !reviewConfirmed
+                        || (sourceImport.collection === "reference" ? !reviewNotes.trim() : !birthReviewNotes.trim() || !eventReviewNotes.trim())} onClick={() => void approveReviewedSource()} type="button">
+                        {reviewing ? "Recording review…" : "Approve reviewed source"}
+                      </button>
+                    </div>
+                  )}
+                  {approvalDownload && <p><a href={`data:application/json;charset=utf-8,${encodeURIComponent(approvalDownload.content)}`} download={approvalDownload.filename}>Download reviewed record</a>. Add it to the correct versioned KP dataset after review; no data was persisted.</p>}
                 </div>}
               </section>
               <section className="kp-audit-panel" aria-labelledby="kp-audit-comparison-heading">
@@ -213,6 +549,61 @@ export default function KpAccuracyDashboard({ email }: { email: string }) {
               <section className="kp-audit-panel" aria-labelledby="kp-audit-events-heading">
                 <h2 id="kp-audit-events-heading">Historical datasets</h2>
                 <p>Development: {dashboard.historicalEvents.development.total} events ({dashboard.historicalEvents.development.verified} source-verified). Validation: {dashboard.historicalEvents.validation.total} events ({dashboard.historicalEvents.validation.verified} source-verified) across {dashboard.historicalEvents.validation.profilesWithVerifiedCoverage} reviewed profiles.</p>
+                <p>Events entered below are staged as user-reported. They are never automatically verified or saved. Validation events must not be used to tune rules.</p>
+                <form className="kp-audit-event-form" onSubmit={(event) => void previewHistoricalEvent(event)}>
+                  <h3>Enter a historical event</h3>
+                  <div className="kp-audit-form-grid">
+                    <label>Dataset
+                      <select value={eventDataset} onChange={(event) => setEventDataset(event.target.value as typeof eventDataset)}>
+                        <option value="development-events">Development</option>
+                        <option value="validation-events">Validation (frozen-rule evaluation only)</option>
+                      </select>
+                    </label>
+                    <label>Profile ID<input required value={historicalEvent.profileId} onChange={(event) => setHistoricalEvent({ ...historicalEvent, profileId: event.target.value })} /></label>
+                    <label>Event ID (optional)<input value={historicalEvent.eventId} onChange={(event) => setHistoricalEvent({ ...historicalEvent, eventId: event.target.value })} /></label>
+                    <label>Event category
+                      <select value={historicalEvent.category} onChange={(event) => setHistoricalEvent({ ...historicalEvent, category: event.target.value, relevantHouses: eventHouses[event.target.value] ?? "" })}>
+                        {eventCategories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                      </select>
+                    </label>
+                    <label>Birth date<input required type="date" value={historicalEvent.birthDate} onChange={(event) => setHistoricalEvent({ ...historicalEvent, birthDate: event.target.value })} /></label>
+                    <label>Birth time (HH:mm:ss)<input required pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]" placeholder="05:45:00" value={historicalEvent.birthTime} onChange={(event) => setHistoricalEvent({ ...historicalEvent, birthTime: event.target.value })} /></label>
+                    <label>Timezone (IANA)<input required placeholder="Asia/Kolkata" value={historicalEvent.timeZone} onChange={(event) => setHistoricalEvent({ ...historicalEvent, timeZone: event.target.value })} /></label>
+                    <label>Selected UTC offset, if ambiguous<input placeholder="-04:00" value={historicalEvent.selectedOffset} onChange={(event) => setHistoricalEvent({ ...historicalEvent, selectedOffset: event.target.value })} /></label>
+                    <label>Latitude<input required type="number" step="any" min="-90" max="90" value={historicalEvent.latitude} onChange={(event) => setHistoricalEvent({ ...historicalEvent, latitude: event.target.value })} /></label>
+                    <label>Longitude<input required type="number" step="any" min="-180" max="180" value={historicalEvent.longitude} onChange={(event) => setHistoricalEvent({ ...historicalEvent, longitude: event.target.value })} /></label>
+                    <label>Birth-time confidence
+                      <select value={historicalEvent.birthTimeConfidence} onChange={(event) => setHistoricalEvent({ ...historicalEvent, birthTimeConfidence: event.target.value })}>
+                        <option value="verified-exact">Verified exact (source still needs review)</option>
+                        <option value="within-5-minutes">Within 5 minutes</option>
+                        <option value="within-15-minutes">Within 15 minutes</option>
+                        <option value="within-1-hour">Within 1 hour</option>
+                        <option value="approximate">Approximate</option>
+                        <option value="unknown">Unknown</option>
+                      </select>
+                    </label>
+                    <label>Event date from<input required type="date" value={historicalEvent.eventStart} onChange={(event) => setHistoricalEvent({ ...historicalEvent, eventStart: event.target.value })} /></label>
+                    <label>Event date to (optional)<input type="date" value={historicalEvent.eventEnd} onChange={(event) => setHistoricalEvent({ ...historicalEvent, eventEnd: event.target.value })} /></label>
+                    <label>Date precision
+                      <select value={historicalEvent.datePrecision} onChange={(event) => setHistoricalEvent({ ...historicalEvent, datePrecision: event.target.value })}>
+                        <option value="day">Day</option><option value="month">Month</option><option value="year">Year</option>
+                      </select>
+                    </label>
+                    <label>Relevant KP houses (comma-separated)<input required placeholder="4,5,9" value={historicalEvent.relevantHouses} onChange={(event) => setHistoricalEvent({ ...historicalEvent, relevantHouses: event.target.value })} /></label>
+                    {(["mahadasha", "bhukti", "antara"] as const).map((level) => <label key={level}>Running {level}
+                      <select value={historicalEvent[level]} onChange={(event) => setHistoricalEvent({ ...historicalEvent, [level]: event.target.value })}>
+                        {vimshottariLords.map((lord) => <option key={lord} value={lord}>{lord}</option>)}
+                      </select>
+                    </label>)}
+                    <label>Birth source evidence description<input required value={historicalEvent.birthSourceDescription} onChange={(event) => setHistoricalEvent({ ...historicalEvent, birthSourceDescription: event.target.value })} /></label>
+                    <label>Birth source location or citation<input required value={historicalEvent.birthSourceLocation} onChange={(event) => setHistoricalEvent({ ...historicalEvent, birthSourceLocation: event.target.value })} /></label>
+                    <label>Event source evidence description<input required value={historicalEvent.eventSourceDescription} onChange={(event) => setHistoricalEvent({ ...historicalEvent, eventSourceDescription: event.target.value })} /></label>
+                    <label>Event source location or citation<input required value={historicalEvent.eventSourceLocation} onChange={(event) => setHistoricalEvent({ ...historicalEvent, eventSourceLocation: event.target.value })} /></label>
+                  </div>
+                  <p>Status is fixed to user-reported. Event-category house defaults are prompts based on the documented backtest rules; review and correct the recorded houses to match the evidence.</p>
+                  {eventDataset === "validation-events" && <p className="kp-audit-warning">Validation data must remain isolated from rule development. Use only after the method is frozen and a separate reviewer approves the sources.</p>}
+                  <button disabled={importing} type="submit">{importing ? "Previewing event…" : "Preview user-reported event"}</button>
+                </form>
                 <p>Backtest sample: {dashboard.backtest.sampleSize} eligible events across {dashboard.backtest.profileCount} profiles; {dashboard.backtest.candidatePeriodsEvaluated} candidate periods; {dashboard.backtest.uncertainResults ?? 0} uncertain results. Performance percentages: {dashboard.backtest.performancePercentages ? "available under the documented evaluation threshold" : "withheld pending adequate verified data"}.</p>
                 {dashboard.backtest.candidateCalculationFailures.length > 0 && <ul>{dashboard.backtest.candidateCalculationFailures.map((failure) => <li key={`${failure.profileId}-${failure.detail}`}>{failure.profileId}: {failure.detail}</li>)}</ul>}
                 {dashboard.backtest.incompatibleEventIds.length > 0 && <p>Excluded events with houses that differ from fixed category rules: {dashboard.backtest.incompatibleEventIds.join(", ")}.</p>}

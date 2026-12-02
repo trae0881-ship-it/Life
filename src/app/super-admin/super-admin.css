@@ -161,6 +161,17 @@
 .kp-audit-preview details{display:grid;gap:8px}
 .kp-audit-preview summary{cursor:pointer}
 .kp-audit-preview pre{max-height:420px;overflow:auto;padding:12px;background:#142132;color:#e5e8e8;font:10px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.kp-audit-downloads{display:flex;flex-wrap:wrap;gap:9px}
+.kp-audit-downloads a,.kp-audit-preview a{color:#66532e;font-size:11px;text-decoration:underline;text-underline-offset:3px}
+.kp-audit-review,.kp-audit-event-form{display:grid;gap:12px;padding:13px;border:1px solid #e7e5de;border-radius:3px;background:#fbfaf7}
+.kp-audit-review h3,.kp-audit-event-form h3{margin:0;color:#263749;font:500 15px var(--serif)}
+.kp-audit-review label,.kp-audit-event-form label{display:grid;gap:6px;color:#59666c;font:10px var(--mono)}
+.kp-audit-review input:not([type=checkbox]),.kp-audit-review select,.kp-audit-review textarea,.kp-audit-event-form input,.kp-audit-event-form select{min-height:36px;width:100%;padding:7px 9px;border:1px solid #deded8;border-radius:3px;background:#fff;color:#283746;font:11px var(--sans)}
+.kp-audit-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px}
+.kp-audit-review button,.kp-audit-event-form button{justify-self:start;min-height:36px;padding:0 12px;border:1px solid #b49a6c;border-radius:3px;background:#203349;color:#fff;font:11px var(--sans);cursor:pointer}
+.kp-audit-review button:disabled,.kp-audit-event-form button:disabled{opacity:.55;cursor:not-allowed}
+.kp-audit-review .kp-audit-confirm{display:flex;align-items:flex-start;gap:8px}
+.kp-audit-warning{padding:10px;border:1px solid #e8d7af;border-radius:3px;background:#fff9eb;color:#765a20!important}
 .kp-audit-limitations{margin-top:20px}
 @media(max-width:760px){.kp-audit-panel{padding:13px}}
 .developers-page{min-height:100vh;background:#f4f3ef;color:#1d2430}

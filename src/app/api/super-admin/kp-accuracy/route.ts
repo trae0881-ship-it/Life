@@ -2,7 +2,13 @@ import { NextRequest } from "next/server";
 import { requireRole } from "@/server/auth";
 import { jsonError, isSameOriginMutation, readJson, RequestBodyError } from "@/server/http";
 import { checkRateLimit, requestRateLimitKey } from "@/server/rate-limit";
-import { getKpAccuracyDashboardData, previewKpReferenceImport } from "@/server/kp-accuracy-dashboard";
+import {
+  getKpAccuracyDashboardData,
+  getKpEventIds,
+  getKpReferenceProfileIds,
+  loadKpAcquisitionDownload,
+  previewKpReferenceImport,
+} from "@/server/kp-accuracy-dashboard";
 import { handleSuperAdminKpAccuracy } from "@/server/super-admin-kp-accuracy-handler";
 
 export const runtime = "nodejs";
@@ -13,7 +19,10 @@ function dependencies() {
     authorize: requireRole,
     readBody: (request: Request) => readJson(request, 1_000_000),
     loadDashboard: getKpAccuracyDashboardData,
-    previewReferences: previewKpReferenceImport,
+    loadAcquisitionDownload: loadKpAcquisitionDownload,
+    previewReferenceImport: previewKpReferenceImport,
+    existingReferenceProfileIds: getKpReferenceProfileIds,
+    existingEventIds: getKpEventIds,
   };
 }
 

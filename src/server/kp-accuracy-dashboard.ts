@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { calculateBirthChart } from "../calculation/chart.ts";
-import { compareKpReference, getKpReferenceDashboardStatus, validateStoredKpReferenceFixtures, type KpReferenceFixture } from "../calculation/kp-benchmark.ts";
+import {
+  compareKpReference,
+  getKpReferenceDashboardStatus,
+  parseKpReferenceImport,
+  previewKpReferenceImport as previewReferencePayload,
+  validateStoredKpReferenceFixtures,
+  type KpReferenceFixture,
+} from "../calculation/kp-benchmark.ts";
 import {
   evaluateKpBacktest,
   generateKpCandidatePeriodsForCoverage,
@@ -28,10 +35,47 @@ function eventDataset(dataset: KpEventDataset) {
   return validateStoredKpEventDataset(readDataset(filename), dataset);
 }
 
-function calculateReferenceComparisons(fixtures: readonly KpReferenceFixture[]) {
+export function getKpReferenceProfileIds() {
+  return referenceFixtures().map((fixture) => fixture.profileId);
+}
+
+export function getKpEventIds(dataset: KpEventDataset) {
+  return eventDataset(dataset).events.map((event) => event.eventId);
+}
+
+export function loadKpAcquisitionDownload(key: string) {
+  if (key === "template-json") return {
+    filename: "reference-acquisition-template.json",
+    contentType: "application/json; charset=utf-8",
+    content: readFileSync(path.join(process.cwd(), "public", "kp-validation", "reference-acquisition-template.json"), "utf8"),
+  };
+  if (key === "template-csv") return {
+    filename: "reference-acquisition-template.csv",
+    contentType: "text/csv; charset=utf-8",
+    content: readFileSync(path.join(process.cwd(), "public", "kp-validation", "reference-acquisition-template.csv"), "utf8"),
+  };
+  if (key === "rajpura-json") return {
+    filename: "rajpura-reference-comparison.json",
+    contentType: "application/json; charset=utf-8",
+    content: readFileSync(path.join(process.cwd(), "data", "kp-validation", "acquisition", "rajpura-reference-comparison.json"), "utf8"),
+  };
+  if (key === "rajpura-csv") return {
+    filename: "rajpura-reference-comparison.csv",
+    contentType: "text/csv; charset=utf-8",
+    content: readFileSync(path.join(process.cwd(), "data", "kp-validation", "acquisition", "rajpura-reference-comparison.csv"), "utf8"),
+  };
+  if (key === "rajpura-reliability") return {
+    filename: "rajpura-birth-time-reliability.json",
+    contentType: "application/json; charset=utf-8",
+    content: readFileSync(path.join(process.cwd(), "data", "kp-validation", "acquisition", "rajpura-birth-time-reliability.json"), "utf8"),
+  };
+  return null;
+}
+
+function calculateReferenceComparisons(fixtures: readonly KpReferenceFixture[], includeUnverified = false) {
   const comparisons: ReturnType<typeof compareKpReference>[] = [];
   const outstandingDiscrepancies: { profileId: string; category: string; detail: string }[] = [];
-  for (const fixture of fixtures.filter((item) => item.reference.verified)) {
+  for (const fixture of fixtures.filter((item) => includeUnverified || item.reference.verified)) {
     try {
       const chart = calculateBirthChart({
         ...fixture.birth,
@@ -255,6 +299,15 @@ export function getKpAccuracyDashboardData() {
   } : evaluatedBacktest;
   const verifiedCount = fixtures.filter((fixture) => fixture.reference.verified).length;
   const pendingFixtureCount = fixtures.length - verifiedCount;
+  const requiredReferenceProfiles = 3;
+  const missingProfileSlots = Math.max(0, requiredReferenceProfiles - fixtures.length);
+  const availablePlanetRows = fixtures.reduce((sum, fixture) => sum + fixture.planets.length, 0);
+  const availableCuspRows = fixtures.reduce((sum, fixture) => sum + fixture.cusps.length, 0);
+  const profilesMissingDashaReferences = fixtures.filter((fixture) => fixture.dashaPeriods.length === 0).length + missingProfileSlots;
+  const birthTimeReliability = JSON.parse(readFileSync(
+    path.join(process.cwd(), "data", "kp-validation", "acquisition", "rajpura-birth-time-reliability.json"),
+    "utf8",
+  )) as unknown;
   const comparisonStatus = verifiedCount === 0
     ? pendingFixtureCount ? "awaiting-source-review" as const : "pending-no-reference-data" as const
     : outstandingDiscrepancies.length ? "discrepancies-found" as const : "compared-within-display-precision" as const;
@@ -274,6 +327,27 @@ export function getKpAccuracyDashboardData() {
       questionEngineIndependentValidation: questionStatus,
     },
     referenceProfiles: benchmarkStatus,
+    benchmarkReport: {
+      importedProfiles: fixtures.length,
+      approvedProfiles: verifiedCount,
+      requiredProfiles: requiredReferenceProfiles,
+      missingProfileSlots,
+      planetaryReferencesAvailable: availablePlanetRows,
+      planetaryReferencesRequired: requiredReferenceProfiles * 9,
+      missingPlanetaryReferences: Math.max(0, requiredReferenceProfiles * 9 - availablePlanetRows),
+      cuspReferencesAvailable: availableCuspRows,
+      cuspReferencesRequired: requiredReferenceProfiles * 12,
+      missingCuspReferences: Math.max(0, requiredReferenceProfiles * 12 - availableCuspRows),
+      profilesMissingDashaReferences,
+      calculationDiscrepancies: allDiscrepancies.length,
+      remainingRequirements: [
+        "Acquire and review independent reference calculations for at least three birth profiles.",
+        "Provide all nine planetary rows, 12 Placidus cusps, lord chains, Moon nakshatra and birth Dasha balance for each profile.",
+        "Provide reference Mahadasha, Bhukti and Antara start/end values with source precision.",
+        "Keep independent reference evidence separate from LIFE-generated baseline values.",
+      ],
+    },
+    birthTimeReliability,
     comparisons: comparisons.map((comparison) => ({
       profileId: comparison.profileId,
       referenceSoftware: comparison.referenceSoftware,
@@ -317,6 +391,24 @@ export function getKpAccuracyDashboardData() {
   };
 }
 
-export function previewKpReferenceImport(fixtures: readonly KpReferenceFixture[]) {
-  return calculateReferenceComparisons(fixtures);
+export function previewKpReferenceImport(content: string, format: "json" | "csv") {
+  const stored = referenceFixtures();
+  const profilePreview = previewReferencePayload(content, format, stored.map((fixture) => fixture.profileId));
+  const profileIds = profilePreview.profiles.map((profile) => profile.profileId).filter((id): id is string => id !== null);
+  let comparison: ReturnType<typeof calculateReferenceComparisons> | null = null;
+  if (profilePreview.profiles.length > 0
+    && profilePreview.profiles.every((profile) => profile.complete)
+    && new Set(profileIds).size === profileIds.length) {
+    const fixtures = parseKpReferenceImport(content, format);
+    comparison = calculateReferenceComparisons(fixtures, true);
+  }
+  return {
+    ...profilePreview,
+    expectedSettings: {
+      ayanamsa: "Krishnamurti",
+      houseSystem: "Placidus",
+      nodeConfiguration: "True Rahu; Ketu exactly opposite",
+    },
+    comparison,
+  };
 }

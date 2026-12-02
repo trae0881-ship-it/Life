@@ -1,0 +1,2370 @@
+{
+  "profileId": "rajpura-amrendra-kumar-paal",
+  "birth": {
+    "localDate": "1997-04-27",
+    "localTime": "05:45:00",
+    "timeZone": "Asia/Kolkata",
+    "latitude": 30.483997,
+    "longitude": 76.593948,
+    "declaredTime": "05:45:00",
+    "source": "Not documented in the supplied profile",
+    "uncertaintyMinutes": null
+  },
+  "interpretation": "The requested 05:30–06:00 samples are a sensitivity sweep, not an estimate of actual birth-time uncertainty. The original declared time remains 05:45:00.",
+  "settings": {
+    "ayanamsa": "Krishnamurti",
+    "houseSystem": "Placidus",
+    "nodeConfiguration": "True Rahu; Ketu exactly opposite"
+  },
+  "sampleTimes": [
+    "05:30:00",
+    "05:40:00",
+    "05:43:00",
+    "05:44:00",
+    "05:45:00",
+    "05:46:00",
+    "05:47:00",
+    "05:50:00",
+    "06:00:00"
+  ],
+  "ascendant": {
+    "declaredTimeLongitude": 12.044864129321581,
+    "minimumLongitude": 7.037769412445925,
+    "maximumLongitude": 16.913472982364738,
+    "movementAcrossSamplesDegrees": 9.875703569918812
+  },
+  "cusps": [
+    {
+      "house": 1,
+      "baselineLongitude": 12.044864129321581,
+      "minimumLongitude": 7.037769412445925,
+      "maximumLongitude": 16.913472982364738,
+      "maximumMovementFromDeclaredTimeDegrees": 5.007094716875599,
+      "observedStarLords": [
+        "Ketu",
+        "Venus"
+      ],
+      "observedSubLords": [
+        "Rahu",
+        "Saturn",
+        "Mercury",
+        "Venus",
+        "Moon"
+      ],
+      "observedSubSubLords": [
+        "Venus",
+        "Jupiter",
+        "Ketu",
+        "Moon",
+        "Rahu",
+        "Mercury"
+      ],
+      "subLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:43:00",
+        "05:50:00",
+        "06:00:00"
+      ],
+      "subSubLordChanges": [
+        "05:43:00",
+        "05:44:00",
+        "05:46:00",
+        "05:47:00",
+        "06:00:00"
+      ],
+      "samples": [
+        {
+          "localTime": "05:30:00",
+          "longitude": 7.037769412445925,
+          "signLord": "Mars",
+          "starLord": "Ketu",
+          "subLord": "Rahu",
+          "subSubLord": "Venus"
+        },
+        {
+          "localTime": "05:40:00",
+          "longitude": 10.39087934950635,
+          "signLord": "Mars",
+          "starLord": "Ketu",
+          "subLord": "Saturn",
+          "subSubLord": "Venus"
+        },
+        {
+          "localTime": "05:43:00",
+          "longitude": 11.385107068965624,
+          "signLord": "Mars",
+          "starLord": "Ketu",
+          "subLord": "Saturn",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "localTime": "05:44:00",
+          "longitude": 11.715293141382062,
+          "signLord": "Mars",
+          "starLord": "Ketu",
+          "subLord": "Mercury",
+          "subSubLord": "Ketu"
+        },
+        {
+          "localTime": "05:45:00",
+          "longitude": 12.044864129321581,
+          "signLord": "Mars",
+          "starLord": "Ketu",
+          "subLord": "Mercury",
+          "subSubLord": "Venus"
+        },
+        {
+          "localTime": "05:46:00",
+          "longitude": 12.373818059412883,
+          "signLord": "Mars",
+          "starLord": "Ketu",
+          "subLord": "Mercury",
+          "subSubLord": "Moon"
+        },
+        {
+          "localTime": "05:47:00",
+          "longitude": 12.702153261945398,
+          "signLord": "Mars",
+          "starLord": "Ketu",
+          "subLord": "Mercury",
+          "subSubLord": "Rahu"
+        },
+        {
+          "localTime": "05:50:00",
+          "longitude": 13.683426875358975,
+          "signLord": "Mars",
+          "starLord": "Venus",
+          "subLord": "Venus",
+          "subSubLord": "Venus"
+        },
+        {
+          "localTime": "06:00:00",
+          "longitude": 16.913472982364738,
+          "signLord": "Mars",
+          "starLord": "Venus",
+          "subLord": "Moon",
+          "subSubLord": "Mercury"
+        }
+      ]
+    },
+    {
+      "house": 2,
+      "baselineLongitude": 42.387249913788196,
+      "minimumLongitude": 38.49700665226129,
+      "maximumLongitude": 46.196657115363905,
+      "maximumMovementFromDeclaredTimeDegrees": 3.890243261526848,
+      "observedStarLords": [
+        "Sun",
+        "Moon"
+      ],
+      "observedSubLords": [
+        "Venus",
+        "Moon",
+        "Mars",
+        "Rahu",
+        "Saturn"
+      ],
+      "observedSubSubLords": [
+        "Mars",
+        "Sun",
+        "Moon",
+        "Rahu",
+        "Jupiter",
+        "Saturn",
+        "Mercury"
+      ],
+      "subLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:43:00",
+        "06:00:00"
+      ],
+      "subSubLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:43:00",
+        "05:44:00",
+        "05:46:00",
+        "05:47:00",
+        "05:50:00",
+        "06:00:00"
+      ],
+      "samples": [
+        {
+          "localTime": "05:30:00",
+          "longitude": 38.49700665226129,
+          "signLord": "Venus",
+          "starLord": "Sun",
+          "subLord": "Venus",
+          "subSubLord": "Mars"
+        },
+        {
+          "localTime": "05:40:00",
+          "longitude": 41.099759456672984,
+          "signLord": "Venus",
+          "starLord": "Moon",
+          "subLord": "Moon",
+          "subSubLord": "Sun"
+        },
+        {
+          "localTime": "05:43:00",
+          "longitude": 41.873343681911365,
+          "signLord": "Venus",
+          "starLord": "Moon",
+          "subLord": "Mars",
+          "subSubLord": "Moon"
+        },
+        {
+          "localTime": "05:44:00",
+          "longitude": 42.13047735776979,
+          "signLord": "Venus",
+          "starLord": "Moon",
+          "subLord": "Rahu",
+          "subSubLord": "Rahu"
+        },
+        {
+          "localTime": "05:45:00",
+          "longitude": 42.387249913788196,
+          "signLord": "Venus",
+          "starLord": "Moon",
+          "subLord": "Rahu",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "localTime": "05:46:00",
+          "longitude": 42.64366301311975,
+          "signLord": "Venus",
+          "starLord": "Moon",
+          "subLord": "Rahu",
+          "subSubLord": "Saturn"
+        },
+        {
+          "localTime": "05:47:00",
+          "longitude": 42.89971850019663,
+          "signLord": "Venus",
+          "starLord": "Moon",
+          "subLord": "Rahu",
+          "subSubLord": "Mercury"
+        },
+        {
+          "localTime": "05:50:00",
+          "longitude": 43.66575461685238,
+          "signLord": "Venus",
+          "starLord": "Moon",
+          "subLord": "Rahu",
+          "subSubLord": "Moon"
+        },
+        {
+          "localTime": "06:00:00",
+          "longitude": 46.196657115363905,
+          "signLord": "Venus",
+          "starLord": "Moon",
+          "subLord": "Saturn",
+          "subSubLord": "Mercury"
+        }
+      ]
+    },
+    {
+      "house": 3,
+      "baselineLongitude": 66.55393864183873,
+      "minimumLongitude": 63.09488120175979,
+      "maximumLongitude": 69.99347401888036,
+      "maximumMovementFromDeclaredTimeDegrees": 3.4590574400789365,
+      "observedStarLords": [
+        "Mars",
+        "Rahu"
+      ],
+      "observedSubLords": [
+        "Venus",
+        "Sun",
+        "Moon",
+        "Rahu",
+        "Jupiter"
+      ],
+      "observedSubSubLords": [
+        "Sun",
+        "Mercury",
+        "Saturn",
+        "Venus",
+        "Rahu",
+        "Jupiter",
+        "Moon"
+      ],
+      "subLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:46:00",
+        "05:47:00",
+        "05:50:00",
+        "06:00:00"
+      ],
+      "subSubLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:43:00",
+        "05:44:00",
+        "05:46:00",
+        "05:47:00",
+        "05:50:00",
+        "06:00:00"
+      ],
+      "samples": [
+        {
+          "localTime": "05:30:00",
+          "longitude": 63.09488120175979,
+          "signLord": "Mercury",
+          "starLord": "Mars",
+          "subLord": "Venus",
+          "subSubLord": "Sun"
+        },
+        {
+          "localTime": "05:40:00",
+          "longitude": 65.4033377980054,
+          "signLord": "Mercury",
+          "starLord": "Mars",
+          "subLord": "Sun",
+          "subSubLord": "Mercury"
+        },
+        {
+          "localTime": "05:43:00",
+          "longitude": 66.09396898881141,
+          "signLord": "Mercury",
+          "starLord": "Mars",
+          "subLord": "Moon",
+          "subSubLord": "Saturn"
+        },
+        {
+          "localTime": "05:44:00",
+          "longitude": 66.32399793180338,
+          "signLord": "Mercury",
+          "starLord": "Mars",
+          "subLord": "Moon",
+          "subSubLord": "Mercury"
+        },
+        {
+          "localTime": "05:45:00",
+          "longitude": 66.55393864183873,
+          "signLord": "Mercury",
+          "starLord": "Mars",
+          "subLord": "Moon",
+          "subSubLord": "Venus"
+        },
+        {
+          "localTime": "05:46:00",
+          "longitude": 66.78379261324812,
+          "signLord": "Mercury",
+          "starLord": "Rahu",
+          "subLord": "Rahu",
+          "subSubLord": "Rahu"
+        },
+        {
+          "localTime": "05:47:00",
+          "longitude": 67.01356149281776,
+          "signLord": "Mercury",
+          "starLord": "Rahu",
+          "subLord": "Rahu",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "localTime": "05:50:00",
+          "longitude": 67.70237110091983,
+          "signLord": "Mercury",
+          "starLord": "Rahu",
+          "subLord": "Rahu",
+          "subSubLord": "Mercury"
+        },
+        {
+          "localTime": "06:00:00",
+          "longitude": 69.99347401888036,
+          "signLord": "Mercury",
+          "starLord": "Rahu",
+          "subLord": "Jupiter",
+          "subSubLord": "Moon"
+        }
+      ]
+    },
+    {
+      "house": 4,
+      "baselineLongitude": 89.79283796246489,
+      "minimumLongitude": 86.25367864553834,
+      "maximumLongitude": 93.36139035962384,
+      "maximumMovementFromDeclaredTimeDegrees": 3.56855239715901,
+      "observedStarLords": [
+        "Jupiter",
+        "Saturn"
+      ],
+      "observedSubLords": [
+        "Ketu",
+        "Venus",
+        "Sun",
+        "Moon",
+        "Mars",
+        "Saturn"
+      ],
+      "observedSubSubLords": [
+        "Jupiter",
+        "Mercury",
+        "Ketu",
+        "Mars",
+        "Saturn"
+      ],
+      "subLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:43:00",
+        "05:50:00",
+        "06:00:00"
+      ],
+      "subSubLordChanges": [
+        "05:40:00",
+        "05:43:00",
+        "05:44:00",
+        "05:46:00",
+        "05:47:00",
+        "05:50:00",
+        "06:00:00"
+      ],
+      "samples": [
+        {
+          "localTime": "05:30:00",
+          "longitude": 86.25367864553834,
+          "signLord": "Mercury",
+          "starLord": "Jupiter",
+          "subLord": "Ketu",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "localTime": "05:40:00",
+          "longitude": 88.61003347932501,
+          "signLord": "Mercury",
+          "starLord": "Jupiter",
+          "subLord": "Venus",
+          "subSubLord": "Mercury"
+        },
+        {
+          "localTime": "05:43:00",
+          "longitude": 89.31933150789979,
+          "signLord": "Mercury",
+          "starLord": "Jupiter",
+          "subLord": "Sun",
+          "subSubLord": "Ketu"
+        },
+        {
+          "localTime": "05:44:00",
+          "longitude": 89.55601989656901,
+          "signLord": "Mercury",
+          "starLord": "Jupiter",
+          "subLord": "Moon",
+          "subSubLord": "Mars"
+        },
+        {
+          "localTime": "05:45:00",
+          "longitude": 89.79283796246489,
+          "signLord": "Mercury",
+          "starLord": "Jupiter",
+          "subLord": "Moon",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "localTime": "05:46:00",
+          "longitude": 90.02978678828902,
+          "signLord": "Moon",
+          "starLord": "Jupiter",
+          "subLord": "Moon",
+          "subSubLord": "Saturn"
+        },
+        {
+          "localTime": "05:47:00",
+          "longitude": 90.26686760892693,
+          "signLord": "Moon",
+          "starLord": "Jupiter",
+          "subLord": "Moon",
+          "subSubLord": "Ketu"
+        },
+        {
+          "localTime": "05:50:00",
+          "longitude": 90.97891126793576,
+          "signLord": "Moon",
+          "starLord": "Jupiter",
+          "subLord": "Mars",
+          "subSubLord": "Mercury"
+        },
+        {
+          "localTime": "06:00:00",
+          "longitude": 93.36139035962384,
+          "signLord": "Moon",
+          "starLord": "Saturn",
+          "subLord": "Saturn",
+          "subSubLord": "Saturn"
+        }
+      ]
+    },
+    {
+      "house": 5,
+      "baselineLongitude": 116.25490689584683,
+      "minimumLongitude": 112.17684377245598,
+      "maximumLongitude": 120.39768390244689,
+      "maximumMovementFromDeclaredTimeDegrees": 4.142777006599999,
+      "observedStarLords": [
+        "Mercury",
+        "Ketu"
+      ],
+      "observedSubLords": [
+        "Sun",
+        "Rahu",
+        "Jupiter",
+        "Ketu"
+      ],
+      "observedSubSubLords": [
+        "Venus",
+        "Saturn",
+        "Moon",
+        "Jupiter",
+        "Mercury",
+        "Rahu"
+      ],
+      "subLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:43:00",
+        "05:44:00",
+        "06:00:00"
+      ],
+      "subSubLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:43:00",
+        "05:44:00",
+        "05:46:00",
+        "05:47:00",
+        "05:50:00",
+        "06:00:00"
+      ],
+      "samples": [
+        {
+          "localTime": "05:30:00",
+          "longitude": 112.17684377245598,
+          "signLord": "Moon",
+          "starLord": "Mercury",
+          "subLord": "Sun",
+          "subSubLord": "Venus"
+        },
+        {
+          "localTime": "05:40:00",
+          "longitude": 114.88829559596371,
+          "signLord": "Moon",
+          "starLord": "Mercury",
+          "subLord": "Rahu",
+          "subSubLord": "Saturn"
+        },
+        {
+          "localTime": "05:43:00",
+          "longitude": 115.70739537691492,
+          "signLord": "Moon",
+          "starLord": "Mercury",
+          "subLord": "Rahu",
+          "subSubLord": "Venus"
+        },
+        {
+          "localTime": "05:44:00",
+          "longitude": 115.98100688960398,
+          "signLord": "Moon",
+          "starLord": "Mercury",
+          "subLord": "Rahu",
+          "subSubLord": "Moon"
+        },
+        {
+          "localTime": "05:45:00",
+          "longitude": 116.25490689584683,
+          "signLord": "Moon",
+          "starLord": "Mercury",
+          "subLord": "Jupiter",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "localTime": "05:46:00",
+          "longitude": 116.52909497922934,
+          "signLord": "Moon",
+          "starLord": "Mercury",
+          "subLord": "Jupiter",
+          "subSubLord": "Saturn"
+        },
+        {
+          "localTime": "05:47:00",
+          "longitude": 116.80357088260234,
+          "signLord": "Moon",
+          "starLord": "Mercury",
+          "subLord": "Jupiter",
+          "subSubLord": "Mercury"
+        },
+        {
+          "localTime": "05:50:00",
+          "longitude": 117.62871907262655,
+          "signLord": "Moon",
+          "starLord": "Mercury",
+          "subLord": "Jupiter",
+          "subSubLord": "Rahu"
+        },
+        {
+          "localTime": "06:00:00",
+          "longitude": 120.39768390244689,
+          "signLord": "Sun",
+          "starLord": "Ketu",
+          "subLord": "Ketu",
+          "subSubLord": "Rahu"
+        }
+      ]
+    },
+    {
+      "house": 6,
+      "baselineLongitude": 150.20592685927113,
+      "minimumLongitude": 145.29402459510106,
+      "maximumLongitude": 155.1391220514338,
+      "maximumMovementFromDeclaredTimeDegrees": 4.933195192162657,
+      "observedStarLords": [
+        "Venus",
+        "Sun"
+      ],
+      "observedSubLords": [
+        "Mercury",
+        "Mars",
+        "Rahu",
+        "Jupiter"
+      ],
+      "observedSubSubLords": [
+        "Rahu",
+        "Jupiter",
+        "Saturn",
+        "Mercury",
+        "Venus",
+        "Sun"
+      ],
+      "subLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:50:00",
+        "06:00:00"
+      ],
+      "subSubLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:43:00",
+        "05:44:00",
+        "05:46:00",
+        "05:47:00"
+      ],
+      "samples": [
+        {
+          "localTime": "05:30:00",
+          "longitude": 145.29402459510106,
+          "signLord": "Sun",
+          "starLord": "Venus",
+          "subLord": "Mercury",
+          "subSubLord": "Rahu"
+        },
+        {
+          "localTime": "05:40:00",
+          "longitude": 148.56542493011443,
+          "signLord": "Sun",
+          "starLord": "Sun",
+          "subLord": "Mars",
+          "subSubLord": "Rahu"
+        },
+        {
+          "localTime": "05:43:00",
+          "longitude": 149.5494061445856,
+          "signLord": "Sun",
+          "starLord": "Sun",
+          "subLord": "Rahu",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "localTime": "05:44:00",
+          "longitude": 149.87761651714192,
+          "signLord": "Sun",
+          "starLord": "Sun",
+          "subLord": "Rahu",
+          "subSubLord": "Saturn"
+        },
+        {
+          "localTime": "05:45:00",
+          "longitude": 150.20592685927113,
+          "signLord": "Mercury",
+          "starLord": "Sun",
+          "subLord": "Rahu",
+          "subSubLord": "Mercury"
+        },
+        {
+          "localTime": "05:46:00",
+          "longitude": 150.53433213635742,
+          "signLord": "Mercury",
+          "starLord": "Sun",
+          "subLord": "Rahu",
+          "subSubLord": "Venus"
+        },
+        {
+          "localTime": "05:47:00",
+          "longitude": 150.86282751771608,
+          "signLord": "Mercury",
+          "starLord": "Sun",
+          "subLord": "Rahu",
+          "subSubLord": "Sun"
+        },
+        {
+          "localTime": "05:50:00",
+          "longitude": 151.84880157363943,
+          "signLord": "Mercury",
+          "starLord": "Sun",
+          "subLord": "Jupiter",
+          "subSubLord": "Mercury"
+        },
+        {
+          "localTime": "06:00:00",
+          "longitude": 155.1391220514338,
+          "signLord": "Mercury",
+          "starLord": "Sun",
+          "subLord": "Mercury",
+          "subSubLord": "Mercury"
+        }
+      ]
+    },
+    {
+      "house": 7,
+      "baselineLongitude": 192.04486412932158,
+      "minimumLongitude": 187.03776941244598,
+      "maximumLongitude": 196.91347298236474,
+      "maximumMovementFromDeclaredTimeDegrees": 5.007094716875599,
+      "observedStarLords": [
+        "Rahu"
+      ],
+      "observedSubLords": [
+        "Rahu",
+        "Jupiter",
+        "Saturn",
+        "Mercury",
+        "Venus"
+      ],
+      "observedSubSubLords": [
+        "Jupiter",
+        "Rahu",
+        "Venus",
+        "Moon",
+        "Mercury",
+        "Saturn"
+      ],
+      "subLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:47:00",
+        "05:50:00",
+        "06:00:00"
+      ],
+      "subSubLordChanges": [
+        "05:30:00",
+        "05:43:00",
+        "05:44:00",
+        "05:46:00",
+        "05:47:00",
+        "06:00:00"
+      ],
+      "samples": [
+        {
+          "localTime": "05:30:00",
+          "longitude": 187.03776941244598,
+          "signLord": "Venus",
+          "starLord": "Rahu",
+          "subLord": "Rahu",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "localTime": "05:40:00",
+          "longitude": 190.39087934950635,
+          "signLord": "Venus",
+          "starLord": "Rahu",
+          "subLord": "Jupiter",
+          "subSubLord": "Rahu"
+        },
+        {
+          "localTime": "05:43:00",
+          "longitude": 191.38510706896568,
+          "signLord": "Venus",
+          "starLord": "Rahu",
+          "subLord": "Saturn",
+          "subSubLord": "Venus"
+        },
+        {
+          "localTime": "05:44:00",
+          "longitude": 191.71529314138206,
+          "signLord": "Venus",
+          "starLord": "Rahu",
+          "subLord": "Saturn",
+          "subSubLord": "Moon"
+        },
+        {
+          "localTime": "05:45:00",
+          "longitude": 192.04486412932158,
+          "signLord": "Venus",
+          "starLord": "Rahu",
+          "subLord": "Saturn",
+          "subSubLord": "Rahu"
+        },
+        {
+          "localTime": "05:46:00",
+          "longitude": 192.37381805941288,
+          "signLord": "Venus",
+          "starLord": "Rahu",
+          "subLord": "Saturn",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "localTime": "05:47:00",
+          "longitude": 192.70215326194534,
+          "signLord": "Venus",
+          "starLord": "Rahu",
+          "subLord": "Mercury",
+          "subSubLord": "Mercury"
+        },
+        {
+          "localTime": "05:50:00",
+          "longitude": 193.68342687535892,
+          "signLord": "Venus",
+          "starLord": "Rahu",
+          "subLord": "Mercury",
+          "subSubLord": "Rahu"
+        },
+        {
+          "localTime": "06:00:00",
+          "longitude": 196.91347298236474,
+          "signLord": "Venus",
+          "starLord": "Rahu",
+          "subLord": "Venus",
+          "subSubLord": "Saturn"
+        }
+      ]
+    },
+    {
+      "house": 8,
+      "baselineLongitude": 222.3872499137882,
+      "minimumLongitude": 218.49700665226135,
+      "maximumLongitude": 226.1966571153639,
+      "maximumMovementFromDeclaredTimeDegrees": 3.890243261526848,
+      "observedStarLords": [
+        "Saturn"
+      ],
+      "observedSubLords": [
+        "Venus",
+        "Moon",
+        "Mars",
+        "Rahu",
+        "Jupiter"
+      ],
+      "observedSubSubLords": [
+        "Sun",
+        "Mars",
+        "Venus",
+        "Saturn",
+        "Ketu",
+        "Rahu",
+        "Moon"
+      ],
+      "subLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:43:00",
+        "05:47:00",
+        "05:50:00",
+        "06:00:00"
+      ],
+      "subSubLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:43:00",
+        "05:44:00",
+        "05:46:00",
+        "05:47:00",
+        "06:00:00"
+      ],
+      "samples": [
+        {
+          "localTime": "05:30:00",
+          "longitude": 218.49700665226135,
+          "signLord": "Mars",
+          "starLord": "Saturn",
+          "subLord": "Venus",
+          "subSubLord": "Sun"
+        },
+        {
+          "localTime": "05:40:00",
+          "longitude": 221.09975945667293,
+          "signLord": "Mars",
+          "starLord": "Saturn",
+          "subLord": "Moon",
+          "subSubLord": "Mars"
+        },
+        {
+          "localTime": "05:43:00",
+          "longitude": 221.87334368191136,
+          "signLord": "Mars",
+          "starLord": "Saturn",
+          "subLord": "Moon",
+          "subSubLord": "Venus"
+        },
+        {
+          "localTime": "05:44:00",
+          "longitude": 222.1304773577698,
+          "signLord": "Mars",
+          "starLord": "Saturn",
+          "subLord": "Mars",
+          "subSubLord": "Mars"
+        },
+        {
+          "localTime": "05:45:00",
+          "longitude": 222.3872499137882,
+          "signLord": "Mars",
+          "starLord": "Saturn",
+          "subLord": "Mars",
+          "subSubLord": "Saturn"
+        },
+        {
+          "localTime": "05:46:00",
+          "longitude": 222.64366301311975,
+          "signLord": "Mars",
+          "starLord": "Saturn",
+          "subLord": "Mars",
+          "subSubLord": "Ketu"
+        },
+        {
+          "localTime": "05:47:00",
+          "longitude": 222.89971850019663,
+          "signLord": "Mars",
+          "starLord": "Saturn",
+          "subLord": "Rahu",
+          "subSubLord": "Rahu"
+        },
+        {
+          "localTime": "05:50:00",
+          "longitude": 223.66575461685238,
+          "signLord": "Mars",
+          "starLord": "Saturn",
+          "subLord": "Rahu",
+          "subSubLord": "Saturn"
+        },
+        {
+          "localTime": "06:00:00",
+          "longitude": 226.1966571153639,
+          "signLord": "Mars",
+          "starLord": "Saturn",
+          "subLord": "Jupiter",
+          "subSubLord": "Moon"
+        }
+      ]
+    },
+    {
+      "house": 9,
+      "baselineLongitude": 246.55393864183873,
+      "minimumLongitude": 243.0948812017598,
+      "maximumLongitude": 249.9934740188803,
+      "maximumMovementFromDeclaredTimeDegrees": 3.4590574400789365,
+      "observedStarLords": [
+        "Ketu"
+      ],
+      "observedSubLords": [
+        "Sun",
+        "Mars",
+        "Rahu",
+        "Jupiter",
+        "Saturn"
+      ],
+      "observedSubSubLords": [
+        "Mars",
+        "Venus",
+        "Jupiter",
+        "Saturn",
+        "Mercury",
+        "Ketu"
+      ],
+      "subLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:50:00",
+        "06:00:00"
+      ],
+      "subSubLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:43:00",
+        "05:44:00",
+        "05:46:00",
+        "05:47:00",
+        "05:50:00",
+        "06:00:00"
+      ],
+      "samples": [
+        {
+          "localTime": "05:30:00",
+          "longitude": 243.0948812017598,
+          "signLord": "Jupiter",
+          "starLord": "Ketu",
+          "subLord": "Sun",
+          "subSubLord": "Mars"
+        },
+        {
+          "localTime": "05:40:00",
+          "longitude": 245.4033377980054,
+          "signLord": "Jupiter",
+          "starLord": "Ketu",
+          "subLord": "Mars",
+          "subSubLord": "Venus"
+        },
+        {
+          "localTime": "05:43:00",
+          "longitude": 246.0939689888114,
+          "signLord": "Jupiter",
+          "starLord": "Ketu",
+          "subLord": "Rahu",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "localTime": "05:44:00",
+          "longitude": 246.32399793180343,
+          "signLord": "Jupiter",
+          "starLord": "Ketu",
+          "subLord": "Rahu",
+          "subSubLord": "Saturn"
+        },
+        {
+          "localTime": "05:45:00",
+          "longitude": 246.55393864183873,
+          "signLord": "Jupiter",
+          "starLord": "Ketu",
+          "subLord": "Rahu",
+          "subSubLord": "Mercury"
+        },
+        {
+          "localTime": "05:46:00",
+          "longitude": 246.78379261324812,
+          "signLord": "Jupiter",
+          "starLord": "Ketu",
+          "subLord": "Rahu",
+          "subSubLord": "Ketu"
+        },
+        {
+          "localTime": "05:47:00",
+          "longitude": 247.01356149281787,
+          "signLord": "Jupiter",
+          "starLord": "Ketu",
+          "subLord": "Rahu",
+          "subSubLord": "Venus"
+        },
+        {
+          "localTime": "05:50:00",
+          "longitude": 247.7023711009199,
+          "signLord": "Jupiter",
+          "starLord": "Ketu",
+          "subLord": "Jupiter",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "localTime": "06:00:00",
+          "longitude": 249.9934740188803,
+          "signLord": "Jupiter",
+          "starLord": "Ketu",
+          "subLord": "Saturn",
+          "subSubLord": "Ketu"
+        }
+      ]
+    },
+    {
+      "house": 10,
+      "baselineLongitude": 269.7928379624649,
+      "minimumLongitude": 266.25367864553823,
+      "maximumLongitude": 273.3613903596238,
+      "maximumMovementFromDeclaredTimeDegrees": 3.5685523971588964,
+      "observedStarLords": [
+        "Venus",
+        "Sun"
+      ],
+      "observedSubLords": [
+        "Ketu",
+        "Mars",
+        "Rahu",
+        "Saturn"
+      ],
+      "observedSubSubLords": [
+        "Rahu",
+        "Jupiter",
+        "Saturn",
+        "Mercury",
+        "Moon"
+      ],
+      "subLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "06:00:00"
+      ],
+      "subSubLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:43:00",
+        "05:44:00",
+        "05:47:00",
+        "05:50:00",
+        "06:00:00"
+      ],
+      "samples": [
+        {
+          "localTime": "05:30:00",
+          "longitude": 266.25367864553823,
+          "signLord": "Jupiter",
+          "starLord": "Venus",
+          "subLord": "Ketu",
+          "subSubLord": "Rahu"
+        },
+        {
+          "localTime": "05:40:00",
+          "longitude": 268.610033479325,
+          "signLord": "Jupiter",
+          "starLord": "Sun",
+          "subLord": "Mars",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "localTime": "05:43:00",
+          "longitude": 269.31933150789973,
+          "signLord": "Jupiter",
+          "starLord": "Sun",
+          "subLord": "Rahu",
+          "subSubLord": "Rahu"
+        },
+        {
+          "localTime": "05:44:00",
+          "longitude": 269.55601989656907,
+          "signLord": "Jupiter",
+          "starLord": "Sun",
+          "subLord": "Rahu",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "localTime": "05:45:00",
+          "longitude": 269.7928379624649,
+          "signLord": "Jupiter",
+          "starLord": "Sun",
+          "subLord": "Rahu",
+          "subSubLord": "Saturn"
+        },
+        {
+          "localTime": "05:46:00",
+          "longitude": 270.029786788289,
+          "signLord": "Saturn",
+          "starLord": "Sun",
+          "subLord": "Rahu",
+          "subSubLord": "Saturn"
+        },
+        {
+          "localTime": "05:47:00",
+          "longitude": 270.266867608927,
+          "signLord": "Saturn",
+          "starLord": "Sun",
+          "subLord": "Rahu",
+          "subSubLord": "Mercury"
+        },
+        {
+          "localTime": "05:50:00",
+          "longitude": 270.9789112679357,
+          "signLord": "Saturn",
+          "starLord": "Sun",
+          "subLord": "Rahu",
+          "subSubLord": "Moon"
+        },
+        {
+          "localTime": "06:00:00",
+          "longitude": 273.3613903596238,
+          "signLord": "Saturn",
+          "starLord": "Sun",
+          "subLord": "Saturn",
+          "subSubLord": "Mercury"
+        }
+      ]
+    },
+    {
+      "house": 11,
+      "baselineLongitude": 296.25490689584683,
+      "minimumLongitude": 292.17684377245587,
+      "maximumLongitude": 300.39768390244694,
+      "maximumMovementFromDeclaredTimeDegrees": 4.142777006600113,
+      "observedStarLords": [
+        "Moon",
+        "Mars"
+      ],
+      "observedSubLords": [
+        "Venus",
+        "Rahu",
+        "Jupiter",
+        "Mercury"
+      ],
+      "observedSubSubLords": [
+        "Saturn",
+        "Venus",
+        "Moon",
+        "Jupiter",
+        "Mercury",
+        "Rahu"
+      ],
+      "subLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:43:00",
+        "05:44:00",
+        "06:00:00"
+      ],
+      "subSubLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:43:00",
+        "05:44:00",
+        "05:46:00",
+        "05:47:00",
+        "05:50:00",
+        "06:00:00"
+      ],
+      "samples": [
+        {
+          "localTime": "05:30:00",
+          "longitude": 292.17684377245587,
+          "signLord": "Saturn",
+          "starLord": "Moon",
+          "subLord": "Venus",
+          "subSubLord": "Saturn"
+        },
+        {
+          "localTime": "05:40:00",
+          "longitude": 294.88829559596365,
+          "signLord": "Saturn",
+          "starLord": "Mars",
+          "subLord": "Rahu",
+          "subSubLord": "Saturn"
+        },
+        {
+          "localTime": "05:43:00",
+          "longitude": 295.707395376915,
+          "signLord": "Saturn",
+          "starLord": "Mars",
+          "subLord": "Rahu",
+          "subSubLord": "Venus"
+        },
+        {
+          "localTime": "05:44:00",
+          "longitude": 295.98100688960403,
+          "signLord": "Saturn",
+          "starLord": "Mars",
+          "subLord": "Rahu",
+          "subSubLord": "Moon"
+        },
+        {
+          "localTime": "05:45:00",
+          "longitude": 296.25490689584683,
+          "signLord": "Saturn",
+          "starLord": "Mars",
+          "subLord": "Jupiter",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "localTime": "05:46:00",
+          "longitude": 296.5290949792293,
+          "signLord": "Saturn",
+          "starLord": "Mars",
+          "subLord": "Jupiter",
+          "subSubLord": "Saturn"
+        },
+        {
+          "localTime": "05:47:00",
+          "longitude": 296.80357088260234,
+          "signLord": "Saturn",
+          "starLord": "Mars",
+          "subLord": "Jupiter",
+          "subSubLord": "Mercury"
+        },
+        {
+          "localTime": "05:50:00",
+          "longitude": 297.6287190726266,
+          "signLord": "Saturn",
+          "starLord": "Mars",
+          "subLord": "Jupiter",
+          "subSubLord": "Rahu"
+        },
+        {
+          "localTime": "06:00:00",
+          "longitude": 300.39768390244694,
+          "signLord": "Saturn",
+          "starLord": "Mars",
+          "subLord": "Mercury",
+          "subSubLord": "Venus"
+        }
+      ]
+    },
+    {
+      "house": 12,
+      "baselineLongitude": 330.20592685927113,
+      "minimumLongitude": 325.29402459510095,
+      "maximumLongitude": 335.1391220514339,
+      "maximumMovementFromDeclaredTimeDegrees": 4.933195192162771,
+      "observedStarLords": [
+        "Jupiter",
+        "Saturn"
+      ],
+      "observedSubLords": [
+        "Mercury",
+        "Venus",
+        "Moon",
+        "Mars",
+        "Rahu",
+        "Saturn"
+      ],
+      "observedSubSubLords": [
+        "Jupiter",
+        "Mercury",
+        "Mars",
+        "Sun",
+        "Saturn",
+        "Rahu"
+      ],
+      "subLordChanges": [
+        "05:30:00",
+        "05:40:00",
+        "05:47:00",
+        "05:50:00",
+        "06:00:00"
+      ],
+      "subSubLordChanges": [
+        "05:30:00",
+        "05:43:00",
+        "05:44:00",
+        "05:46:00",
+        "05:47:00",
+        "05:50:00",
+        "06:00:00"
+      ],
+      "samples": [
+        {
+          "localTime": "05:30:00",
+          "longitude": 325.29402459510095,
+          "signLord": "Saturn",
+          "starLord": "Jupiter",
+          "subLord": "Mercury",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "localTime": "05:40:00",
+          "longitude": 328.56542493011443,
+          "signLord": "Saturn",
+          "starLord": "Jupiter",
+          "subLord": "Venus",
+          "subSubLord": "Mercury"
+        },
+        {
+          "localTime": "05:43:00",
+          "longitude": 329.54940614458553,
+          "signLord": "Saturn",
+          "starLord": "Jupiter",
+          "subLord": "Moon",
+          "subSubLord": "Mars"
+        },
+        {
+          "localTime": "05:44:00",
+          "longitude": 329.87761651714186,
+          "signLord": "Saturn",
+          "starLord": "Jupiter",
+          "subLord": "Moon",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "localTime": "05:45:00",
+          "longitude": 330.20592685927113,
+          "signLord": "Jupiter",
+          "starLord": "Jupiter",
+          "subLord": "Moon",
+          "subSubLord": "Mercury"
+        },
+        {
+          "localTime": "05:46:00",
+          "longitude": 330.5343321363574,
+          "signLord": "Jupiter",
+          "starLord": "Jupiter",
+          "subLord": "Moon",
+          "subSubLord": "Sun"
+        },
+        {
+          "localTime": "05:47:00",
+          "longitude": 330.86282751771614,
+          "signLord": "Jupiter",
+          "starLord": "Jupiter",
+          "subLord": "Mars",
+          "subSubLord": "Saturn"
+        },
+        {
+          "localTime": "05:50:00",
+          "longitude": 331.84880157363943,
+          "signLord": "Jupiter",
+          "starLord": "Jupiter",
+          "subLord": "Rahu",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "localTime": "06:00:00",
+          "longitude": 335.1391220514339,
+          "signLord": "Jupiter",
+          "starLord": "Saturn",
+          "subLord": "Saturn",
+          "subSubLord": "Rahu"
+        }
+      ]
+    }
+  ],
+  "dasha": {
+    "moonNakshatraStable": true,
+    "moonNakshatras": [
+      "Mula"
+    ],
+    "birthMahadashaStable": true,
+    "birthMahadashas": [
+      "Ketu"
+    ],
+    "minimumBirthBalanceYears": 5.197286499056953,
+    "maximumBirthBalanceYears": 5.345184330454804,
+    "balanceRangeDays": 54.01857368432942
+  },
+  "potentiallyAffectedLifeTopics": [
+    {
+      "topic": "education",
+      "relevantCusps": [
+        4,
+        5
+      ],
+      "changedCusps": [
+        4,
+        5
+      ],
+      "observedConclusions": [
+        "no-qualifying-period",
+        "qualifying-period-found"
+      ],
+      "observedCuspSubLordConfigurations": [
+        "Ketu/Sun",
+        "Venus/Rahu",
+        "Sun/Rahu",
+        "Moon/Rahu",
+        "Moon/Jupiter",
+        "Mars/Jupiter",
+        "Saturn/Ketu"
+      ],
+      "conclusionChangesAcrossSamples": true,
+      "reliabilityNote": "Rule outcomes are LIFE-only calculations at the fixed audit instant; sampled sensitivity is not an event prediction or validated probability."
+    },
+    {
+      "topic": "career",
+      "relevantCusps": [
+        6,
+        10
+      ],
+      "changedCusps": [
+        6,
+        10
+      ],
+      "observedConclusions": [
+        "no-qualifying-period",
+        "qualifying-period-found"
+      ],
+      "observedCuspSubLordConfigurations": [
+        "Mercury/Ketu",
+        "Mars/Mars",
+        "Rahu/Rahu",
+        "Jupiter/Rahu",
+        "Mercury/Saturn"
+      ],
+      "conclusionChangesAcrossSamples": true,
+      "reliabilityNote": "Rule outcomes are LIFE-only calculations at the fixed audit instant; sampled sensitivity is not an event prediction or validated probability."
+    },
+    {
+      "topic": "business",
+      "relevantCusps": [
+        7,
+        10
+      ],
+      "changedCusps": [
+        7,
+        10
+      ],
+      "observedConclusions": [
+        "no-qualifying-period",
+        "qualifying-period-found"
+      ],
+      "observedCuspSubLordConfigurations": [
+        "Rahu/Ketu",
+        "Jupiter/Mars",
+        "Saturn/Rahu",
+        "Mercury/Rahu",
+        "Venus/Saturn"
+      ],
+      "conclusionChangesAcrossSamples": true,
+      "reliabilityNote": "Rule outcomes are LIFE-only calculations at the fixed audit instant; sampled sensitivity is not an event prediction or validated probability."
+    },
+    {
+      "topic": "finance",
+      "relevantCusps": [
+        2
+      ],
+      "changedCusps": [
+        2
+      ],
+      "observedConclusions": [
+        "qualifying-period-found",
+        "no-qualifying-period"
+      ],
+      "observedCuspSubLordConfigurations": [
+        "Venus",
+        "Moon",
+        "Mars",
+        "Rahu",
+        "Saturn"
+      ],
+      "conclusionChangesAcrossSamples": true,
+      "reliabilityNote": "Rule outcomes are LIFE-only calculations at the fixed audit instant; sampled sensitivity is not an event prediction or validated probability."
+    },
+    {
+      "topic": "marriage",
+      "relevantCusps": [
+        7
+      ],
+      "changedCusps": [
+        7
+      ],
+      "observedConclusions": [
+        "no-qualifying-period",
+        "qualifying-period-found"
+      ],
+      "observedCuspSubLordConfigurations": [
+        "Rahu",
+        "Jupiter",
+        "Saturn",
+        "Mercury",
+        "Venus"
+      ],
+      "conclusionChangesAcrossSamples": true,
+      "reliabilityNote": "Rule outcomes are LIFE-only calculations at the fixed audit instant; sampled sensitivity is not an event prediction or validated probability."
+    },
+    {
+      "topic": "property",
+      "relevantCusps": [
+        4
+      ],
+      "changedCusps": [
+        4
+      ],
+      "observedConclusions": [
+        "qualifying-period-found",
+        "no-qualifying-period"
+      ],
+      "observedCuspSubLordConfigurations": [
+        "Ketu",
+        "Venus",
+        "Sun",
+        "Moon",
+        "Mars",
+        "Saturn"
+      ],
+      "conclusionChangesAcrossSamples": true,
+      "reliabilityNote": "Rule outcomes are LIFE-only calculations at the fixed audit instant; sampled sensitivity is not an event prediction or validated probability."
+    },
+    {
+      "topic": "foreignTravel",
+      "relevantCusps": [
+        9,
+        12
+      ],
+      "changedCusps": [
+        9,
+        12
+      ],
+      "observedConclusions": [
+        "qualifying-period-found",
+        "no-qualifying-period"
+      ],
+      "observedCuspSubLordConfigurations": [
+        "Sun/Mercury",
+        "Mars/Venus",
+        "Rahu/Moon",
+        "Rahu/Mars",
+        "Jupiter/Rahu",
+        "Saturn/Saturn"
+      ],
+      "conclusionChangesAcrossSamples": true,
+      "reliabilityNote": "Rule outcomes are LIFE-only calculations at the fixed audit instant; sampled sensitivity is not an event prediction or validated probability."
+    },
+    {
+      "topic": "health",
+      "relevantCusps": [
+        1,
+        6
+      ],
+      "changedCusps": [
+        1,
+        6
+      ],
+      "observedConclusions": [
+        "qualifying-period-found"
+      ],
+      "observedCuspSubLordConfigurations": [
+        "Rahu/Mercury",
+        "Saturn/Mars",
+        "Saturn/Rahu",
+        "Mercury/Rahu",
+        "Venus/Jupiter",
+        "Moon/Mercury"
+      ],
+      "conclusionChangesAcrossSamples": false,
+      "reliabilityNote": "Rule outcomes are LIFE-only calculations at the fixed audit instant; sampled sensitivity is not an event prediction or validated probability."
+    }
+  ],
+  "ruleEvaluationInstant": "2026-12-02T00:00:00.000Z",
+  "samples": [
+    {
+      "localTime": "05:30:00",
+      "ascendantLongitude": 7.037769412445925,
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": 7.037769412445925,
+          "subLord": "Rahu",
+          "subSubLord": "Venus"
+        },
+        {
+          "house": 2,
+          "longitude": 38.49700665226129,
+          "subLord": "Venus",
+          "subSubLord": "Mars"
+        },
+        {
+          "house": 3,
+          "longitude": 63.09488120175979,
+          "subLord": "Venus",
+          "subSubLord": "Sun"
+        },
+        {
+          "house": 4,
+          "longitude": 86.25367864553834,
+          "subLord": "Ketu",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "house": 5,
+          "longitude": 112.17684377245598,
+          "subLord": "Sun",
+          "subSubLord": "Venus"
+        },
+        {
+          "house": 6,
+          "longitude": 145.29402459510106,
+          "subLord": "Mercury",
+          "subSubLord": "Rahu"
+        },
+        {
+          "house": 7,
+          "longitude": 187.03776941244598,
+          "subLord": "Rahu",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "house": 8,
+          "longitude": 218.49700665226135,
+          "subLord": "Venus",
+          "subSubLord": "Sun"
+        },
+        {
+          "house": 9,
+          "longitude": 243.0948812017598,
+          "subLord": "Sun",
+          "subSubLord": "Mars"
+        },
+        {
+          "house": 10,
+          "longitude": 266.25367864553823,
+          "subLord": "Ketu",
+          "subSubLord": "Rahu"
+        },
+        {
+          "house": 11,
+          "longitude": 292.17684377245587,
+          "subLord": "Venus",
+          "subSubLord": "Saturn"
+        },
+        {
+          "house": 12,
+          "longitude": 325.29402459510095,
+          "subLord": "Mercury",
+          "subSubLord": "Jupiter"
+        }
+      ],
+      "moonLongitude": 243.15202984675275,
+      "moonNakshatra": "Mula",
+      "startingMahadasha": "Ketu",
+      "birthBalanceYears": 5.345184330454804
+    },
+    {
+      "localTime": "05:40:00",
+      "ascendantLongitude": 10.39087934950635,
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": 10.39087934950635,
+          "subLord": "Saturn",
+          "subSubLord": "Venus"
+        },
+        {
+          "house": 2,
+          "longitude": 41.099759456672984,
+          "subLord": "Moon",
+          "subSubLord": "Sun"
+        },
+        {
+          "house": 3,
+          "longitude": 65.4033377980054,
+          "subLord": "Sun",
+          "subSubLord": "Mercury"
+        },
+        {
+          "house": 4,
+          "longitude": 88.61003347932501,
+          "subLord": "Venus",
+          "subSubLord": "Mercury"
+        },
+        {
+          "house": 5,
+          "longitude": 114.88829559596371,
+          "subLord": "Rahu",
+          "subSubLord": "Saturn"
+        },
+        {
+          "house": 6,
+          "longitude": 148.56542493011443,
+          "subLord": "Mars",
+          "subSubLord": "Rahu"
+        },
+        {
+          "house": 7,
+          "longitude": 190.39087934950635,
+          "subLord": "Jupiter",
+          "subSubLord": "Rahu"
+        },
+        {
+          "house": 8,
+          "longitude": 221.09975945667293,
+          "subLord": "Moon",
+          "subSubLord": "Mars"
+        },
+        {
+          "house": 9,
+          "longitude": 245.4033377980054,
+          "subLord": "Mars",
+          "subSubLord": "Venus"
+        },
+        {
+          "house": 10,
+          "longitude": 268.610033479325,
+          "subLord": "Mars",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "house": 11,
+          "longitude": 294.88829559596365,
+          "subLord": "Rahu",
+          "subSubLord": "Saturn"
+        },
+        {
+          "house": 12,
+          "longitude": 328.56542493011443,
+          "subLord": "Venus",
+          "subSubLord": "Mercury"
+        }
+      ],
+      "moonLongitude": 243.2459236427544,
+      "moonNakshatra": "Mula",
+      "startingMahadasha": "Ketu",
+      "birthBalanceYears": 5.2958900875539365
+    },
+    {
+      "localTime": "05:43:00",
+      "ascendantLongitude": 11.385107068965624,
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": 11.385107068965624,
+          "subLord": "Saturn",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "house": 2,
+          "longitude": 41.873343681911365,
+          "subLord": "Mars",
+          "subSubLord": "Moon"
+        },
+        {
+          "house": 3,
+          "longitude": 66.09396898881141,
+          "subLord": "Moon",
+          "subSubLord": "Saturn"
+        },
+        {
+          "house": 4,
+          "longitude": 89.31933150789979,
+          "subLord": "Sun",
+          "subSubLord": "Ketu"
+        },
+        {
+          "house": 5,
+          "longitude": 115.70739537691492,
+          "subLord": "Rahu",
+          "subSubLord": "Venus"
+        },
+        {
+          "house": 6,
+          "longitude": 149.5494061445856,
+          "subLord": "Rahu",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "house": 7,
+          "longitude": 191.38510706896568,
+          "subLord": "Saturn",
+          "subSubLord": "Venus"
+        },
+        {
+          "house": 8,
+          "longitude": 221.87334368191136,
+          "subLord": "Moon",
+          "subSubLord": "Venus"
+        },
+        {
+          "house": 9,
+          "longitude": 246.0939689888114,
+          "subLord": "Rahu",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "house": 10,
+          "longitude": 269.31933150789973,
+          "subLord": "Rahu",
+          "subSubLord": "Rahu"
+        },
+        {
+          "house": 11,
+          "longitude": 295.707395376915,
+          "subLord": "Rahu",
+          "subSubLord": "Venus"
+        },
+        {
+          "house": 12,
+          "longitude": 329.54940614458553,
+          "subLord": "Moon",
+          "subSubLord": "Mars"
+        }
+      ],
+      "moonLongitude": 243.27409358514447,
+      "moonNakshatra": "Mula",
+      "startingMahadasha": "Ketu",
+      "birthBalanceYears": 5.281100867799153
+    },
+    {
+      "localTime": "05:44:00",
+      "ascendantLongitude": 11.715293141382062,
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": 11.715293141382062,
+          "subLord": "Mercury",
+          "subSubLord": "Ketu"
+        },
+        {
+          "house": 2,
+          "longitude": 42.13047735776979,
+          "subLord": "Rahu",
+          "subSubLord": "Rahu"
+        },
+        {
+          "house": 3,
+          "longitude": 66.32399793180338,
+          "subLord": "Moon",
+          "subSubLord": "Mercury"
+        },
+        {
+          "house": 4,
+          "longitude": 89.55601989656901,
+          "subLord": "Moon",
+          "subSubLord": "Mars"
+        },
+        {
+          "house": 5,
+          "longitude": 115.98100688960398,
+          "subLord": "Rahu",
+          "subSubLord": "Moon"
+        },
+        {
+          "house": 6,
+          "longitude": 149.87761651714192,
+          "subLord": "Rahu",
+          "subSubLord": "Saturn"
+        },
+        {
+          "house": 7,
+          "longitude": 191.71529314138206,
+          "subLord": "Saturn",
+          "subSubLord": "Moon"
+        },
+        {
+          "house": 8,
+          "longitude": 222.1304773577698,
+          "subLord": "Mars",
+          "subSubLord": "Mars"
+        },
+        {
+          "house": 9,
+          "longitude": 246.32399793180343,
+          "subLord": "Rahu",
+          "subSubLord": "Saturn"
+        },
+        {
+          "house": 10,
+          "longitude": 269.55601989656907,
+          "subLord": "Rahu",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "house": 11,
+          "longitude": 295.98100688960403,
+          "subLord": "Rahu",
+          "subSubLord": "Moon"
+        },
+        {
+          "house": 12,
+          "longitude": 329.87761651714186,
+          "subLord": "Moon",
+          "subSubLord": "Jupiter"
+        }
+      ],
+      "moonLongitude": 243.28348375862447,
+      "moonNakshatra": "Mula",
+      "startingMahadasha": "Ketu",
+      "birthBalanceYears": 5.276171026722153
+    },
+    {
+      "localTime": "05:45:00",
+      "ascendantLongitude": 12.044864129321581,
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": 12.044864129321581,
+          "subLord": "Mercury",
+          "subSubLord": "Venus"
+        },
+        {
+          "house": 2,
+          "longitude": 42.387249913788196,
+          "subLord": "Rahu",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "house": 3,
+          "longitude": 66.55393864183873,
+          "subLord": "Moon",
+          "subSubLord": "Venus"
+        },
+        {
+          "house": 4,
+          "longitude": 89.79283796246489,
+          "subLord": "Moon",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "house": 5,
+          "longitude": 116.25490689584683,
+          "subLord": "Jupiter",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "house": 6,
+          "longitude": 150.20592685927113,
+          "subLord": "Rahu",
+          "subSubLord": "Mercury"
+        },
+        {
+          "house": 7,
+          "longitude": 192.04486412932158,
+          "subLord": "Saturn",
+          "subSubLord": "Rahu"
+        },
+        {
+          "house": 8,
+          "longitude": 222.3872499137882,
+          "subLord": "Mars",
+          "subSubLord": "Saturn"
+        },
+        {
+          "house": 9,
+          "longitude": 246.55393864183873,
+          "subLord": "Rahu",
+          "subSubLord": "Mercury"
+        },
+        {
+          "house": 10,
+          "longitude": 269.7928379624649,
+          "subLord": "Rahu",
+          "subSubLord": "Saturn"
+        },
+        {
+          "house": 11,
+          "longitude": 296.25490689584683,
+          "subLord": "Jupiter",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "house": 12,
+          "longitude": 330.20592685927113,
+          "subLord": "Moon",
+          "subSubLord": "Mercury"
+        }
+      ],
+      "moonLongitude": 243.2928740284484,
+      "moonNakshatra": "Mula",
+      "startingMahadasha": "Ketu",
+      "birthBalanceYears": 5.271241135064585
+    },
+    {
+      "localTime": "05:46:00",
+      "ascendantLongitude": 12.373818059412883,
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": 12.373818059412883,
+          "subLord": "Mercury",
+          "subSubLord": "Moon"
+        },
+        {
+          "house": 2,
+          "longitude": 42.64366301311975,
+          "subLord": "Rahu",
+          "subSubLord": "Saturn"
+        },
+        {
+          "house": 3,
+          "longitude": 66.78379261324812,
+          "subLord": "Rahu",
+          "subSubLord": "Rahu"
+        },
+        {
+          "house": 4,
+          "longitude": 90.02978678828902,
+          "subLord": "Moon",
+          "subSubLord": "Saturn"
+        },
+        {
+          "house": 5,
+          "longitude": 116.52909497922934,
+          "subLord": "Jupiter",
+          "subSubLord": "Saturn"
+        },
+        {
+          "house": 6,
+          "longitude": 150.53433213635742,
+          "subLord": "Rahu",
+          "subSubLord": "Venus"
+        },
+        {
+          "house": 7,
+          "longitude": 192.37381805941288,
+          "subLord": "Saturn",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "house": 8,
+          "longitude": 222.64366301311975,
+          "subLord": "Mars",
+          "subSubLord": "Ketu"
+        },
+        {
+          "house": 9,
+          "longitude": 246.78379261324812,
+          "subLord": "Rahu",
+          "subSubLord": "Ketu"
+        },
+        {
+          "house": 10,
+          "longitude": 270.029786788289,
+          "subLord": "Rahu",
+          "subSubLord": "Saturn"
+        },
+        {
+          "house": 11,
+          "longitude": 296.5290949792293,
+          "subLord": "Jupiter",
+          "subSubLord": "Saturn"
+        },
+        {
+          "house": 12,
+          "longitude": 330.5343321363574,
+          "subLord": "Moon",
+          "subSubLord": "Sun"
+        }
+      ],
+      "moonLongitude": 243.30226451392647,
+      "moonNakshatra": "Mula",
+      "startingMahadasha": "Ketu",
+      "birthBalanceYears": 5.266311130188601
+    },
+    {
+      "localTime": "05:47:00",
+      "ascendantLongitude": 12.702153261945398,
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": 12.702153261945398,
+          "subLord": "Mercury",
+          "subSubLord": "Rahu"
+        },
+        {
+          "house": 2,
+          "longitude": 42.89971850019663,
+          "subLord": "Rahu",
+          "subSubLord": "Mercury"
+        },
+        {
+          "house": 3,
+          "longitude": 67.01356149281776,
+          "subLord": "Rahu",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "house": 4,
+          "longitude": 90.26686760892693,
+          "subLord": "Moon",
+          "subSubLord": "Ketu"
+        },
+        {
+          "house": 5,
+          "longitude": 116.80357088260234,
+          "subLord": "Jupiter",
+          "subSubLord": "Mercury"
+        },
+        {
+          "house": 6,
+          "longitude": 150.86282751771608,
+          "subLord": "Rahu",
+          "subSubLord": "Sun"
+        },
+        {
+          "house": 7,
+          "longitude": 192.70215326194534,
+          "subLord": "Mercury",
+          "subSubLord": "Mercury"
+        },
+        {
+          "house": 8,
+          "longitude": 222.89971850019663,
+          "subLord": "Rahu",
+          "subSubLord": "Rahu"
+        },
+        {
+          "house": 9,
+          "longitude": 247.01356149281787,
+          "subLord": "Rahu",
+          "subSubLord": "Venus"
+        },
+        {
+          "house": 10,
+          "longitude": 270.266867608927,
+          "subLord": "Rahu",
+          "subSubLord": "Mercury"
+        },
+        {
+          "house": 11,
+          "longitude": 296.80357088260234,
+          "subLord": "Jupiter",
+          "subSubLord": "Mercury"
+        },
+        {
+          "house": 12,
+          "longitude": 330.86282751771614,
+          "subLord": "Mars",
+          "subSubLord": "Saturn"
+        }
+      ],
+      "moonLongitude": 243.31165498266984,
+      "moonNakshatra": "Mula",
+      "startingMahadasha": "Ketu",
+      "birthBalanceYears": 5.261381134098336
+    },
+    {
+      "localTime": "05:50:00",
+      "ascendantLongitude": 13.683426875358975,
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": 13.683426875358975,
+          "subLord": "Venus",
+          "subSubLord": "Venus"
+        },
+        {
+          "house": 2,
+          "longitude": 43.66575461685238,
+          "subLord": "Rahu",
+          "subSubLord": "Moon"
+        },
+        {
+          "house": 3,
+          "longitude": 67.70237110091983,
+          "subLord": "Rahu",
+          "subSubLord": "Mercury"
+        },
+        {
+          "house": 4,
+          "longitude": 90.97891126793576,
+          "subLord": "Mars",
+          "subSubLord": "Mercury"
+        },
+        {
+          "house": 5,
+          "longitude": 117.62871907262655,
+          "subLord": "Jupiter",
+          "subSubLord": "Rahu"
+        },
+        {
+          "house": 6,
+          "longitude": 151.84880157363943,
+          "subLord": "Jupiter",
+          "subSubLord": "Mercury"
+        },
+        {
+          "house": 7,
+          "longitude": 193.68342687535892,
+          "subLord": "Mercury",
+          "subSubLord": "Rahu"
+        },
+        {
+          "house": 8,
+          "longitude": 223.66575461685238,
+          "subLord": "Rahu",
+          "subSubLord": "Saturn"
+        },
+        {
+          "house": 9,
+          "longitude": 247.7023711009199,
+          "subLord": "Jupiter",
+          "subSubLord": "Jupiter"
+        },
+        {
+          "house": 10,
+          "longitude": 270.9789112679357,
+          "subLord": "Rahu",
+          "subSubLord": "Moon"
+        },
+        {
+          "house": 11,
+          "longitude": 297.6287190726266,
+          "subLord": "Jupiter",
+          "subSubLord": "Rahu"
+        },
+        {
+          "house": 12,
+          "longitude": 331.84880157363943,
+          "subLord": "Rahu",
+          "subSubLord": "Jupiter"
+        }
+      ],
+      "moonLongitude": 243.3398269479084,
+      "moonNakshatra": "Mula",
+      "startingMahadasha": "Ketu",
+      "birthBalanceYears": 5.246590852348095
+    },
+    {
+      "localTime": "06:00:00",
+      "ascendantLongitude": 16.913472982364738,
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": 16.913472982364738,
+          "subLord": "Moon",
+          "subSubLord": "Mercury"
+        },
+        {
+          "house": 2,
+          "longitude": 46.196657115363905,
+          "subLord": "Saturn",
+          "subSubLord": "Mercury"
+        },
+        {
+          "house": 3,
+          "longitude": 69.99347401888036,
+          "subLord": "Jupiter",
+          "subSubLord": "Moon"
+        },
+        {
+          "house": 4,
+          "longitude": 93.36139035962384,
+          "subLord": "Saturn",
+          "subSubLord": "Saturn"
+        },
+        {
+          "house": 5,
+          "longitude": 120.39768390244689,
+          "subLord": "Ketu",
+          "subSubLord": "Rahu"
+        },
+        {
+          "house": 6,
+          "longitude": 155.1391220514338,
+          "subLord": "Mercury",
+          "subSubLord": "Mercury"
+        },
+        {
+          "house": 7,
+          "longitude": 196.91347298236474,
+          "subLord": "Venus",
+          "subSubLord": "Saturn"
+        },
+        {
+          "house": 8,
+          "longitude": 226.1966571153639,
+          "subLord": "Jupiter",
+          "subSubLord": "Moon"
+        },
+        {
+          "house": 9,
+          "longitude": 249.9934740188803,
+          "subLord": "Saturn",
+          "subSubLord": "Ketu"
+        },
+        {
+          "house": 10,
+          "longitude": 273.3613903596238,
+          "subLord": "Saturn",
+          "subSubLord": "Mercury"
+        },
+        {
+          "house": 11,
+          "longitude": 300.39768390244694,
+          "subLord": "Mercury",
+          "subSubLord": "Venus"
+        },
+        {
+          "house": 12,
+          "longitude": 335.1391220514339,
+          "subLord": "Saturn",
+          "subSubLord": "Rahu"
+        }
+      ],
+      "moonLongitude": 243.43374000179628,
+      "moonNakshatra": "Mula",
+      "startingMahadasha": "Ketu",
+      "birthBalanceYears": 5.197286499056953
+    }
+  ]
+}

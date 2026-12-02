@@ -318,6 +318,210 @@ export function parseKpReferenceImport(content: string, format: "json" | "csv"):
   return fixtures as KpReferenceFixture[];
 }
 
+export type KpReferenceImportProfilePreview = {
+  profileId: string | null;
+  complete: boolean;
+  eligibleForReview: boolean;
+  missingFields: string[];
+  warnings: string[];
+  validationErrors: string[];
+  sourceEvidence: { description: string; location: string } | null;
+  referenceSoftware: string | null;
+  referenceVersion: string | null;
+  settings: { ayanamsa: string | null; houseSystem: string | null; nodeConfiguration: string | null };
+  verified: boolean;
+};
+
+function isNonEmptyText(value: unknown): value is string {
+  return isText(value);
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function collectReferenceFixtureMissingFields(value: unknown) {
+  const missing: string[] = [];
+  const record = isRecord(value) ? value : {};
+  const birth = isRecord(record.birth) ? record.birth : {};
+  const reference = isRecord(record.reference) ? record.reference : {};
+  const ayanamsa = isRecord(reference.ayanamsa) ? reference.ayanamsa : {};
+  const precision = isRecord(reference.longitudePrecision) ? reference.longitudePrecision : {};
+  const evidence = isRecord(reference.sourceEvidence) ? reference.sourceEvidence : {};
+  const moonNakshatra = isRecord(record.moonNakshatra) ? record.moonNakshatra : {};
+  const birthBalance = isRecord(record.birthDashaBalance) ? record.birthDashaBalance : {};
+
+  const requiredText: [string, unknown][] = [
+    ["profileId", record.profileId],
+    ["birth.localDate", birth.localDate],
+    ["birth.localTime (HH:mm:ss)", birth.localTime],
+    ["birth.timeZone", birth.timeZone],
+    ["reference.software", reference.software],
+    ["reference.version", reference.version],
+    ["reference.calculationDate", reference.calculationDate],
+    ["reference.ayanamsa.name", ayanamsa.name],
+    ["reference.houseSystem", reference.houseSystem],
+    ["reference.nodeConfiguration", reference.nodeConfiguration],
+    ["reference.datePrecision", reference.datePrecision],
+    ["reference.sourceEvidence.description", evidence.description],
+    ["reference.sourceEvidence.location", evidence.location],
+    ["moonNakshatra.name", moonNakshatra.name],
+    ["moonNakshatra.lord", moonNakshatra.lord],
+    ["birthDashaBalance.mahadashaLord", birthBalance.mahadashaLord],
+  ];
+  for (const [label, item] of requiredText) if (!isNonEmptyText(item)) missing.push(label);
+
+  const requiredNumbers: [string, unknown][] = [
+    ["birth.latitude", birth.latitude],
+    ["birth.longitude", birth.longitude],
+    ["reference.ayanamsa.valueDegrees", ayanamsa.valueDegrees],
+    ["reference.longitudePrecision.decimalPlaces", precision.decimalPlaces],
+    ["ascendantLongitude", record.ascendantLongitude],
+    ["birthDashaBalance.remainingYears", birthBalance.remainingYears],
+  ];
+  for (const [label, item] of requiredNumbers) if (!isFiniteNumber(item)) missing.push(label);
+  if (!["degree", "minute", "second"].includes(String(precision.unit))) missing.push("reference.longitudePrecision.unit");
+  if (!["day", "minute", "second"].includes(String(reference.datePrecision))) missing.push("reference.datePrecision");
+  if (typeof reference.verified !== "boolean") missing.push("reference.verified");
+
+  const planets = Array.isArray(record.planets) ? record.planets : [];
+  for (const name of KP_REFERENCE_PLANETS) {
+    const planet = planets.find((item) => isRecord(item) && item.name === name);
+    if (!isRecord(planet)) {
+      missing.push(`planets.${name}`);
+      continue;
+    }
+    for (const field of ["tropicalLongitude", "siderealLongitude"]) {
+      if (!isAngle(planet[field])) missing.push(`planets.${name}.${field}`);
+    }
+    for (const field of ["sign", "nakshatra", "starLord", "subLord", "subSubLord"]) {
+      if (!isNonEmptyText(planet[field])) missing.push(`planets.${name}.${field}`);
+    }
+  }
+
+  const cusps = Array.isArray(record.cusps) ? record.cusps : [];
+  for (let house = 1; house <= 12; house++) {
+    const cusp = cusps.find((item) => isRecord(item) && item.house === house);
+    if (!isRecord(cusp)) {
+      missing.push(`cusps.${house}`);
+      continue;
+    }
+    if (!isAngle(cusp.longitude)) missing.push(`cusps.${house}.longitude`);
+    for (const field of ["signLord", "starLord", "subLord", "subSubLord"]) {
+      if (!isNonEmptyText(cusp[field])) missing.push(`cusps.${house}.${field}`);
+    }
+  }
+
+  const periods = Array.isArray(record.dashaPeriods) ? record.dashaPeriods : [];
+  if (!periods.length) missing.push("dashaPeriods (at least one Mahadasha/Bhukti/Antara period)");
+  for (let index = 0; index < periods.length; index++) {
+    const period = periods[index];
+    if (!isRecord(period)) {
+      missing.push(`dashaPeriods.${index + 1}`);
+      continue;
+    }
+    for (const field of ["mahadasha", "bhukti", "antara", "mahadashaStart", "mahadashaEnd", "bhuktiStart", "bhuktiEnd", "antaraStart", "antaraEnd"]) {
+      if (!isNonEmptyText(period[field])) missing.push(`dashaPeriods.${index + 1}.${field}`);
+    }
+  }
+
+  return [...new Set(missing)];
+}
+
+function parseReferenceCandidatesForPreview(content: string, format: "json" | "csv"): unknown[] {
+  try {
+    if (format === "json") {
+      const parsed: unknown = JSON.parse(content);
+      const fixtures = Array.isArray(parsed) ? parsed : isRecord(parsed) && Array.isArray(parsed.fixtures) ? parsed.fixtures : [];
+      if (!fixtures.length) throw new KpValidationInputError("Reference import must contain at least one fixture.");
+      return fixtures;
+    }
+    const [header, ...rows] = parseKpValidationCsv(content);
+    if (!header || header.length !== 2 || header[0] !== "profileId" || header[1] !== "fixtureJson" || !rows.length) {
+      throw new KpValidationInputError("Reference CSV must have profileId,fixtureJson columns and at least one data row.");
+    }
+    return rows.map(([profileId, fixtureJson]) => {
+      if (!profileId || !fixtureJson) throw new KpValidationInputError("Reference CSV rows require both profileId and fixtureJson.");
+      const fixture: unknown = JSON.parse(fixtureJson);
+      if (!isRecord(fixture) || fixture.profileId !== profileId) {
+        throw new KpValidationInputError("Reference CSV profileId must match the profileId inside fixtureJson.");
+      }
+      return fixture;
+    });
+  } catch (error) {
+    if (error instanceof KpValidationInputError) throw error;
+    throw new KpValidationInputError(`Reference ${format.toUpperCase()} could not be parsed: ${error instanceof Error ? error.message : "invalid input"}`);
+  }
+}
+
+export function previewKpReferenceImport(
+  content: string,
+  format: "json" | "csv",
+  existingProfileIds: readonly string[] = [],
+) {
+  const candidates = parseReferenceCandidatesForPreview(content, format);
+  if (candidates.length > 10) throw new KpValidationInputError("Preview at most 10 reference profiles per import.");
+
+  const seen = new Set<string>();
+  const existing = new Set(existingProfileIds);
+  const profiles: KpReferenceImportProfilePreview[] = candidates.map((candidate) => {
+    const record = isRecord(candidate) ? candidate : {};
+    const profileId = isText(record.profileId) ? record.profileId : null;
+    const reference = isRecord(record.reference) ? record.reference : {};
+    const ayanamsa = isRecord(reference.ayanamsa) ? reference.ayanamsa : {};
+    const evidence = isRecord(reference.sourceEvidence) ? reference.sourceEvidence : null;
+    const warnings: string[] = [];
+    const validationErrors: string[] = [];
+    const missingFields = collectReferenceFixtureMissingFields(candidate);
+    if (profileId && seen.has(profileId)) warnings.push("Duplicate profile identifier in this import.");
+    if (profileId && existing.has(profileId)) warnings.push("Profile identifier already exists in the versioned reference dataset.");
+    if (profileId) seen.add(profileId);
+    if (reference.verified === true) warnings.push("Imported fixtures cannot claim verified status before reviewer approval.");
+    if (isText(ayanamsa.name) && !ayanamsa.name.toLowerCase().includes("krishnamurti")) {
+      warnings.push("Expected KP ayanamsa: Krishnamurti.");
+    }
+    if (isText(reference.houseSystem) && !reference.houseSystem.toLowerCase().includes("placidus")) {
+      warnings.push("Expected KP house system: Placidus.");
+    }
+    if (isText(reference.nodeConfiguration)
+      && (!reference.nodeConfiguration.toLowerCase().includes("true")
+        || !reference.nodeConfiguration.toLowerCase().includes("ketu")
+        || !reference.nodeConfiguration.toLowerCase().includes("opposite"))) {
+      warnings.push("Expected node configuration: True Rahu with Ketu exactly opposite.");
+    }
+
+    let fixture: KpReferenceFixture | null = null;
+    if (!missingFields.length && reference.verified !== true) {
+      try {
+        fixture = parseKpReferenceImport(JSON.stringify([candidate]), "json")[0];
+      } catch (error) {
+        validationErrors.push(error instanceof Error ? error.message : "Reference fixture validation failed.");
+      }
+    }
+    const complete = missingFields.length === 0 && validationErrors.length === 0 && fixture !== null;
+    return {
+      profileId,
+      complete,
+      eligibleForReview: complete && warnings.length === 0,
+      missingFields,
+      warnings,
+      validationErrors,
+      sourceEvidence: evidence && isText(evidence.description) && isText(evidence.location)
+        ? { description: evidence.description, location: evidence.location }
+        : null,
+      referenceSoftware: isText(reference.software) ? reference.software : null,
+      referenceVersion: isText(reference.version) ? reference.version : null,
+      settings: {
+        ayanamsa: isText(ayanamsa.name) ? ayanamsa.name : null,
+        houseSystem: isText(reference.houseSystem) ? reference.houseSystem : null,
+        nodeConfiguration: isText(reference.nodeConfiguration) ? reference.nodeConfiguration : null,
+      },
+      verified: reference.verified === true,
+    };
+  });
+  return { profiles };
+}
+
 export function validateStoredKpReferenceFixtures(value: unknown): KpReferenceFixture[] {
   if (!isRecord(value) || value.schemaVersion !== 1 || !Array.isArray(value.fixtures)) {
     throw new KpValidationInputError("Stored KP reference fixture file must use schemaVersion 1 and a fixtures array.");

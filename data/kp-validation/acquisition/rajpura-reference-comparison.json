@@ -1,0 +1,4505 @@
+{
+  "schemaVersion": 1,
+  "packageType": "kp-rajpura-reference-capture",
+  "status": "pending-independent-reference-data",
+  "profileLabel": "AMRENDRA KUMAR PAAL · Rajpura, Punjab, India",
+  "disclosure": "lifeBaseline contains LIFE's local calculation output for comparison only. It is not independent reference evidence. reference fields remain blank and unverified until populated from reviewed external KP software.",
+  "requiredSettings": {
+    "ayanamsa": "Krishnamurti",
+    "houseSystem": "Placidus",
+    "nodeConfiguration": "True Rahu; Ketu exactly opposite"
+  },
+  "fixtures": [
+    {
+      "profileId": "rajpura-0530",
+      "birth": {
+        "localDate": "1997-04-27",
+        "localTime": "05:30:00",
+        "timeZone": "Asia/Kolkata",
+        "latitude": 30.483997,
+        "longitude": 76.593948
+      },
+      "reference": {
+        "software": "",
+        "version": "",
+        "calculationDate": "",
+        "ayanamsa": {
+          "name": "Krishnamurti",
+          "valueDegrees": null
+        },
+        "houseSystem": "Placidus",
+        "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+        "longitudePrecision": {
+          "unit": "",
+          "decimalPlaces": null
+        },
+        "datePrecision": "",
+        "sourceEvidence": {
+          "description": "",
+          "location": ""
+        },
+        "verified": false
+      },
+      "ascendantLongitude": null,
+      "planets": [
+        {
+          "name": "Sun",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Moon",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mars",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mercury",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Jupiter",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Venus",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Saturn",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Rahu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Ketu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 2,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 3,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 4,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 5,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 6,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 7,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 8,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 9,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 10,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 11,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 12,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "moonNakshatra": {
+        "name": "",
+        "lord": ""
+      },
+      "birthDashaBalance": {
+        "mahadashaLord": "",
+        "remainingYears": null
+      },
+      "dashaPeriods": [
+        {
+          "mahadasha": "",
+          "bhukti": "",
+          "antara": "",
+          "mahadashaStart": "",
+          "mahadashaEnd": "",
+          "bhuktiStart": "",
+          "bhuktiEnd": "",
+          "antaraStart": "",
+          "antaraEnd": ""
+        }
+      ],
+      "lifeBaseline": {
+        "provenance": "LIFE calculation output only; generated by the application's bundled Swiss Ephemeris path and not an independent reference.",
+        "settings": {
+          "ayanamsa": "Krishnamurti",
+          "ayanamsaValueDegrees": 23.72218495971973,
+          "houseSystem": "Placidus",
+          "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+          "coordinateSource": "manual-unknown"
+        },
+        "lifeResultHash": "b44d6df11bcf2f8bcc6908d92bbaf99db53fb55676a9b5ed924891b6552fed9e",
+        "ascendantLongitude": 7.037769412445925,
+        "planets": [
+          {
+            "name": "Sun",
+            "tropicalLongitude": 36.776553196910434,
+            "siderealLongitude": 13.054368237190706,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Mercury",
+            "subSubLord": "Saturn"
+          },
+          {
+            "name": "Moon",
+            "tropicalLongitude": 266.8742148064725,
+            "siderealLongitude": 243.15202984675275,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "nakshatra": "Mula",
+            "starLord": "Ketu",
+            "subLord": "Sun",
+            "subSubLord": "Rahu"
+          },
+          {
+            "name": "Mars",
+            "tropicalLongitude": 166.74224601102117,
+            "siderealLongitude": 143.02006105130144,
+            "sign": "Leo",
+            "signLord": "Sun",
+            "nakshatra": "Purva Phalguni",
+            "starLord": "Venus",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Mercury",
+            "tropicalLongitude": 34.20293895831968,
+            "siderealLongitude": 10.48075399859995,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Jupiter",
+            "tropicalLongitude": 319.0151662919923,
+            "siderealLongitude": 295.2929813322726,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "nakshatra": "Dhanishta",
+            "starLord": "Mars",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Venus",
+            "tropicalLongitude": 43.09089524159573,
+            "siderealLongitude": 19.36871028187601,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Bharani",
+            "starLord": "Venus",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Saturn",
+            "tropicalLongitude": 13.584914568498723,
+            "siderealLongitude": 349.862729608779,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Revati",
+            "starLord": "Mercury",
+            "subLord": "Venus",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Rahu",
+            "tropicalLongitude": 178.05865607031822,
+            "siderealLongitude": 154.3364711105985,
+            "sign": "Virgo",
+            "signLord": "Mercury",
+            "nakshatra": "Uttara Phalguni",
+            "starLord": "Sun",
+            "subLord": "Saturn",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Ketu",
+            "tropicalLongitude": 358.0586560703182,
+            "siderealLongitude": 334.3364711105985,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Uttara Bhadrapada",
+            "starLord": "Saturn",
+            "subLord": "Saturn",
+            "subSubLord": "Venus"
+          }
+        ],
+        "cusps": [
+          {
+            "house": 1,
+            "longitude": 7.037769412445925,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "starLord": "Ketu",
+            "subLord": "Rahu",
+            "subSubLord": "Venus"
+          },
+          {
+            "house": 2,
+            "longitude": 38.49700665226129,
+            "sign": "Taurus",
+            "signLord": "Venus",
+            "starLord": "Sun",
+            "subLord": "Venus",
+            "subSubLord": "Mars"
+          },
+          {
+            "house": 3,
+            "longitude": 63.09488120175979,
+            "sign": "Gemini",
+            "signLord": "Mercury",
+            "starLord": "Mars",
+            "subLord": "Venus",
+            "subSubLord": "Sun"
+          },
+          {
+            "house": 4,
+            "longitude": 86.25367864553834,
+            "sign": "Gemini",
+            "signLord": "Mercury",
+            "starLord": "Jupiter",
+            "subLord": "Ketu",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "house": 5,
+            "longitude": 112.17684377245598,
+            "sign": "Cancer",
+            "signLord": "Moon",
+            "starLord": "Mercury",
+            "subLord": "Sun",
+            "subSubLord": "Venus"
+          },
+          {
+            "house": 6,
+            "longitude": 145.29402459510106,
+            "sign": "Leo",
+            "signLord": "Sun",
+            "starLord": "Venus",
+            "subLord": "Mercury",
+            "subSubLord": "Rahu"
+          },
+          {
+            "house": 7,
+            "longitude": 187.03776941244598,
+            "sign": "Libra",
+            "signLord": "Venus",
+            "starLord": "Rahu",
+            "subLord": "Rahu",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "house": 8,
+            "longitude": 218.49700665226135,
+            "sign": "Scorpio",
+            "signLord": "Mars",
+            "starLord": "Saturn",
+            "subLord": "Venus",
+            "subSubLord": "Sun"
+          },
+          {
+            "house": 9,
+            "longitude": 243.0948812017598,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "starLord": "Ketu",
+            "subLord": "Sun",
+            "subSubLord": "Mars"
+          },
+          {
+            "house": 10,
+            "longitude": 266.25367864553823,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "starLord": "Venus",
+            "subLord": "Ketu",
+            "subSubLord": "Rahu"
+          },
+          {
+            "house": 11,
+            "longitude": 292.17684377245587,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "starLord": "Moon",
+            "subLord": "Venus",
+            "subSubLord": "Saturn"
+          },
+          {
+            "house": 12,
+            "longitude": 325.29402459510095,
+            "sign": "Aquarius",
+            "signLord": "Saturn",
+            "starLord": "Jupiter",
+            "subLord": "Mercury",
+            "subSubLord": "Jupiter"
+          }
+        ],
+        "moonNakshatra": {
+          "name": "Mula",
+          "lord": "Ketu"
+        },
+        "birthDashaBalance": {
+          "mahadashaLord": "Ketu",
+          "remainingYears": 5.345184330454804
+        },
+        "dashaAtBirth": {
+          "mahadasha": {
+            "lord": "Ketu",
+            "start": "1995-08-31T14:11:01.347Z",
+            "end": "2002-08-31T06:55:25.347Z"
+          },
+          "bhukti": {
+            "lord": "Sun",
+            "start": "1997-03-28T20:21:00.747Z",
+            "end": "1997-08-03T16:23:13.947Z"
+          },
+          "antara": {
+            "lord": "Rahu",
+            "start": "1997-04-22T08:23:26.277Z",
+            "end": "1997-05-11T12:35:46.257Z"
+          },
+          "dateConvention": {
+            "yearDays": 365.2425,
+            "nakshatraBasis": "27 equal sidereal segments",
+            "balance": "proportional to elapsed Moon position in birth nakshatra",
+            "hierarchy": "Mahadasha → Antardasha → Pratyantardasha",
+            "subperiodDuration": "parent period years × child lord years ÷ 120",
+            "intervals": "start-inclusive, end-exclusive"
+          }
+        }
+      }
+    },
+    {
+      "profileId": "rajpura-0540",
+      "birth": {
+        "localDate": "1997-04-27",
+        "localTime": "05:40:00",
+        "timeZone": "Asia/Kolkata",
+        "latitude": 30.483997,
+        "longitude": 76.593948
+      },
+      "reference": {
+        "software": "",
+        "version": "",
+        "calculationDate": "",
+        "ayanamsa": {
+          "name": "Krishnamurti",
+          "valueDegrees": null
+        },
+        "houseSystem": "Placidus",
+        "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+        "longitudePrecision": {
+          "unit": "",
+          "decimalPlaces": null
+        },
+        "datePrecision": "",
+        "sourceEvidence": {
+          "description": "",
+          "location": ""
+        },
+        "verified": false
+      },
+      "ascendantLongitude": null,
+      "planets": [
+        {
+          "name": "Sun",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Moon",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mars",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mercury",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Jupiter",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Venus",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Saturn",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Rahu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Ketu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 2,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 3,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 4,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 5,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 6,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 7,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 8,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 9,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 10,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 11,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 12,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "moonNakshatra": {
+        "name": "",
+        "lord": ""
+      },
+      "birthDashaBalance": {
+        "mahadashaLord": "",
+        "remainingYears": null
+      },
+      "dashaPeriods": [
+        {
+          "mahadasha": "",
+          "bhukti": "",
+          "antara": "",
+          "mahadashaStart": "",
+          "mahadashaEnd": "",
+          "bhuktiStart": "",
+          "bhuktiEnd": "",
+          "antaraStart": "",
+          "antaraEnd": ""
+        }
+      ],
+      "lifeBaseline": {
+        "provenance": "LIFE calculation output only; generated by the application's bundled Swiss Ephemeris path and not an independent reference.",
+        "settings": {
+          "ayanamsa": "Krishnamurti",
+          "ayanamsaValueDegrees": 23.72218534306284,
+          "houseSystem": "Placidus",
+          "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+          "coordinateSource": "manual-unknown"
+        },
+        "lifeResultHash": "33b8cd01ebcca35cfaad4613233819abea4a9160d91c1d9184eccd690856f182",
+        "ascendantLongitude": 10.39087934950635,
+        "planets": [
+          {
+            "name": "Sun",
+            "tropicalLongitude": 36.78330649375217,
+            "siderealLongitude": 13.061121150689331,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Mercury",
+            "subSubLord": "Saturn"
+          },
+          {
+            "name": "Moon",
+            "tropicalLongitude": 266.96810898581725,
+            "siderealLongitude": 243.2459236427544,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "nakshatra": "Mula",
+            "starLord": "Ketu",
+            "subLord": "Sun",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "name": "Mars",
+            "tropicalLongitude": 166.74217742806695,
+            "siderealLongitude": 143.0199920850041,
+            "sign": "Leo",
+            "signLord": "Sun",
+            "nakshatra": "Purva Phalguni",
+            "starLord": "Venus",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Mercury",
+            "tropicalLongitude": 34.19826884923957,
+            "siderealLongitude": 10.476083506176726,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Jupiter",
+            "tropicalLongitude": 319.01604438266196,
+            "siderealLongitude": 295.2938590395991,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "nakshatra": "Dhanishta",
+            "starLord": "Mars",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Venus",
+            "tropicalLongitude": 43.09946463520063,
+            "siderealLongitude": 19.377279292137786,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Bharani",
+            "starLord": "Venus",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Saturn",
+            "tropicalLongitude": 13.585739993406078,
+            "siderealLongitude": 349.86355465034325,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Revati",
+            "starLord": "Mercury",
+            "subLord": "Venus",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Rahu",
+            "tropicalLongitude": 178.05806937837772,
+            "siderealLongitude": 154.3358840353149,
+            "sign": "Virgo",
+            "signLord": "Mercury",
+            "nakshatra": "Uttara Phalguni",
+            "starLord": "Sun",
+            "subLord": "Saturn",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Ketu",
+            "tropicalLongitude": 358.0580693783777,
+            "siderealLongitude": 334.33588403531485,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Uttara Bhadrapada",
+            "starLord": "Saturn",
+            "subLord": "Saturn",
+            "subSubLord": "Venus"
+          }
+        ],
+        "cusps": [
+          {
+            "house": 1,
+            "longitude": 10.39087934950635,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "starLord": "Ketu",
+            "subLord": "Saturn",
+            "subSubLord": "Venus"
+          },
+          {
+            "house": 2,
+            "longitude": 41.099759456672984,
+            "sign": "Taurus",
+            "signLord": "Venus",
+            "starLord": "Moon",
+            "subLord": "Moon",
+            "subSubLord": "Sun"
+          },
+          {
+            "house": 3,
+            "longitude": 65.4033377980054,
+            "sign": "Gemini",
+            "signLord": "Mercury",
+            "starLord": "Mars",
+            "subLord": "Sun",
+            "subSubLord": "Mercury"
+          },
+          {
+            "house": 4,
+            "longitude": 88.61003347932501,
+            "sign": "Gemini",
+            "signLord": "Mercury",
+            "starLord": "Jupiter",
+            "subLord": "Venus",
+            "subSubLord": "Mercury"
+          },
+          {
+            "house": 5,
+            "longitude": 114.88829559596371,
+            "sign": "Cancer",
+            "signLord": "Moon",
+            "starLord": "Mercury",
+            "subLord": "Rahu",
+            "subSubLord": "Saturn"
+          },
+          {
+            "house": 6,
+            "longitude": 148.56542493011443,
+            "sign": "Leo",
+            "signLord": "Sun",
+            "starLord": "Sun",
+            "subLord": "Mars",
+            "subSubLord": "Rahu"
+          },
+          {
+            "house": 7,
+            "longitude": 190.39087934950635,
+            "sign": "Libra",
+            "signLord": "Venus",
+            "starLord": "Rahu",
+            "subLord": "Jupiter",
+            "subSubLord": "Rahu"
+          },
+          {
+            "house": 8,
+            "longitude": 221.09975945667293,
+            "sign": "Scorpio",
+            "signLord": "Mars",
+            "starLord": "Saturn",
+            "subLord": "Moon",
+            "subSubLord": "Mars"
+          },
+          {
+            "house": 9,
+            "longitude": 245.4033377980054,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "starLord": "Ketu",
+            "subLord": "Mars",
+            "subSubLord": "Venus"
+          },
+          {
+            "house": 10,
+            "longitude": 268.610033479325,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "starLord": "Sun",
+            "subLord": "Mars",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "house": 11,
+            "longitude": 294.88829559596365,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "starLord": "Mars",
+            "subLord": "Rahu",
+            "subSubLord": "Saturn"
+          },
+          {
+            "house": 12,
+            "longitude": 328.56542493011443,
+            "sign": "Aquarius",
+            "signLord": "Saturn",
+            "starLord": "Jupiter",
+            "subLord": "Venus",
+            "subSubLord": "Mercury"
+          }
+        ],
+        "moonNakshatra": {
+          "name": "Mula",
+          "lord": "Ketu"
+        },
+        "birthDashaBalance": {
+          "mahadashaLord": "Ketu",
+          "remainingYears": 5.2958900875539365
+        },
+        "dashaAtBirth": {
+          "mahadasha": {
+            "lord": "Ketu",
+            "start": "1995-08-13T14:14:45.290Z",
+            "end": "2002-08-13T06:59:09.290Z"
+          },
+          "bhukti": {
+            "lord": "Sun",
+            "start": "1997-03-10T20:24:44.690Z",
+            "end": "1997-07-16T16:26:57.890Z"
+          },
+          "antara": {
+            "lord": "Jupiter",
+            "start": "1997-04-23T12:39:30.200Z",
+            "end": "1997-05-10T13:43:47.960Z"
+          },
+          "dateConvention": {
+            "yearDays": 365.2425,
+            "nakshatraBasis": "27 equal sidereal segments",
+            "balance": "proportional to elapsed Moon position in birth nakshatra",
+            "hierarchy": "Mahadasha → Antardasha → Pratyantardasha",
+            "subperiodDuration": "parent period years × child lord years ÷ 120",
+            "intervals": "start-inclusive, end-exclusive"
+          }
+        }
+      }
+    },
+    {
+      "profileId": "rajpura-0543",
+      "birth": {
+        "localDate": "1997-04-27",
+        "localTime": "05:43:00",
+        "timeZone": "Asia/Kolkata",
+        "latitude": 30.483997,
+        "longitude": 76.593948
+      },
+      "reference": {
+        "software": "",
+        "version": "",
+        "calculationDate": "",
+        "ayanamsa": {
+          "name": "Krishnamurti",
+          "valueDegrees": null
+        },
+        "houseSystem": "Placidus",
+        "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+        "longitudePrecision": {
+          "unit": "",
+          "decimalPlaces": null
+        },
+        "datePrecision": "",
+        "sourceEvidence": {
+          "description": "",
+          "location": ""
+        },
+        "verified": false
+      },
+      "ascendantLongitude": null,
+      "planets": [
+        {
+          "name": "Sun",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Moon",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mars",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mercury",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Jupiter",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Venus",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Saturn",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Rahu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Ketu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 2,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 3,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 4,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 5,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 6,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 7,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 8,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 9,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 10,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 11,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 12,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "moonNakshatra": {
+        "name": "",
+        "lord": ""
+      },
+      "birthDashaBalance": {
+        "mahadashaLord": "",
+        "remainingYears": null
+      },
+      "dashaPeriods": [
+        {
+          "mahadasha": "",
+          "bhukti": "",
+          "antara": "",
+          "mahadashaStart": "",
+          "mahadashaEnd": "",
+          "bhuktiStart": "",
+          "bhuktiEnd": "",
+          "antaraStart": "",
+          "antaraEnd": ""
+        }
+      ],
+      "lifeBaseline": {
+        "provenance": "LIFE calculation output only; generated by the application's bundled Swiss Ephemeris path and not an independent reference.",
+        "settings": {
+          "ayanamsa": "Krishnamurti",
+          "ayanamsaValueDegrees": 23.722185458093744,
+          "houseSystem": "Placidus",
+          "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+          "coordinateSource": "manual-unknown"
+        },
+        "lifeResultHash": "5db56f70c9b646875c7221f99f83c6a2aece642a1647c0952446d6fbbb6c44fd",
+        "ascendantLongitude": 11.385107068965624,
+        "planets": [
+          {
+            "name": "Sun",
+            "tropicalLongitude": 36.785332478377036,
+            "siderealLongitude": 13.0631470202833,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Mercury",
+            "subSubLord": "Saturn"
+          },
+          {
+            "name": "Moon",
+            "tropicalLongitude": 266.99627904323825,
+            "siderealLongitude": 243.27409358514447,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "nakshatra": "Mula",
+            "starLord": "Ketu",
+            "subLord": "Sun",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "name": "Mars",
+            "tropicalLongitude": 166.7421569705158,
+            "siderealLongitude": 143.01997151242205,
+            "sign": "Leo",
+            "signLord": "Sun",
+            "nakshatra": "Purva Phalguni",
+            "starLord": "Venus",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Mercury",
+            "tropicalLongitude": 34.19686791560087,
+            "siderealLongitude": 10.474682457507125,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Jupiter",
+            "tropicalLongitude": 319.0163077877758,
+            "siderealLongitude": 295.29412232968207,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "nakshatra": "Dhanishta",
+            "starLord": "Mars",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Venus",
+            "tropicalLongitude": 43.1020354506111,
+            "siderealLongitude": 19.379849992517347,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Bharani",
+            "starLord": "Venus",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Saturn",
+            "tropicalLongitude": 13.585987616381637,
+            "siderealLongitude": 349.8638021582879,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Revati",
+            "starLord": "Mercury",
+            "subLord": "Venus",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Rahu",
+            "tropicalLongitude": 178.05789356877023,
+            "siderealLongitude": 154.33570811067648,
+            "sign": "Virgo",
+            "signLord": "Mercury",
+            "nakshatra": "Uttara Phalguni",
+            "starLord": "Sun",
+            "subLord": "Saturn",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Ketu",
+            "tropicalLongitude": 358.05789356877017,
+            "siderealLongitude": 334.3357081106765,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Uttara Bhadrapada",
+            "starLord": "Saturn",
+            "subLord": "Saturn",
+            "subSubLord": "Venus"
+          }
+        ],
+        "cusps": [
+          {
+            "house": 1,
+            "longitude": 11.385107068965624,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "starLord": "Ketu",
+            "subLord": "Saturn",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "house": 2,
+            "longitude": 41.873343681911365,
+            "sign": "Taurus",
+            "signLord": "Venus",
+            "starLord": "Moon",
+            "subLord": "Mars",
+            "subSubLord": "Moon"
+          },
+          {
+            "house": 3,
+            "longitude": 66.09396898881141,
+            "sign": "Gemini",
+            "signLord": "Mercury",
+            "starLord": "Mars",
+            "subLord": "Moon",
+            "subSubLord": "Saturn"
+          },
+          {
+            "house": 4,
+            "longitude": 89.31933150789979,
+            "sign": "Gemini",
+            "signLord": "Mercury",
+            "starLord": "Jupiter",
+            "subLord": "Sun",
+            "subSubLord": "Ketu"
+          },
+          {
+            "house": 5,
+            "longitude": 115.70739537691492,
+            "sign": "Cancer",
+            "signLord": "Moon",
+            "starLord": "Mercury",
+            "subLord": "Rahu",
+            "subSubLord": "Venus"
+          },
+          {
+            "house": 6,
+            "longitude": 149.5494061445856,
+            "sign": "Leo",
+            "signLord": "Sun",
+            "starLord": "Sun",
+            "subLord": "Rahu",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "house": 7,
+            "longitude": 191.38510706896568,
+            "sign": "Libra",
+            "signLord": "Venus",
+            "starLord": "Rahu",
+            "subLord": "Saturn",
+            "subSubLord": "Venus"
+          },
+          {
+            "house": 8,
+            "longitude": 221.87334368191136,
+            "sign": "Scorpio",
+            "signLord": "Mars",
+            "starLord": "Saturn",
+            "subLord": "Moon",
+            "subSubLord": "Venus"
+          },
+          {
+            "house": 9,
+            "longitude": 246.0939689888114,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "starLord": "Ketu",
+            "subLord": "Rahu",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "house": 10,
+            "longitude": 269.31933150789973,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "starLord": "Sun",
+            "subLord": "Rahu",
+            "subSubLord": "Rahu"
+          },
+          {
+            "house": 11,
+            "longitude": 295.707395376915,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "starLord": "Mars",
+            "subLord": "Rahu",
+            "subSubLord": "Venus"
+          },
+          {
+            "house": 12,
+            "longitude": 329.54940614458553,
+            "sign": "Aquarius",
+            "signLord": "Saturn",
+            "starLord": "Jupiter",
+            "subLord": "Moon",
+            "subSubLord": "Mars"
+          }
+        ],
+        "moonNakshatra": {
+          "name": "Mula",
+          "lord": "Ketu"
+        },
+        "birthDashaBalance": {
+          "mahadashaLord": "Ketu",
+          "remainingYears": 5.281100867799153
+        },
+        "dashaAtBirth": {
+          "mahadasha": {
+            "lord": "Ketu",
+            "start": "1995-08-08T04:39:22.592Z",
+            "end": "2002-08-07T21:23:46.592Z"
+          },
+          "bhukti": {
+            "lord": "Sun",
+            "start": "1997-03-05T10:49:21.992Z",
+            "end": "1997-07-11T06:51:35.192Z"
+          },
+          "antara": {
+            "lord": "Jupiter",
+            "start": "1997-04-18T03:04:07.502Z",
+            "end": "1997-05-05T04:08:25.262Z"
+          },
+          "dateConvention": {
+            "yearDays": 365.2425,
+            "nakshatraBasis": "27 equal sidereal segments",
+            "balance": "proportional to elapsed Moon position in birth nakshatra",
+            "hierarchy": "Mahadasha → Antardasha → Pratyantardasha",
+            "subperiodDuration": "parent period years × child lord years ÷ 120",
+            "intervals": "start-inclusive, end-exclusive"
+          }
+        }
+      }
+    },
+    {
+      "profileId": "rajpura-0544",
+      "birth": {
+        "localDate": "1997-04-27",
+        "localTime": "05:44:00",
+        "timeZone": "Asia/Kolkata",
+        "latitude": 30.483997,
+        "longitude": 76.593948
+      },
+      "reference": {
+        "software": "",
+        "version": "",
+        "calculationDate": "",
+        "ayanamsa": {
+          "name": "Krishnamurti",
+          "valueDegrees": null
+        },
+        "houseSystem": "Placidus",
+        "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+        "longitudePrecision": {
+          "unit": "",
+          "decimalPlaces": null
+        },
+        "datePrecision": "",
+        "sourceEvidence": {
+          "description": "",
+          "location": ""
+        },
+        "verified": false
+      },
+      "ascendantLongitude": null,
+      "planets": [
+        {
+          "name": "Sun",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Moon",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mars",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mercury",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Jupiter",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Venus",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Saturn",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Rahu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Ketu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 2,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 3,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 4,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 5,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 6,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 7,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 8,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 9,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 10,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 11,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 12,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "moonNakshatra": {
+        "name": "",
+        "lord": ""
+      },
+      "birthDashaBalance": {
+        "mahadashaLord": "",
+        "remainingYears": null
+      },
+      "dashaPeriods": [
+        {
+          "mahadasha": "",
+          "bhukti": "",
+          "antara": "",
+          "mahadashaStart": "",
+          "mahadashaEnd": "",
+          "bhuktiStart": "",
+          "bhuktiEnd": "",
+          "antaraStart": "",
+          "antaraEnd": ""
+        }
+      ],
+      "lifeBaseline": {
+        "provenance": "LIFE calculation output only; generated by the application's bundled Swiss Ephemeris path and not an independent reference.",
+        "settings": {
+          "ayanamsa": "Krishnamurti",
+          "ayanamsaValueDegrees": 23.722185496440215,
+          "houseSystem": "Placidus",
+          "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+          "coordinateSource": "manual-unknown"
+        },
+        "lifeResultHash": "da463aae8d979151fb370bd377acb825ad1edf63a08a29bdb6fd44eedd4a62c1",
+        "ascendantLongitude": 11.715293141382062,
+        "planets": [
+          {
+            "name": "Sun",
+            "tropicalLongitude": 36.7860078061591,
+            "siderealLongitude": 13.063822309718889,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Mercury",
+            "subSubLord": "Saturn"
+          },
+          {
+            "name": "Moon",
+            "tropicalLongitude": 267.0056692550647,
+            "siderealLongitude": 243.28348375862447,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "nakshatra": "Mula",
+            "starLord": "Ketu",
+            "subLord": "Sun",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "name": "Mars",
+            "tropicalLongitude": 166.7421501633658,
+            "siderealLongitude": 143.01996466692557,
+            "sign": "Leo",
+            "signLord": "Sun",
+            "nakshatra": "Purva Phalguni",
+            "starLord": "Venus",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Mercury",
+            "tropicalLongitude": 34.196400948637105,
+            "siderealLongitude": 10.47421545219689,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Jupiter",
+            "tropicalLongitude": 319.01639558724537,
+            "siderealLongitude": 295.29421009080517,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "nakshatra": "Dhanishta",
+            "starLord": "Mars",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Venus",
+            "tropicalLongitude": 43.102892388726374,
+            "siderealLongitude": 19.380706892286156,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Bharani",
+            "starLord": "Venus",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Saturn",
+            "tropicalLongitude": 13.586070156931502,
+            "siderealLongitude": 349.8638846604913,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Revati",
+            "starLord": "Mercury",
+            "subLord": "Venus",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Rahu",
+            "tropicalLongitude": 178.05783498589827,
+            "siderealLongitude": 154.33564948945804,
+            "sign": "Virgo",
+            "signLord": "Mercury",
+            "nakshatra": "Uttara Phalguni",
+            "starLord": "Sun",
+            "subLord": "Saturn",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Ketu",
+            "tropicalLongitude": 358.05783498589824,
+            "siderealLongitude": 334.3356494894581,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Uttara Bhadrapada",
+            "starLord": "Saturn",
+            "subLord": "Saturn",
+            "subSubLord": "Venus"
+          }
+        ],
+        "cusps": [
+          {
+            "house": 1,
+            "longitude": 11.715293141382062,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "starLord": "Ketu",
+            "subLord": "Mercury",
+            "subSubLord": "Ketu"
+          },
+          {
+            "house": 2,
+            "longitude": 42.13047735776979,
+            "sign": "Taurus",
+            "signLord": "Venus",
+            "starLord": "Moon",
+            "subLord": "Rahu",
+            "subSubLord": "Rahu"
+          },
+          {
+            "house": 3,
+            "longitude": 66.32399793180338,
+            "sign": "Gemini",
+            "signLord": "Mercury",
+            "starLord": "Mars",
+            "subLord": "Moon",
+            "subSubLord": "Mercury"
+          },
+          {
+            "house": 4,
+            "longitude": 89.55601989656901,
+            "sign": "Gemini",
+            "signLord": "Mercury",
+            "starLord": "Jupiter",
+            "subLord": "Moon",
+            "subSubLord": "Mars"
+          },
+          {
+            "house": 5,
+            "longitude": 115.98100688960398,
+            "sign": "Cancer",
+            "signLord": "Moon",
+            "starLord": "Mercury",
+            "subLord": "Rahu",
+            "subSubLord": "Moon"
+          },
+          {
+            "house": 6,
+            "longitude": 149.87761651714192,
+            "sign": "Leo",
+            "signLord": "Sun",
+            "starLord": "Sun",
+            "subLord": "Rahu",
+            "subSubLord": "Saturn"
+          },
+          {
+            "house": 7,
+            "longitude": 191.71529314138206,
+            "sign": "Libra",
+            "signLord": "Venus",
+            "starLord": "Rahu",
+            "subLord": "Saturn",
+            "subSubLord": "Moon"
+          },
+          {
+            "house": 8,
+            "longitude": 222.1304773577698,
+            "sign": "Scorpio",
+            "signLord": "Mars",
+            "starLord": "Saturn",
+            "subLord": "Mars",
+            "subSubLord": "Mars"
+          },
+          {
+            "house": 9,
+            "longitude": 246.32399793180343,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "starLord": "Ketu",
+            "subLord": "Rahu",
+            "subSubLord": "Saturn"
+          },
+          {
+            "house": 10,
+            "longitude": 269.55601989656907,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "starLord": "Sun",
+            "subLord": "Rahu",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "house": 11,
+            "longitude": 295.98100688960403,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "starLord": "Mars",
+            "subLord": "Rahu",
+            "subSubLord": "Moon"
+          },
+          {
+            "house": 12,
+            "longitude": 329.87761651714186,
+            "sign": "Aquarius",
+            "signLord": "Saturn",
+            "starLord": "Jupiter",
+            "subLord": "Moon",
+            "subSubLord": "Jupiter"
+          }
+        ],
+        "moonNakshatra": {
+          "name": "Mula",
+          "lord": "Ketu"
+        },
+        "birthDashaBalance": {
+          "mahadashaLord": "Ketu",
+          "remainingYears": 5.276171026722153
+        },
+        "dashaAtBirth": {
+          "mahadasha": {
+            "lord": "Ketu",
+            "start": "1995-08-06T09:27:31.834Z",
+            "end": "2002-08-06T02:11:55.834Z"
+          },
+          "bhukti": {
+            "lord": "Sun",
+            "start": "1997-03-03T15:37:31.234Z",
+            "end": "1997-07-09T11:39:44.434Z"
+          },
+          "antara": {
+            "lord": "Jupiter",
+            "start": "1997-04-16T07:52:16.744Z",
+            "end": "1997-05-03T08:56:34.504Z"
+          },
+          "dateConvention": {
+            "yearDays": 365.2425,
+            "nakshatraBasis": "27 equal sidereal segments",
+            "balance": "proportional to elapsed Moon position in birth nakshatra",
+            "hierarchy": "Mahadasha → Antardasha → Pratyantardasha",
+            "subperiodDuration": "parent period years × child lord years ÷ 120",
+            "intervals": "start-inclusive, end-exclusive"
+          }
+        }
+      }
+    },
+    {
+      "profileId": "rajpura-0545",
+      "birth": {
+        "localDate": "1997-04-27",
+        "localTime": "05:45:00",
+        "timeZone": "Asia/Kolkata",
+        "latitude": 30.483997,
+        "longitude": 76.593948
+      },
+      "reference": {
+        "software": "",
+        "version": "",
+        "calculationDate": "",
+        "ayanamsa": {
+          "name": "Krishnamurti",
+          "valueDegrees": null
+        },
+        "houseSystem": "Placidus",
+        "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+        "longitudePrecision": {
+          "unit": "",
+          "decimalPlaces": null
+        },
+        "datePrecision": "",
+        "sourceEvidence": {
+          "description": "",
+          "location": ""
+        },
+        "verified": false
+      },
+      "ascendantLongitude": null,
+      "planets": [
+        {
+          "name": "Sun",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Moon",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mars",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mercury",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Jupiter",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Venus",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Saturn",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Rahu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Ketu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 2,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 3,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 4,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 5,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 6,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 7,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 8,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 9,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 10,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 11,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 12,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "moonNakshatra": {
+        "name": "",
+        "lord": ""
+      },
+      "birthDashaBalance": {
+        "mahadashaLord": "",
+        "remainingYears": null
+      },
+      "dashaPeriods": [
+        {
+          "mahadasha": "",
+          "bhukti": "",
+          "antara": "",
+          "mahadashaStart": "",
+          "mahadashaEnd": "",
+          "bhuktiStart": "",
+          "bhuktiEnd": "",
+          "antaraStart": "",
+          "antaraEnd": ""
+        }
+      ],
+      "lifeBaseline": {
+        "provenance": "LIFE calculation output only; generated by the application's bundled Swiss Ephemeris path and not an independent reference.",
+        "settings": {
+          "ayanamsa": "Krishnamurti",
+          "ayanamsaValueDegrees": 23.72218553478811,
+          "houseSystem": "Placidus",
+          "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+          "coordinateSource": "manual-unknown"
+        },
+        "lifeResultHash": "eaa939777d2e41ce09881be537b9d18447097e6d2afefc07a0e7160f92be56a9",
+        "ascendantLongitude": 12.044864129321581,
+        "planets": [
+          {
+            "name": "Sun",
+            "tropicalLongitude": 36.78668313372812,
+            "siderealLongitude": 13.064497598940006,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Mercury",
+            "subSubLord": "Saturn"
+          },
+          {
+            "name": "Moon",
+            "tropicalLongitude": 267.0150595632365,
+            "siderealLongitude": 243.2928740284484,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "nakshatra": "Mula",
+            "starLord": "Ketu",
+            "subLord": "Sun",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "name": "Mars",
+            "tropicalLongitude": 166.74214336223255,
+            "siderealLongitude": 143.01995782744441,
+            "sign": "Leo",
+            "signLord": "Sun",
+            "nakshatra": "Purva Phalguni",
+            "starLord": "Venus",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Mercury",
+            "tropicalLongitude": 34.19593398564452,
+            "siderealLongitude": 10.47374845085641,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Jupiter",
+            "tropicalLongitude": 319.0164833855455,
+            "siderealLongitude": 295.2942978507574,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "nakshatra": "Dhanishta",
+            "starLord": "Mars",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Venus",
+            "tropicalLongitude": 43.10374932671595,
+            "siderealLongitude": 19.38156379192784,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Bharani",
+            "starLord": "Venus",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Saturn",
+            "tropicalLongitude": 13.586152697238571,
+            "siderealLongitude": 349.8639671624505,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Revati",
+            "starLord": "Mercury",
+            "subLord": "Venus",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Rahu",
+            "tropicalLongitude": 178.05777641319705,
+            "siderealLongitude": 154.33559087840896,
+            "sign": "Virgo",
+            "signLord": "Mercury",
+            "nakshatra": "Uttara Phalguni",
+            "starLord": "Sun",
+            "subLord": "Saturn",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Ketu",
+            "tropicalLongitude": 358.0577764131971,
+            "siderealLongitude": 334.335590878409,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Uttara Bhadrapada",
+            "starLord": "Saturn",
+            "subLord": "Saturn",
+            "subSubLord": "Venus"
+          }
+        ],
+        "cusps": [
+          {
+            "house": 1,
+            "longitude": 12.044864129321581,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "starLord": "Ketu",
+            "subLord": "Mercury",
+            "subSubLord": "Venus"
+          },
+          {
+            "house": 2,
+            "longitude": 42.387249913788196,
+            "sign": "Taurus",
+            "signLord": "Venus",
+            "starLord": "Moon",
+            "subLord": "Rahu",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "house": 3,
+            "longitude": 66.55393864183873,
+            "sign": "Gemini",
+            "signLord": "Mercury",
+            "starLord": "Mars",
+            "subLord": "Moon",
+            "subSubLord": "Venus"
+          },
+          {
+            "house": 4,
+            "longitude": 89.79283796246489,
+            "sign": "Gemini",
+            "signLord": "Mercury",
+            "starLord": "Jupiter",
+            "subLord": "Moon",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "house": 5,
+            "longitude": 116.25490689584683,
+            "sign": "Cancer",
+            "signLord": "Moon",
+            "starLord": "Mercury",
+            "subLord": "Jupiter",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "house": 6,
+            "longitude": 150.20592685927113,
+            "sign": "Virgo",
+            "signLord": "Mercury",
+            "starLord": "Sun",
+            "subLord": "Rahu",
+            "subSubLord": "Mercury"
+          },
+          {
+            "house": 7,
+            "longitude": 192.04486412932158,
+            "sign": "Libra",
+            "signLord": "Venus",
+            "starLord": "Rahu",
+            "subLord": "Saturn",
+            "subSubLord": "Rahu"
+          },
+          {
+            "house": 8,
+            "longitude": 222.3872499137882,
+            "sign": "Scorpio",
+            "signLord": "Mars",
+            "starLord": "Saturn",
+            "subLord": "Mars",
+            "subSubLord": "Saturn"
+          },
+          {
+            "house": 9,
+            "longitude": 246.55393864183873,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "starLord": "Ketu",
+            "subLord": "Rahu",
+            "subSubLord": "Mercury"
+          },
+          {
+            "house": 10,
+            "longitude": 269.7928379624649,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "starLord": "Sun",
+            "subLord": "Rahu",
+            "subSubLord": "Saturn"
+          },
+          {
+            "house": 11,
+            "longitude": 296.25490689584683,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "starLord": "Mars",
+            "subLord": "Jupiter",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "house": 12,
+            "longitude": 330.20592685927113,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "starLord": "Jupiter",
+            "subLord": "Moon",
+            "subSubLord": "Mercury"
+          }
+        ],
+        "moonNakshatra": {
+          "name": "Mula",
+          "lord": "Ketu"
+        },
+        "birthDashaBalance": {
+          "mahadashaLord": "Ketu",
+          "remainingYears": 5.271241135064585
+        },
+        "dashaAtBirth": {
+          "mahadasha": {
+            "lord": "Ketu",
+            "start": "1995-08-04T14:15:39.479Z",
+            "end": "2002-08-04T07:00:03.479Z"
+          },
+          "bhukti": {
+            "lord": "Sun",
+            "start": "1997-03-01T20:25:38.879Z",
+            "end": "1997-07-07T16:27:52.079Z"
+          },
+          "antara": {
+            "lord": "Jupiter",
+            "start": "1997-04-14T12:40:24.389Z",
+            "end": "1997-05-01T13:44:42.149Z"
+          },
+          "dateConvention": {
+            "yearDays": 365.2425,
+            "nakshatraBasis": "27 equal sidereal segments",
+            "balance": "proportional to elapsed Moon position in birth nakshatra",
+            "hierarchy": "Mahadasha → Antardasha → Pratyantardasha",
+            "subperiodDuration": "parent period years × child lord years ÷ 120",
+            "intervals": "start-inclusive, end-exclusive"
+          }
+        }
+      }
+    },
+    {
+      "profileId": "rajpura-0546",
+      "birth": {
+        "localDate": "1997-04-27",
+        "localTime": "05:46:00",
+        "timeZone": "Asia/Kolkata",
+        "latitude": 30.483997,
+        "longitude": 76.593948
+      },
+      "reference": {
+        "software": "",
+        "version": "",
+        "calculationDate": "",
+        "ayanamsa": {
+          "name": "Krishnamurti",
+          "valueDegrees": null
+        },
+        "houseSystem": "Placidus",
+        "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+        "longitudePrecision": {
+          "unit": "",
+          "decimalPlaces": null
+        },
+        "datePrecision": "",
+        "sourceEvidence": {
+          "description": "",
+          "location": ""
+        },
+        "verified": false
+      },
+      "ascendantLongitude": null,
+      "planets": [
+        {
+          "name": "Sun",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Moon",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mars",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mercury",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Jupiter",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Venus",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Saturn",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Rahu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Ketu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 2,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 3,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 4,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 5,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 6,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 7,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 8,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 9,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 10,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 11,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 12,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "moonNakshatra": {
+        "name": "",
+        "lord": ""
+      },
+      "birthDashaBalance": {
+        "mahadashaLord": "",
+        "remainingYears": null
+      },
+      "dashaPeriods": [
+        {
+          "mahadasha": "",
+          "bhukti": "",
+          "antara": "",
+          "mahadashaStart": "",
+          "mahadashaEnd": "",
+          "bhuktiStart": "",
+          "bhuktiEnd": "",
+          "antaraStart": "",
+          "antaraEnd": ""
+        }
+      ],
+      "lifeBaseline": {
+        "provenance": "LIFE calculation output only; generated by the application's bundled Swiss Ephemeris path and not an independent reference.",
+        "settings": {
+          "ayanamsa": "Krishnamurti",
+          "ayanamsaValueDegrees": 23.722185573137484,
+          "houseSystem": "Placidus",
+          "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+          "coordinateSource": "manual-unknown"
+        },
+        "lifeResultHash": "578eaadbb7c0a35b4583b662085f2f6af8e54025cdef2645ede0fc7ef7b5676a",
+        "ascendantLongitude": 12.373818059412883,
+        "planets": [
+          {
+            "name": "Sun",
+            "tropicalLongitude": 36.78735846108396,
+            "siderealLongitude": 13.065172887946476,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Mercury",
+            "subSubLord": "Saturn"
+          },
+          {
+            "name": "Moon",
+            "tropicalLongitude": 267.02445008706394,
+            "siderealLongitude": 243.30226451392647,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "nakshatra": "Mula",
+            "starLord": "Ketu",
+            "subLord": "Sun",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "name": "Mars",
+            "tropicalLongitude": 166.74213656711612,
+            "siderealLongitude": 143.01995099397863,
+            "sign": "Leo",
+            "signLord": "Sun",
+            "nakshatra": "Purva Phalguni",
+            "starLord": "Venus",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Mercury",
+            "tropicalLongitude": 34.19546702886706,
+            "siderealLongitude": 10.47328145572958,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Jupiter",
+            "tropicalLongitude": 319.0165711827151,
+            "siderealLongitude": 295.2943856095776,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "nakshatra": "Dhanishta",
+            "starLord": "Mars",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Venus",
+            "tropicalLongitude": 43.104606264890634,
+            "siderealLongitude": 19.382420691753147,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Bharani",
+            "starLord": "Venus",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Saturn",
+            "tropicalLongitude": 13.586235237317352,
+            "siderealLongitude": 349.8640496641799,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Revati",
+            "starLord": "Mercury",
+            "subLord": "Venus",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Rahu",
+            "tropicalLongitude": 178.0577178506305,
+            "siderealLongitude": 154.33553227749303,
+            "sign": "Virgo",
+            "signLord": "Mercury",
+            "nakshatra": "Uttara Phalguni",
+            "starLord": "Sun",
+            "subLord": "Saturn",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Ketu",
+            "tropicalLongitude": 358.0577178506305,
+            "siderealLongitude": 334.33553227749303,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Uttara Bhadrapada",
+            "starLord": "Saturn",
+            "subLord": "Saturn",
+            "subSubLord": "Venus"
+          }
+        ],
+        "cusps": [
+          {
+            "house": 1,
+            "longitude": 12.373818059412883,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "starLord": "Ketu",
+            "subLord": "Mercury",
+            "subSubLord": "Moon"
+          },
+          {
+            "house": 2,
+            "longitude": 42.64366301311975,
+            "sign": "Taurus",
+            "signLord": "Venus",
+            "starLord": "Moon",
+            "subLord": "Rahu",
+            "subSubLord": "Saturn"
+          },
+          {
+            "house": 3,
+            "longitude": 66.78379261324812,
+            "sign": "Gemini",
+            "signLord": "Mercury",
+            "starLord": "Rahu",
+            "subLord": "Rahu",
+            "subSubLord": "Rahu"
+          },
+          {
+            "house": 4,
+            "longitude": 90.02978678828902,
+            "sign": "Cancer",
+            "signLord": "Moon",
+            "starLord": "Jupiter",
+            "subLord": "Moon",
+            "subSubLord": "Saturn"
+          },
+          {
+            "house": 5,
+            "longitude": 116.52909497922934,
+            "sign": "Cancer",
+            "signLord": "Moon",
+            "starLord": "Mercury",
+            "subLord": "Jupiter",
+            "subSubLord": "Saturn"
+          },
+          {
+            "house": 6,
+            "longitude": 150.53433213635742,
+            "sign": "Virgo",
+            "signLord": "Mercury",
+            "starLord": "Sun",
+            "subLord": "Rahu",
+            "subSubLord": "Venus"
+          },
+          {
+            "house": 7,
+            "longitude": 192.37381805941288,
+            "sign": "Libra",
+            "signLord": "Venus",
+            "starLord": "Rahu",
+            "subLord": "Saturn",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "house": 8,
+            "longitude": 222.64366301311975,
+            "sign": "Scorpio",
+            "signLord": "Mars",
+            "starLord": "Saturn",
+            "subLord": "Mars",
+            "subSubLord": "Ketu"
+          },
+          {
+            "house": 9,
+            "longitude": 246.78379261324812,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "starLord": "Ketu",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "house": 10,
+            "longitude": 270.029786788289,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "starLord": "Sun",
+            "subLord": "Rahu",
+            "subSubLord": "Saturn"
+          },
+          {
+            "house": 11,
+            "longitude": 296.5290949792293,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "starLord": "Mars",
+            "subLord": "Jupiter",
+            "subSubLord": "Saturn"
+          },
+          {
+            "house": 12,
+            "longitude": 330.5343321363574,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "starLord": "Jupiter",
+            "subLord": "Moon",
+            "subSubLord": "Sun"
+          }
+        ],
+        "moonNakshatra": {
+          "name": "Mula",
+          "lord": "Ketu"
+        },
+        "birthDashaBalance": {
+          "mahadashaLord": "Ketu",
+          "remainingYears": 5.266311130188601
+        },
+        "dashaAtBirth": {
+          "mahadasha": {
+            "lord": "Ketu",
+            "start": "1995-08-02T19:03:43.552Z",
+            "end": "2002-08-02T11:48:07.552Z"
+          },
+          "bhukti": {
+            "lord": "Sun",
+            "start": "1997-02-28T01:13:42.952Z",
+            "end": "1997-07-05T21:15:56.152Z"
+          },
+          "antara": {
+            "lord": "Jupiter",
+            "start": "1997-04-12T17:28:28.462Z",
+            "end": "1997-04-29T18:32:46.222Z"
+          },
+          "dateConvention": {
+            "yearDays": 365.2425,
+            "nakshatraBasis": "27 equal sidereal segments",
+            "balance": "proportional to elapsed Moon position in birth nakshatra",
+            "hierarchy": "Mahadasha → Antardasha → Pratyantardasha",
+            "subperiodDuration": "parent period years × child lord years ÷ 120",
+            "intervals": "start-inclusive, end-exclusive"
+          }
+        }
+      }
+    },
+    {
+      "profileId": "rajpura-0547",
+      "birth": {
+        "localDate": "1997-04-27",
+        "localTime": "05:47:00",
+        "timeZone": "Asia/Kolkata",
+        "latitude": 30.483997,
+        "longitude": 76.593948
+      },
+      "reference": {
+        "software": "",
+        "version": "",
+        "calculationDate": "",
+        "ayanamsa": {
+          "name": "Krishnamurti",
+          "valueDegrees": null
+        },
+        "houseSystem": "Placidus",
+        "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+        "longitudePrecision": {
+          "unit": "",
+          "decimalPlaces": null
+        },
+        "datePrecision": "",
+        "sourceEvidence": {
+          "description": "",
+          "location": ""
+        },
+        "verified": false
+      },
+      "ascendantLongitude": null,
+      "planets": [
+        {
+          "name": "Sun",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Moon",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mars",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mercury",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Jupiter",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Venus",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Saturn",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Rahu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Ketu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 2,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 3,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 4,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 5,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 6,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 7,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 8,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 9,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 10,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 11,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 12,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "moonNakshatra": {
+        "name": "",
+        "lord": ""
+      },
+      "birthDashaBalance": {
+        "mahadashaLord": "",
+        "remainingYears": null
+      },
+      "dashaPeriods": [
+        {
+          "mahadasha": "",
+          "bhukti": "",
+          "antara": "",
+          "mahadashaStart": "",
+          "mahadashaEnd": "",
+          "bhuktiStart": "",
+          "bhuktiEnd": "",
+          "antaraStart": "",
+          "antaraEnd": ""
+        }
+      ],
+      "lifeBaseline": {
+        "provenance": "LIFE calculation output only; generated by the application's bundled Swiss Ephemeris path and not an independent reference.",
+        "settings": {
+          "ayanamsa": "Krishnamurti",
+          "ayanamsaValueDegrees": 23.72218561148823,
+          "houseSystem": "Placidus",
+          "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+          "coordinateSource": "manual-unknown"
+        },
+        "lifeResultHash": "a52bac398de67068c0cf76beb18d5cbe97e88754c6a64e207c884019208840d4",
+        "ascendantLongitude": 12.702153261945398,
+        "planets": [
+          {
+            "name": "Sun",
+            "tropicalLongitude": 36.78803378867957,
+            "siderealLongitude": 13.06584817719135,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Mercury",
+            "subSubLord": "Saturn"
+          },
+          {
+            "name": "Moon",
+            "tropicalLongitude": 267.03384059415805,
+            "siderealLongitude": 243.31165498266984,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "nakshatra": "Mula",
+            "starLord": "Ketu",
+            "subLord": "Sun",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "name": "Mars",
+            "tropicalLongitude": 166.74212977801176,
+            "siderealLongitude": 143.01994416652352,
+            "sign": "Leo",
+            "signLord": "Sun",
+            "nakshatra": "Purva Phalguni",
+            "starLord": "Venus",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Mercury",
+            "tropicalLongitude": 34.19500007575575,
+            "siderealLongitude": 10.472814464267518,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Jupiter",
+            "tropicalLongitude": 319.01665897885186,
+            "siderealLongitude": 295.29447336736365,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "nakshatra": "Dhanishta",
+            "starLord": "Mars",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Venus",
+            "tropicalLongitude": 43.10546320320351,
+            "siderealLongitude": 19.383277591715295,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Bharani",
+            "starLord": "Venus",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Saturn",
+            "tropicalLongitude": 13.586317777223204,
+            "siderealLongitude": 349.864132165735,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Revati",
+            "starLord": "Mercury",
+            "subLord": "Venus",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Rahu",
+            "tropicalLongitude": 178.05765929824122,
+            "siderealLongitude": 154.335473686753,
+            "sign": "Virgo",
+            "signLord": "Mercury",
+            "nakshatra": "Uttara Phalguni",
+            "starLord": "Sun",
+            "subLord": "Saturn",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Ketu",
+            "tropicalLongitude": 358.0576592982412,
+            "siderealLongitude": 334.33547368675295,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Uttara Bhadrapada",
+            "starLord": "Saturn",
+            "subLord": "Saturn",
+            "subSubLord": "Venus"
+          }
+        ],
+        "cusps": [
+          {
+            "house": 1,
+            "longitude": 12.702153261945398,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "starLord": "Ketu",
+            "subLord": "Mercury",
+            "subSubLord": "Rahu"
+          },
+          {
+            "house": 2,
+            "longitude": 42.89971850019663,
+            "sign": "Taurus",
+            "signLord": "Venus",
+            "starLord": "Moon",
+            "subLord": "Rahu",
+            "subSubLord": "Mercury"
+          },
+          {
+            "house": 3,
+            "longitude": 67.01356149281776,
+            "sign": "Gemini",
+            "signLord": "Mercury",
+            "starLord": "Rahu",
+            "subLord": "Rahu",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "house": 4,
+            "longitude": 90.26686760892693,
+            "sign": "Cancer",
+            "signLord": "Moon",
+            "starLord": "Jupiter",
+            "subLord": "Moon",
+            "subSubLord": "Ketu"
+          },
+          {
+            "house": 5,
+            "longitude": 116.80357088260234,
+            "sign": "Cancer",
+            "signLord": "Moon",
+            "starLord": "Mercury",
+            "subLord": "Jupiter",
+            "subSubLord": "Mercury"
+          },
+          {
+            "house": 6,
+            "longitude": 150.86282751771608,
+            "sign": "Virgo",
+            "signLord": "Mercury",
+            "starLord": "Sun",
+            "subLord": "Rahu",
+            "subSubLord": "Sun"
+          },
+          {
+            "house": 7,
+            "longitude": 192.70215326194534,
+            "sign": "Libra",
+            "signLord": "Venus",
+            "starLord": "Rahu",
+            "subLord": "Mercury",
+            "subSubLord": "Mercury"
+          },
+          {
+            "house": 8,
+            "longitude": 222.89971850019663,
+            "sign": "Scorpio",
+            "signLord": "Mars",
+            "starLord": "Saturn",
+            "subLord": "Rahu",
+            "subSubLord": "Rahu"
+          },
+          {
+            "house": 9,
+            "longitude": 247.01356149281787,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "starLord": "Ketu",
+            "subLord": "Rahu",
+            "subSubLord": "Venus"
+          },
+          {
+            "house": 10,
+            "longitude": 270.266867608927,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "starLord": "Sun",
+            "subLord": "Rahu",
+            "subSubLord": "Mercury"
+          },
+          {
+            "house": 11,
+            "longitude": 296.80357088260234,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "starLord": "Mars",
+            "subLord": "Jupiter",
+            "subSubLord": "Mercury"
+          },
+          {
+            "house": 12,
+            "longitude": 330.86282751771614,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "starLord": "Jupiter",
+            "subLord": "Mars",
+            "subSubLord": "Saturn"
+          }
+        ],
+        "moonNakshatra": {
+          "name": "Mula",
+          "lord": "Ketu"
+        },
+        "birthDashaBalance": {
+          "mahadashaLord": "Ketu",
+          "remainingYears": 5.261381134098336
+        },
+        "dashaAtBirth": {
+          "mahadasha": {
+            "lord": "Ketu",
+            "start": "1995-07-31T23:51:47.902Z",
+            "end": "2002-07-31T16:36:11.902Z"
+          },
+          "bhukti": {
+            "lord": "Sun",
+            "start": "1997-02-26T06:01:47.302Z",
+            "end": "1997-07-04T02:04:00.502Z"
+          },
+          "antara": {
+            "lord": "Jupiter",
+            "start": "1997-04-10T22:16:32.812Z",
+            "end": "1997-04-27T23:20:50.572Z"
+          },
+          "dateConvention": {
+            "yearDays": 365.2425,
+            "nakshatraBasis": "27 equal sidereal segments",
+            "balance": "proportional to elapsed Moon position in birth nakshatra",
+            "hierarchy": "Mahadasha → Antardasha → Pratyantardasha",
+            "subperiodDuration": "parent period years × child lord years ÷ 120",
+            "intervals": "start-inclusive, end-exclusive"
+          }
+        }
+      }
+    },
+    {
+      "profileId": "rajpura-0550",
+      "birth": {
+        "localDate": "1997-04-27",
+        "localTime": "05:50:00",
+        "timeZone": "Asia/Kolkata",
+        "latitude": 30.483997,
+        "longitude": 76.593948
+      },
+      "reference": {
+        "software": "",
+        "version": "",
+        "calculationDate": "",
+        "ayanamsa": {
+          "name": "Krishnamurti",
+          "valueDegrees": null
+        },
+        "houseSystem": "Placidus",
+        "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+        "longitudePrecision": {
+          "unit": "",
+          "decimalPlaces": null
+        },
+        "datePrecision": "",
+        "sourceEvidence": {
+          "description": "",
+          "location": ""
+        },
+        "verified": false
+      },
+      "ascendantLongitude": null,
+      "planets": [
+        {
+          "name": "Sun",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Moon",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mars",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mercury",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Jupiter",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Venus",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Saturn",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Rahu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Ketu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 2,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 3,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 4,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 5,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 6,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 7,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 8,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 9,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 10,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 11,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 12,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "moonNakshatra": {
+        "name": "",
+        "lord": ""
+      },
+      "birthDashaBalance": {
+        "mahadashaLord": "",
+        "remainingYears": null
+      },
+      "dashaPeriods": [
+        {
+          "mahadasha": "",
+          "bhukti": "",
+          "antara": "",
+          "mahadashaStart": "",
+          "mahadashaEnd": "",
+          "bhuktiStart": "",
+          "bhuktiEnd": "",
+          "antaraStart": "",
+          "antaraEnd": ""
+        }
+      ],
+      "lifeBaseline": {
+        "provenance": "LIFE calculation output only; generated by the application's bundled Swiss Ephemeris path and not an independent reference.",
+        "settings": {
+          "ayanamsa": "Krishnamurti",
+          "ayanamsaValueDegrees": 23.722185726549,
+          "houseSystem": "Placidus",
+          "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+          "coordinateSource": "manual-unknown"
+        },
+        "lifeResultHash": "5158402fe0cd05bd91f00983d101653b8b95d0db357adf0c7f97bd4ac9c4fff7",
+        "ascendantLongitude": 13.683426875358975,
+        "planets": [
+          {
+            "name": "Sun",
+            "tropicalLongitude": 36.79005976882942,
+            "siderealLongitude": 13.06787404228043,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Mercury",
+            "subSubLord": "Saturn"
+          },
+          {
+            "name": "Moon",
+            "tropicalLongitude": 267.06201267445743,
+            "siderealLongitude": 243.3398269479084,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "nakshatra": "Mula",
+            "starLord": "Ketu",
+            "subLord": "Sun",
+            "subSubLord": "Saturn"
+          },
+          {
+            "name": "Mars",
+            "tropicalLongitude": 166.74210944681224,
+            "siderealLongitude": 143.01992372026322,
+            "sign": "Leo",
+            "signLord": "Sun",
+            "nakshatra": "Purva Phalguni",
+            "starLord": "Venus",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Mercury",
+            "tropicalLongitude": 34.19359925023596,
+            "siderealLongitude": 10.471413523686957,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Jupiter",
+            "tropicalLongitude": 319.0169223602244,
+            "siderealLongitude": 295.29473663367537,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "nakshatra": "Dhanishta",
+            "starLord": "Mars",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Venus",
+            "tropicalLongitude": 43.10803401597515,
+            "siderealLongitude": 19.385848289426157,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Bharani",
+            "starLord": "Venus",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Saturn",
+            "tropicalLongitude": 13.58656539541944,
+            "siderealLongitude": 349.86437966887047,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Revati",
+            "starLord": "Mercury",
+            "subLord": "Venus",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Rahu",
+            "tropicalLongitude": 178.0574837022867,
+            "siderealLongitude": 154.3352979757377,
+            "sign": "Virgo",
+            "signLord": "Mercury",
+            "nakshatra": "Uttara Phalguni",
+            "starLord": "Sun",
+            "subLord": "Saturn",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Ketu",
+            "tropicalLongitude": 358.05748370228673,
+            "siderealLongitude": 334.3352979757377,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Uttara Bhadrapada",
+            "starLord": "Saturn",
+            "subLord": "Saturn",
+            "subSubLord": "Venus"
+          }
+        ],
+        "cusps": [
+          {
+            "house": 1,
+            "longitude": 13.683426875358975,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "starLord": "Venus",
+            "subLord": "Venus",
+            "subSubLord": "Venus"
+          },
+          {
+            "house": 2,
+            "longitude": 43.66575461685238,
+            "sign": "Taurus",
+            "signLord": "Venus",
+            "starLord": "Moon",
+            "subLord": "Rahu",
+            "subSubLord": "Moon"
+          },
+          {
+            "house": 3,
+            "longitude": 67.70237110091983,
+            "sign": "Gemini",
+            "signLord": "Mercury",
+            "starLord": "Rahu",
+            "subLord": "Rahu",
+            "subSubLord": "Mercury"
+          },
+          {
+            "house": 4,
+            "longitude": 90.97891126793576,
+            "sign": "Cancer",
+            "signLord": "Moon",
+            "starLord": "Jupiter",
+            "subLord": "Mars",
+            "subSubLord": "Mercury"
+          },
+          {
+            "house": 5,
+            "longitude": 117.62871907262655,
+            "sign": "Cancer",
+            "signLord": "Moon",
+            "starLord": "Mercury",
+            "subLord": "Jupiter",
+            "subSubLord": "Rahu"
+          },
+          {
+            "house": 6,
+            "longitude": 151.84880157363943,
+            "sign": "Virgo",
+            "signLord": "Mercury",
+            "starLord": "Sun",
+            "subLord": "Jupiter",
+            "subSubLord": "Mercury"
+          },
+          {
+            "house": 7,
+            "longitude": 193.68342687535892,
+            "sign": "Libra",
+            "signLord": "Venus",
+            "starLord": "Rahu",
+            "subLord": "Mercury",
+            "subSubLord": "Rahu"
+          },
+          {
+            "house": 8,
+            "longitude": 223.66575461685238,
+            "sign": "Scorpio",
+            "signLord": "Mars",
+            "starLord": "Saturn",
+            "subLord": "Rahu",
+            "subSubLord": "Saturn"
+          },
+          {
+            "house": 9,
+            "longitude": 247.7023711009199,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "starLord": "Ketu",
+            "subLord": "Jupiter",
+            "subSubLord": "Jupiter"
+          },
+          {
+            "house": 10,
+            "longitude": 270.9789112679357,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "starLord": "Sun",
+            "subLord": "Rahu",
+            "subSubLord": "Moon"
+          },
+          {
+            "house": 11,
+            "longitude": 297.6287190726266,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "starLord": "Mars",
+            "subLord": "Jupiter",
+            "subSubLord": "Rahu"
+          },
+          {
+            "house": 12,
+            "longitude": 331.84880157363943,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "starLord": "Jupiter",
+            "subLord": "Rahu",
+            "subSubLord": "Jupiter"
+          }
+        ],
+        "moonNakshatra": {
+          "name": "Mula",
+          "lord": "Ketu"
+        },
+        "birthDashaBalance": {
+          "mahadashaLord": "Ketu",
+          "remainingYears": 5.246590852348095
+        },
+        "dashaAtBirth": {
+          "mahadasha": {
+            "lord": "Ketu",
+            "start": "1995-07-26T14:15:51.691Z",
+            "end": "2002-07-26T07:00:15.691Z"
+          },
+          "bhukti": {
+            "lord": "Sun",
+            "start": "1997-02-20T20:25:51.091Z",
+            "end": "1997-06-28T16:28:04.291Z"
+          },
+          "antara": {
+            "lord": "Saturn",
+            "start": "1997-04-22T13:44:54.361Z",
+            "end": "1997-05-12T19:31:15.451Z"
+          },
+          "dateConvention": {
+            "yearDays": 365.2425,
+            "nakshatraBasis": "27 equal sidereal segments",
+            "balance": "proportional to elapsed Moon position in birth nakshatra",
+            "hierarchy": "Mahadasha → Antardasha → Pratyantardasha",
+            "subperiodDuration": "parent period years × child lord years ÷ 120",
+            "intervals": "start-inclusive, end-exclusive"
+          }
+        }
+      }
+    },
+    {
+      "profileId": "rajpura-0600",
+      "birth": {
+        "localDate": "1997-04-27",
+        "localTime": "06:00:00",
+        "timeZone": "Asia/Kolkata",
+        "latitude": 30.483997,
+        "longitude": 76.593948
+      },
+      "reference": {
+        "software": "",
+        "version": "",
+        "calculationDate": "",
+        "ayanamsa": {
+          "name": "Krishnamurti",
+          "valueDegrees": null
+        },
+        "houseSystem": "Placidus",
+        "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+        "longitudePrecision": {
+          "unit": "",
+          "decimalPlaces": null
+        },
+        "datePrecision": "",
+        "sourceEvidence": {
+          "description": "",
+          "location": ""
+        },
+        "verified": false
+      },
+      "ascendantLongitude": null,
+      "planets": [
+        {
+          "name": "Sun",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Moon",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mars",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Mercury",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Jupiter",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Venus",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Saturn",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Rahu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "name": "Ketu",
+          "tropicalLongitude": null,
+          "siderealLongitude": null,
+          "sign": "",
+          "nakshatra": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "cusps": [
+        {
+          "house": 1,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 2,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 3,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 4,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 5,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 6,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 7,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 8,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 9,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 10,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 11,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        },
+        {
+          "house": 12,
+          "longitude": null,
+          "signLord": "",
+          "starLord": "",
+          "subLord": "",
+          "subSubLord": ""
+        }
+      ],
+      "moonNakshatra": {
+        "name": "",
+        "lord": ""
+      },
+      "birthDashaBalance": {
+        "mahadashaLord": "",
+        "remainingYears": null
+      },
+      "dashaPeriods": [
+        {
+          "mahadasha": "",
+          "bhukti": "",
+          "antara": "",
+          "mahadashaStart": "",
+          "mahadashaEnd": "",
+          "bhuktiStart": "",
+          "bhuktiEnd": "",
+          "antaraStart": "",
+          "antaraEnd": ""
+        }
+      ],
+      "lifeBaseline": {
+        "provenance": "LIFE calculation output only; generated by the application's bundled Swiss Ephemeris path and not an independent reference.",
+        "settings": {
+          "ayanamsa": "Krishnamurti",
+          "ayanamsaValueDegrees": 23.722186110176555,
+          "houseSystem": "Placidus",
+          "nodeConfiguration": "True Rahu; Ketu exactly opposite",
+          "coordinateSource": "manual-unknown"
+        },
+        "lifeResultHash": "06c3a4dafcf40be2ceffad1c41b130493b76459047646253d93d78d6a4ed78ed",
+        "ascendantLongitude": 16.913472982364738,
+        "planets": [
+          {
+            "name": "Sun",
+            "tropicalLongitude": 36.79681302259904,
+            "siderealLongitude": 13.074626912422481,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Mercury",
+            "subSubLord": "Saturn"
+          },
+          {
+            "name": "Moon",
+            "tropicalLongitude": 267.1559261119728,
+            "siderealLongitude": 243.43374000179628,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "nakshatra": "Mula",
+            "starLord": "Ketu",
+            "subLord": "Sun",
+            "subSubLord": "Mercury"
+          },
+          {
+            "name": "Mars",
+            "tropicalLongitude": 166.74204206683638,
+            "siderealLongitude": 143.01985595665982,
+            "sign": "Leo",
+            "signLord": "Sun",
+            "nakshatra": "Purva Phalguni",
+            "starLord": "Venus",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Mercury",
+            "tropicalLongitude": 34.18893016274634,
+            "siderealLongitude": 10.466744052569796,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Ashwini",
+            "starLord": "Ketu",
+            "subLord": "Saturn",
+            "subSubLord": "Sun"
+          },
+          {
+            "name": "Jupiter",
+            "tropicalLongitude": 319.01780022472707,
+            "siderealLongitude": 295.2956141145505,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "nakshatra": "Dhanishta",
+            "starLord": "Mars",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Venus",
+            "tropicalLongitude": 43.116603383873475,
+            "siderealLongitude": 19.394417273696927,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "nakshatra": "Bharani",
+            "starLord": "Venus",
+            "subLord": "Rahu",
+            "subSubLord": "Ketu"
+          },
+          {
+            "name": "Saturn",
+            "tropicalLongitude": 13.587390774615839,
+            "siderealLongitude": 349.86520466443926,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Revati",
+            "starLord": "Mercury",
+            "subLord": "Venus",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Rahu",
+            "tropicalLongitude": 178.05689904517277,
+            "siderealLongitude": 154.33471293499625,
+            "sign": "Virgo",
+            "signLord": "Mercury",
+            "nakshatra": "Uttara Phalguni",
+            "starLord": "Sun",
+            "subLord": "Saturn",
+            "subSubLord": "Moon"
+          },
+          {
+            "name": "Ketu",
+            "tropicalLongitude": 358.0568990451727,
+            "siderealLongitude": 334.3347129349962,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "nakshatra": "Uttara Bhadrapada",
+            "starLord": "Saturn",
+            "subLord": "Saturn",
+            "subSubLord": "Venus"
+          }
+        ],
+        "cusps": [
+          {
+            "house": 1,
+            "longitude": 16.913472982364738,
+            "sign": "Aries",
+            "signLord": "Mars",
+            "starLord": "Venus",
+            "subLord": "Moon",
+            "subSubLord": "Mercury"
+          },
+          {
+            "house": 2,
+            "longitude": 46.196657115363905,
+            "sign": "Taurus",
+            "signLord": "Venus",
+            "starLord": "Moon",
+            "subLord": "Saturn",
+            "subSubLord": "Mercury"
+          },
+          {
+            "house": 3,
+            "longitude": 69.99347401888036,
+            "sign": "Gemini",
+            "signLord": "Mercury",
+            "starLord": "Rahu",
+            "subLord": "Jupiter",
+            "subSubLord": "Moon"
+          },
+          {
+            "house": 4,
+            "longitude": 93.36139035962384,
+            "sign": "Cancer",
+            "signLord": "Moon",
+            "starLord": "Saturn",
+            "subLord": "Saturn",
+            "subSubLord": "Saturn"
+          },
+          {
+            "house": 5,
+            "longitude": 120.39768390244689,
+            "sign": "Leo",
+            "signLord": "Sun",
+            "starLord": "Ketu",
+            "subLord": "Ketu",
+            "subSubLord": "Rahu"
+          },
+          {
+            "house": 6,
+            "longitude": 155.1391220514338,
+            "sign": "Virgo",
+            "signLord": "Mercury",
+            "starLord": "Sun",
+            "subLord": "Mercury",
+            "subSubLord": "Mercury"
+          },
+          {
+            "house": 7,
+            "longitude": 196.91347298236474,
+            "sign": "Libra",
+            "signLord": "Venus",
+            "starLord": "Rahu",
+            "subLord": "Venus",
+            "subSubLord": "Saturn"
+          },
+          {
+            "house": 8,
+            "longitude": 226.1966571153639,
+            "sign": "Scorpio",
+            "signLord": "Mars",
+            "starLord": "Saturn",
+            "subLord": "Jupiter",
+            "subSubLord": "Moon"
+          },
+          {
+            "house": 9,
+            "longitude": 249.9934740188803,
+            "sign": "Sagittarius",
+            "signLord": "Jupiter",
+            "starLord": "Ketu",
+            "subLord": "Saturn",
+            "subSubLord": "Ketu"
+          },
+          {
+            "house": 10,
+            "longitude": 273.3613903596238,
+            "sign": "Capricorn",
+            "signLord": "Saturn",
+            "starLord": "Sun",
+            "subLord": "Saturn",
+            "subSubLord": "Mercury"
+          },
+          {
+            "house": 11,
+            "longitude": 300.39768390244694,
+            "sign": "Aquarius",
+            "signLord": "Saturn",
+            "starLord": "Mars",
+            "subLord": "Mercury",
+            "subSubLord": "Venus"
+          },
+          {
+            "house": 12,
+            "longitude": 335.1391220514339,
+            "sign": "Pisces",
+            "signLord": "Jupiter",
+            "starLord": "Saturn",
+            "subLord": "Saturn",
+            "subSubLord": "Rahu"
+          }
+        ],
+        "moonNakshatra": {
+          "name": "Mula",
+          "lord": "Ketu"
+        },
+        "birthDashaBalance": {
+          "mahadashaLord": "Ketu",
+          "remainingYears": 5.197286499056953
+        },
+        "dashaAtBirth": {
+          "mahadasha": {
+            "lord": "Ketu",
+            "start": "1995-07-08T14:14:16.580Z",
+            "end": "2002-07-08T06:58:40.580Z"
+          },
+          "bhukti": {
+            "lord": "Sun",
+            "start": "1997-02-02T20:24:15.980Z",
+            "end": "1997-06-10T16:26:29.180Z"
+          },
+          "antara": {
+            "lord": "Mercury",
+            "start": "1997-04-24T19:29:40.340Z",
+            "end": "1997-05-12T22:07:59.210Z"
+          },
+          "dateConvention": {
+            "yearDays": 365.2425,
+            "nakshatraBasis": "27 equal sidereal segments",
+            "balance": "proportional to elapsed Moon position in birth nakshatra",
+            "hierarchy": "Mahadasha → Antardasha → Pratyantardasha",
+            "subperiodDuration": "parent period years × child lord years ÷ 120",
+            "intervals": "start-inclusive, end-exclusive"
+          }
+        }
+      }
+    }
+  ]
+}

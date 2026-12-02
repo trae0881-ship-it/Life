@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   KP_REFERENCE_PLANETS,
   angularDifferenceDegrees,
@@ -8,6 +9,7 @@ import {
   longitudeRoundingTolerance,
   markKpReferenceVerified,
   parseKpReferenceImport,
+  previewKpReferenceImport,
   validateStoredKpReferenceFixtures,
 } from "../src/calculation/kp-benchmark.ts";
 import {
@@ -20,7 +22,7 @@ import {
   validateStoredKpEventDataset,
 } from "../src/calculation/kp-backtest.ts";
 import { handleSuperAdminKpAccuracy } from "../src/server/super-admin-kp-accuracy-handler.ts";
-import { getKpAccuracyDashboardData } from "../src/server/kp-accuracy-dashboard.ts";
+import { getKpAccuracyDashboardData, loadKpAcquisitionDownload } from "../src/server/kp-accuracy-dashboard.ts";
 
 const lordCycle = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"];
 
@@ -87,6 +89,59 @@ test("reference import rejects incomplete profiles and unreviewed claims of veri
   const claimed = referenceFixture();
   claimed.reference.verified = true;
   assert.throws(() => parseKpReferenceImport(JSON.stringify([claimed]), "json"), /cannot be marked verified/i);
+});
+
+test("acquisition templates preview missing reference data without fabricating or verifying values", () => {
+  const jsonTemplate = readFileSync(new URL("../public/kp-validation/reference-acquisition-template.json", import.meta.url), "utf8");
+  const csvTemplate = readFileSync(new URL("../public/kp-validation/reference-acquisition-template.csv", import.meta.url), "utf8");
+  const jsonPreview = previewKpReferenceImport(jsonTemplate, "json");
+  const csvPreview = previewKpReferenceImport(csvTemplate, "csv");
+  assert.equal(jsonPreview.profiles.length, 3);
+  assert.equal(csvPreview.profiles.length, 3);
+  for (const profile of jsonPreview.profiles) {
+    assert.equal(profile.complete, false);
+    assert.equal(profile.eligibleForReview, false);
+    assert.equal(profile.verified, false);
+    assert.ok(profile.missingFields.includes("birth.localDate"));
+    assert.ok(profile.missingFields.includes("dashaPeriods.1.mahadashaStart"));
+    assert.ok(profile.missingFields.some((field) => field.startsWith("planets.Sun.")));
+  }
+});
+
+test("Rajpura comparison exports keep LIFE baselines distinct from private reference fields", () => {
+  const packageData = JSON.parse(readFileSync(new URL("../data/kp-validation/acquisition/rajpura-reference-comparison.json", import.meta.url), "utf8"));
+  const reliability = JSON.parse(readFileSync(new URL("../data/kp-validation/acquisition/rajpura-birth-time-reliability.json", import.meta.url), "utf8"));
+  const downloadablePackage = loadKpAcquisitionDownload("rajpura-json");
+  assert.equal(JSON.parse(downloadablePackage.content).fixtures.length, 9);
+  assert.equal(loadKpAcquisitionDownload("unknown"), null);
+  assert.equal(packageData.fixtures.length, 9);
+  assert.deepEqual(packageData.fixtures.map((fixture) => fixture.birth.localTime), [
+    "05:30:00", "05:40:00", "05:43:00", "05:44:00", "05:45:00", "05:46:00", "05:47:00", "05:50:00", "06:00:00",
+  ]);
+  for (const fixture of packageData.fixtures) {
+    assert.equal(fixture.reference.verified, false);
+    assert.equal(fixture.reference.software, "");
+    assert.equal(fixture.planets[0].siderealLongitude, null);
+    assert.match(fixture.lifeBaseline.provenance, /not an independent reference/i);
+    assert.equal(fixture.lifeBaseline.planets.length, 9);
+    assert.equal(fixture.lifeBaseline.cusps.length, 12);
+  }
+  assert.equal(reliability.birth.localTime, "05:45:00");
+  assert.equal(reliability.birth.source, "Not documented in the supplied profile");
+  assert.equal(reliability.birth.uncertaintyMinutes, null);
+  assert.equal(reliability.samples.length, 9);
+  assert.equal(reliability.dasha.birthMahadashaStable, true);
+  assert.equal(reliability.dasha.moonNakshatraStable, true);
+  assert.ok(reliability.potentiallyAffectedLifeTopics.some((topic) => topic.topic === "career"));
+});
+
+test("reference preview reports stored-ID duplicates and blocks reviewer approval eligibility", () => {
+  const fixture = referenceFixture();
+  const preview = previewKpReferenceImport(JSON.stringify([fixture]), "json", [fixture.profileId]);
+  assert.equal(preview.profiles[0].complete, true);
+  assert.equal(preview.profiles[0].eligibleForReview, false);
+  assert.ok(preview.profiles[0].warnings.some((warning) => /already exists/i.test(warning)));
+  assert.equal(preview.profiles[0].settings.ayanamsa, "Krishnamurti");
 });
 
 test("reference import accepts complete unverified JSON and CSV without counting a benchmark", () => {
@@ -405,6 +460,10 @@ test("dashboard keeps internal, independent, historical, and predictive statuses
   assert.equal(dashboard.questionEngine.questionResponsesTested, 0);
   assert.equal(dashboard.questionEngine.status, "pending-independent-reference-profiles");
   assert.equal(dashboard.backtest.performancePercentages, null);
+  assert.equal(dashboard.benchmarkReport.requiredProfiles, 3);
+  assert.equal(dashboard.benchmarkReport.missingPlanetaryReferences, 27);
+  assert.equal(dashboard.benchmarkReport.missingCuspReferences, 36);
+  assert.equal(dashboard.birthTimeReliability.samples.length, 9);
 });
 
 test("Super Admin import previews are explicit and never persist or verify uploaded profiles", async () => {
@@ -426,4 +485,83 @@ test("Super Admin import previews are explicit and never persist or verify uploa
   assert.equal(body.persisted, false);
   assert.equal(body.verifiedProfiles, 0);
   assert.equal(dashboardLoads, 0);
+});
+
+test("reference reviewer approval requires explicit confirmation and returns an unpersisted reviewed fixture", async () => {
+  const fixture = referenceFixture();
+  const dependencies = {
+    authorize: async () => ({ status: 200, user: { id: "super-admin-42" } }),
+    readBody: async (request) => request.json(),
+    loadDashboard: async () => ({}),
+    existingReferenceProfileIds: () => [],
+  };
+  const submit = (confirmSourceReviewed) => handleSuperAdminKpAccuracy(new Request("https://life.example/api/super-admin/kp-accuracy", {
+    method: "POST",
+    body: JSON.stringify({
+      action: "approve-reference",
+      collection: "reference",
+      format: "json",
+      content: JSON.stringify([fixture]),
+      profileId: fixture.profileId,
+      confirmSourceReviewed,
+      notes: "Reviewed the cited reference output and settings.",
+    }),
+  }), dependencies);
+  assert.equal((await submit(false)).status, 422);
+  const response = await submit(true);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.persisted, false);
+  assert.equal(body.verifiedFixture.reference.verified, true);
+  assert.equal(body.verifiedFixture.reference.review.reviewer, "super-admin-42");
+  assert.equal(body.verifiedFixture.reference.review.notes, "Reviewed the cited reference output and settings.");
+});
+
+test("historical-event reviewer approval independently marks birth and event evidence in an export only", async () => {
+  const sample = event("profile-review", 0);
+  const dependencies = {
+    authorize: async () => ({ status: 200, user: { id: "super-admin-42" } }),
+    readBody: async (request) => request.json(),
+    loadDashboard: async () => ({}),
+    existingEventIds: () => [],
+  };
+  const response = await handleSuperAdminKpAccuracy(new Request("https://life.example/api/super-admin/kp-accuracy", {
+    method: "POST",
+    body: JSON.stringify({
+      action: "approve-event",
+      collection: "development-events",
+      format: "json",
+      content: JSON.stringify({ schemaVersion: 1, dataset: "development", coverage: [], events: [sample] }),
+      eventId: sample.eventId,
+      confirmSourceReviewed: true,
+      birthReviewNotes: "Reviewed the birth-record source.",
+      eventReviewNotes: "Reviewed the event source.",
+    }),
+  }), dependencies);
+  const body = await response.json();
+  assert.equal(response.status, 200);
+  assert.equal(body.persisted, false);
+  assert.equal(body.verifiedDataset.dataset, "development");
+  assert.equal(body.verifiedDataset.events[0].birth.verified, true);
+  assert.equal(body.verifiedDataset.events[0].verificationStatus, "verified");
+  assert.equal(body.verifiedDataset.events[0].birth.review.notes, "Reviewed the birth-record source.");
+  assert.equal(body.verifiedDataset.events[0].review.notes, "Reviewed the event source.");
+  assert.equal(body.verifiedDataset.events[0].review.reviewer, "super-admin-42");
+});
+
+test("Rajpura acquisition downloads require authorization and use a fixed allow-list", async () => {
+  const dependencies = {
+    authorize: async () => ({ status: 200, user: { id: "super-admin" } }),
+    readBody: async () => null,
+    loadDashboard: async () => ({ statuses: {} }),
+    loadAcquisitionDownload: (key) => key === "rajpura-json"
+      ? { filename: "rajpura-reference-comparison.json", contentType: "application/json; charset=utf-8", content: "{\"fixtures\":[]}" }
+      : null,
+  };
+  const response = await handleSuperAdminKpAccuracy(new Request("https://life.example/api/super-admin/kp-accuracy?download=rajpura-json"), dependencies);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("Content-Disposition"), /attachment/);
+  assert.equal(await response.text(), "{\"fixtures\":[]}");
+  const rejected = await handleSuperAdminKpAccuracy(new Request("https://life.example/api/super-admin/kp-accuracy?download=../../secret"), dependencies);
+  assert.equal(rejected.status, 404);
 });
