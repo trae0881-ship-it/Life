@@ -47,7 +47,7 @@ function referenceFixture(profileId, profileBirth, lifeBaseline = undefined) {
       nodeConfiguration: "True Rahu; Ketu exactly opposite",
       longitudePrecision: { unit: "", decimalPlaces: null },
       datePrecision: "",
-      sourceEvidence: { description: "", location: "" },
+      sourceEvidence: { description: "", location: "", sha256: "" },
       verified: false,
     },
     ascendantLongitude: null,

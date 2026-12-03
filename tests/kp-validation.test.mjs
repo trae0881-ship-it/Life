@@ -22,7 +22,8 @@ import {
   validateStoredKpEventDataset,
 } from "../src/calculation/kp-backtest.ts";
 import { handleSuperAdminKpAccuracy } from "../src/server/super-admin-kp-accuracy-handler.ts";
-import { getKpAccuracyDashboardData, loadKpAcquisitionDownload } from "../src/server/kp-accuracy-dashboard.ts";
+import { getKpAccuracyDashboardData, getKpComparisonEvidenceStatus, loadKpAcquisitionDownload } from "../src/server/kp-accuracy-dashboard.ts";
+import { createKpReferenceSubmission, decideKpReferenceSubmission } from "../src/server/kp-reference-review.ts";
 
 const lordCycle = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"];
 
@@ -39,7 +40,11 @@ function referenceFixture() {
       nodeConfiguration: "True Rahu; Ketu exactly opposite",
       longitudePrecision: { unit: "second", decimalPlaces: 0 },
       datePrecision: "day",
-      sourceEvidence: { description: "Synthetic fixture to test parsing and comparison only.", location: "tests/kp-validation.test.mjs" },
+      sourceEvidence: {
+        description: "Synthetic fixture to test parsing and comparison only.",
+        location: "tests/kp-validation.test.mjs",
+        sha256: "a".repeat(64),
+      },
       verified: false,
     },
     ascendantLongitude: 0,
@@ -75,6 +80,51 @@ function referenceFixture() {
       antaraEnd: "2000-01-11T00:00:00.000Z",
     }],
   };
+}
+
+function memoryReferenceReviewRepository() {
+  const submissions = new Map();
+  const audit = [];
+  let nextId = 0;
+  const repository = {
+    async createPending(input) {
+      if ([...submissions.values()].some((item) => item.profileId === input.profileId && item.payloadSha256 === input.payloadSha256)) return null;
+      const record = {
+        ...input,
+        id: `kp-submission-${++nextId}`,
+        status: "PENDING",
+        reviewedByUserId: null,
+        reviewedAt: null,
+        reviewNotes: null,
+      };
+      submissions.set(record.id, record);
+      audit.push({ action: "SUBMITTED", actorUserId: input.submittedByUserId, submissionId: record.id });
+      return record;
+    },
+    async listPending() {
+      return [...submissions.values()].filter((item) => item.status === "PENDING");
+    },
+    async listRecentAudit() {
+      return [...audit].reverse();
+    },
+    async findSubmission(id) {
+      return submissions.get(id) ?? null;
+    },
+    async transitionPending(input) {
+      const record = submissions.get(input.id);
+      if (!record || record.status !== "PENDING" || record.submittedByUserId === input.reviewedByUserId) return false;
+      Object.assign(record, {
+        status: input.action,
+        reviewedByUserId: input.reviewedByUserId,
+        reviewedAt: input.reviewedAt,
+        reviewNotes: input.reviewNotes,
+        approvedFixture: input.approvedFixture,
+      });
+      audit.push({ action: input.action, actorUserId: input.reviewedByUserId, submissionId: input.id });
+      return true;
+    },
+  };
+  return { repository, submissions, audit };
 }
 
 function quoteCsv(value) {
@@ -133,6 +183,7 @@ test("Rajpura comparison exports keep LIFE baselines distinct from private refer
   assert.equal(reliability.dasha.birthMahadashaStable, true);
   assert.equal(reliability.dasha.moonNakshatraStable, true);
   assert.ok(reliability.potentiallyAffectedLifeTopics.some((topic) => topic.topic === "career"));
+  assert.equal(getKpAccuracyDashboardData().referenceProfiles.importedProfiles, 0);
 });
 
 test("reference preview reports stored-ID duplicates and blocks reviewer approval eligibility", () => {
@@ -156,6 +207,68 @@ test("reference import accepts complete unverified JSON and CSV without counting
 
   const csv = `profileId,fixtureJson\r\n${fixture.profileId},${quoteCsv(JSON.stringify(fixture))}`;
   assert.equal(parseKpReferenceImport(csv, "csv")[0].profileId, fixture.profileId);
+});
+
+test("reference calculation and Dasha dates use strict calendar and timezone validation", () => {
+  for (const invalidDate of ["2026-02-31", "2025-02-29", "2026-13-01", "2026-01-00", "not-a-date"]) {
+    const invalidReferenceDate = referenceFixture();
+    invalidReferenceDate.reference.calculationDate = invalidDate;
+    assert.throws(() => parseKpReferenceImport(JSON.stringify([invalidReferenceDate]), "json"), /reference software\/version\/date/i);
+
+    const invalidDashaDate = referenceFixture();
+    invalidDashaDate.dashaPeriods[0].antaraEnd = invalidDate;
+    assert.throws(() => parseKpReferenceImport(JSON.stringify([invalidDashaDate]), "json"), /Dasha period/i);
+  }
+
+  const leapDate = referenceFixture();
+  leapDate.reference.calculationDate = "2024-02-29";
+  leapDate.dashaPeriods[0] = {
+    mahadasha: "Ketu",
+    bhukti: "Ketu",
+    antara: "Ketu",
+    mahadashaStart: "2024-02-29T00:00:00.000Z",
+    mahadashaEnd: "2031-02-28T00:00:00.000Z",
+    bhuktiStart: "2024-02-29T00:00:00.000Z",
+    bhuktiEnd: "2024-07-01T00:00:00.000Z",
+    antaraStart: "2024-02-29T00:00:00.000Z",
+    antaraEnd: "2024-03-10T00:00:00.000Z",
+  };
+  assert.equal(parseKpReferenceImport(JSON.stringify([leapDate]), "json")[0].reference.calculationDate, "2024-02-29");
+
+  const missingTimezone = referenceFixture();
+  missingTimezone.reference.calculationDate = "2026-01-01T12:00:00";
+  assert.throws(() => parseKpReferenceImport(JSON.stringify([missingTimezone]), "json"), /reference software\/version\/date/i);
+
+  const missingSecondPrecision = referenceFixture();
+  missingSecondPrecision.reference.datePrecision = "second";
+  missingSecondPrecision.dashaPeriods[0].antaraEnd = "2000-01-11T00:00Z";
+  assert.throws(() => parseKpReferenceImport(JSON.stringify([missingSecondPrecision]), "json"), /Dasha period/i);
+});
+
+test("Dasha reference periods reject non-nested boundaries and sibling overlaps", () => {
+  const outsideParent = referenceFixture();
+  outsideParent.dashaPeriods[0].bhuktiEnd = "2008-01-01T00:00:00.000Z";
+  assert.throws(() => parseKpReferenceImport(JSON.stringify([outsideParent]), "json"), /Dasha period .*nested/i);
+
+  const overlappingSiblings = referenceFixture();
+  overlappingSiblings.dashaPeriods.push({
+    ...overlappingSiblings.dashaPeriods[0],
+    bhukti: "Venus",
+    bhuktiStart: "2000-05-01T00:00:00.000Z",
+    bhuktiEnd: "2000-07-01T00:00:00.000Z",
+    antaraStart: "2000-05-01T00:00:00.000Z",
+    antaraEnd: "2000-05-11T00:00:00.000Z",
+  });
+  assert.throws(() => parseKpReferenceImport(JSON.stringify([overlappingSiblings]), "json"), /sibling periods cannot overlap/i);
+
+  const adjacentAntaras = referenceFixture();
+  adjacentAntaras.dashaPeriods.push({
+    ...adjacentAntaras.dashaPeriods[0],
+    antara: "Venus",
+    antaraStart: "2000-01-11T00:00:00.000Z",
+    antaraEnd: "2000-01-21T00:00:00.000Z",
+  });
+  assert.equal(parseKpReferenceImport(JSON.stringify([adjacentAntaras]), "json").length, 1);
 });
 
 test("reference birth times require an explicit offset for daylight-saving overlaps", () => {
@@ -453,9 +566,13 @@ test("dashboard keeps internal, independent, historical, and predictive statuses
   assert.equal(dashboard.referenceProfiles.importedProfiles, 0);
   assert.equal(dashboard.referenceProfiles.verifiedReferenceFixtures, 0);
   assert.equal(dashboard.statuses.internalCalculationTesting, "tracked-by-test-suite-not-runtime");
-  assert.equal(dashboard.statuses.independentReferenceBenchmark, "pending");
+  assert.equal(dashboard.statuses.independentReferenceBenchmark, "BENCHMARK_PENDING");
   assert.equal(dashboard.statuses.historicalBacktesting, "pending");
-  assert.equal(dashboard.statuses.predictiveValidation, "pending");
+  assert.equal(dashboard.statuses.predictiveValidation, "PREDICTIVE_VALIDATION_PENDING");
+  assert.equal(dashboard.evidenceStatuses.comparison, "NO_COMPARISON_DATA");
+  assert.equal(dashboard.evidenceStatuses.benchmark, "BENCHMARK_PENDING");
+  assert.equal(dashboard.evidenceStatuses.predictiveValidation, "PREDICTIVE_VALIDATION_PENDING");
+  assert.equal(dashboard.comparisonDiscrepancyCount, 0);
   assert.equal(dashboard.questionEngine.independentChartRuns, 0);
   assert.equal(dashboard.questionEngine.questionResponsesTested, 0);
   assert.equal(dashboard.questionEngine.status, "pending-independent-reference-profiles");
@@ -464,6 +581,12 @@ test("dashboard keeps internal, independent, historical, and predictive statuses
   assert.equal(dashboard.benchmarkReport.missingPlanetaryReferences, 27);
   assert.equal(dashboard.benchmarkReport.missingCuspReferences, 36);
   assert.equal(dashboard.birthTimeReliability.samples.length, 9);
+});
+
+test("comparison dashboard status separates missing comparisons from completed zero-discrepancy results", () => {
+  assert.equal(getKpComparisonEvidenceStatus(0, 0), "NO_COMPARISON_DATA");
+  assert.equal(getKpComparisonEvidenceStatus(1, 0), "COMPARISON_COMPLETED_NO_DISCREPANCIES");
+  assert.equal(getKpComparisonEvidenceStatus(1, 2), "COMPARISON_COMPLETED_WITH_DISCREPANCIES");
 });
 
 test("Super Admin import previews are explicit and never persist or verify uploaded profiles", async () => {
@@ -487,34 +610,188 @@ test("Super Admin import previews are explicit and never persist or verify uploa
   assert.equal(dashboardLoads, 0);
 });
 
-test("reference reviewer approval requires explicit confirmation and returns an unpersisted reviewed fixture", async () => {
+test("reference submission identity comes from the session and self-review is rejected", async () => {
   const fixture = referenceFixture();
+  const { repository, submissions, audit } = memoryReferenceReviewRepository();
+  let actorId = "submitter-user";
   const dependencies = {
-    authorize: async () => ({ status: 200, user: { id: "super-admin-42" } }),
+    authorize: async () => ({ status: 200, user: { id: actorId } }),
     readBody: async (request) => request.json(),
     loadDashboard: async () => ({}),
     existingReferenceProfileIds: () => [],
+    createReferenceSubmission: (item, submitter) =>
+      createKpReferenceSubmission(repository, item, submitter),
+    decideReferenceSubmission: (input) =>
+      decideKpReferenceSubmission(repository, input),
   };
-  const submit = (confirmSourceReviewed) => handleSuperAdminKpAccuracy(new Request("https://life.example/api/super-admin/kp-accuracy", {
+  const submit = () => handleSuperAdminKpAccuracy(new Request("https://life.example/api/super-admin/kp-accuracy", {
     method: "POST",
     body: JSON.stringify({
-      action: "approve-reference",
+      action: "submit-reference",
       collection: "reference",
       format: "json",
       content: JSON.stringify([fixture]),
       profileId: fixture.profileId,
-      confirmSourceReviewed,
-      notes: "Reviewed the cited reference output and settings.",
+      submittedByUserId: "spoofed-submitter",
+      reviewerUserId: "spoofed-reviewer",
+      submittedAt: "1900-01-01T00:00:00.000Z",
     }),
   }), dependencies);
-  assert.equal((await submit(false)).status, 422);
-  const response = await submit(true);
+  const response = await submit();
   const body = await response.json();
   assert.equal(response.status, 200);
-  assert.equal(body.persisted, false);
+  assert.equal(body.persisted, true);
+  assert.equal(body.submission.submittedByUserId, "submitter-user");
+  assert.notEqual(body.submission.submittedAt, "1900-01-01T00:00:00.000Z");
+  assert.equal(submissions.size, 1);
+  assert.equal(audit[0].action, "SUBMITTED");
+  assert.equal(submissions.get(body.submission.submissionId).sourceEvidenceChecksum, fixture.reference.sourceEvidence.sha256);
+  assert.equal(submissions.get(body.submission.submissionId).sourceMetadata.software, fixture.reference.software);
+  const duplicateSubmission = await submit();
+  assert.equal(duplicateSubmission.status, 409);
+  assert.equal((await duplicateSubmission.json()).code, "DUPLICATE_SUBMISSION");
+  assert.equal(submissions.size, 1);
+
+  actorId = "different-authorized-reviewer";
+  const selfReview = await handleSuperAdminKpAccuracy(new Request("https://life.example/api/super-admin/kp-accuracy", {
+    method: "POST",
+    body: JSON.stringify({
+      action: "review-reference",
+      submissionId: body.submission.submissionId,
+      decision: "APPROVED",
+      confirmSourceReviewed: true,
+      notes: "Source evidence reviewed.",
+    }),
+  }), { ...dependencies, authorize: async () => ({ status: 200, user: { id: "submitter-user" } }) });
+  assert.equal(selfReview.status, 403);
+  assert.equal((await selfReview.json()).code, "SEPARATION_OF_DUTIES");
+  assert.equal(submissions.get(body.submission.submissionId).status, "PENDING");
+});
+
+test("separate Super Admin can approve once; duplicate approval replay is rejected", async () => {
+  const fixture = referenceFixture();
+  const { repository, audit } = memoryReferenceReviewRepository();
+  const dependencies = {
+    authorize: async () => ({ status: 200, user: { id: "kp-reviewer" } }),
+    readBody: async (request) => request.json(),
+    loadDashboard: async () => ({}),
+    existingReferenceProfileIds: () => [],
+    createReferenceSubmission: (item, submitter) =>
+      createKpReferenceSubmission(repository, item, submitter),
+    decideReferenceSubmission: (input) =>
+      decideKpReferenceSubmission(repository, input),
+  };
+  const submissionResponse = await handleSuperAdminKpAccuracy(new Request("https://life.example/api/super-admin/kp-accuracy", {
+    method: "POST",
+    body: JSON.stringify({
+      action: "submit-reference",
+      collection: "reference",
+      format: "json",
+      content: JSON.stringify([fixture]),
+      profileId: fixture.profileId,
+    }),
+  }), { ...dependencies, authorize: async () => ({ status: 200, user: { id: "kp-submitter" } }) });
+  const submitted = await submissionResponse.json();
+  const reviewRequest = () => handleSuperAdminKpAccuracy(new Request("https://life.example/api/super-admin/kp-accuracy", {
+    method: "POST",
+    body: JSON.stringify({
+      action: "review-reference",
+      submissionId: submitted.submission.submissionId,
+      decision: "APPROVED",
+      confirmSourceReviewed: true,
+      notes: "Original output, settings, and SHA-256 checksum inspected.",
+      reviewerUserId: "forged-reviewer",
+    }),
+  }), dependencies);
+
+  const concurrentReviews = await Promise.all([reviewRequest(), reviewRequest()]);
+  const outcomes = await Promise.all(concurrentReviews.map(async (response) => ({ status: response.status, body: await response.json() })));
+  const approved = outcomes.find((outcome) => outcome.status === 200);
+  const replayed = outcomes.find((outcome) => outcome.status === 409);
+  assert.ok(approved);
+  assert.ok(replayed);
+  const body = approved.body;
+  assert.equal(body.persisted, true);
+  assert.equal(body.status, "APPROVED");
+  assert.equal(body.reviewedByUserId, "kp-reviewer");
   assert.equal(body.verifiedFixture.reference.verified, true);
-  assert.equal(body.verifiedFixture.reference.review.reviewer, "super-admin-42");
-  assert.equal(body.verifiedFixture.reference.review.notes, "Reviewed the cited reference output and settings.");
+  assert.equal(body.verifiedFixture.reference.review.reviewer, "kp-reviewer");
+  assert.equal(body.verifiedFixture.reference.sourceEvidence.sha256, fixture.reference.sourceEvidence.sha256);
+  assert.equal(audit.at(-1).action, "APPROVED");
+  assert.equal(audit.at(-1).actorUserId, "kp-reviewer");
+
+  const replay = await reviewRequest();
+  assert.equal(replay.status, 409);
+  assert.equal((await replay.json()).code, "SUBMISSION_ALREADY_DECIDED");
+  assert.equal(audit.filter((entry) => entry.action === "APPROVED").length, 1);
+});
+
+test("non-Super-Admin cannot review a pending reference submission", async () => {
+  const { repository } = memoryReferenceReviewRepository();
+  const fixture = referenceFixture();
+  const submission = await createKpReferenceSubmission(repository, fixture, "submitter");
+  const response = await handleSuperAdminKpAccuracy(new Request("https://life.example/api/super-admin/kp-accuracy", {
+    method: "POST",
+    body: JSON.stringify({
+      action: "review-reference",
+      submissionId: submission.id,
+      decision: "APPROVED",
+      confirmSourceReviewed: true,
+      notes: "Reviewed.",
+    }),
+  }), {
+    authorize: async () => ({ status: 403, user: { id: "ordinary-admin" } }),
+    readBody: async (request) => request.json(),
+    loadDashboard: async () => ({}),
+    decideReferenceSubmission: (input) => decideKpReferenceSubmission(repository, input),
+  });
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).code, "FORBIDDEN");
+  assert.equal((await repository.findSubmission(submission.id)).status, "PENDING");
+});
+
+test("rejection is a terminal review decision recorded with reviewer identity", async () => {
+  const { repository, audit } = memoryReferenceReviewRepository();
+  const fixture = referenceFixture();
+  const submission = await createKpReferenceSubmission(repository, fixture, "submitter");
+  const result = await decideKpReferenceSubmission(repository, {
+    submissionId: submission.id,
+    reviewerUserId: "independent-reviewer",
+    action: "REJECTED",
+    notes: "Source evidence was not verifiable.",
+    now: new Date("2026-12-03T00:00:00.000Z"),
+  });
+  assert.equal(result.status, "REJECTED");
+  assert.equal((await repository.findSubmission(submission.id)).status, "REJECTED");
+  assert.equal(audit.at(-1).action, "REJECTED");
+  assert.equal(audit.at(-1).actorUserId, "independent-reviewer");
+});
+
+test("reference submissions require a source checksum and detect changes to the immutable payload", async () => {
+  const missingChecksum = referenceFixture();
+  delete missingChecksum.reference.sourceEvidence.sha256;
+  assert.throws(
+    () => createKpReferenceSubmission(memoryReferenceReviewRepository().repository, missingChecksum, "submitter"),
+    /SHA-256 checksum/i,
+  );
+  const preview = previewKpReferenceImport(JSON.stringify([missingChecksum]), "json");
+  assert.equal(preview.profiles[0].eligibleForReview, false);
+  assert.ok(preview.profiles[0].warnings.some((warning) => /SHA-256 checksum/i.test(warning)));
+
+  const { repository, submissions } = memoryReferenceReviewRepository();
+  const fixture = referenceFixture();
+  const submission = await createKpReferenceSubmission(repository, fixture, "submitter");
+  submissions.get(submission.id).payload.planets[0].siderealLongitude = 120;
+  await assert.rejects(
+    () => decideKpReferenceSubmission(repository, {
+      submissionId: submission.id,
+      reviewerUserId: "reviewer",
+      action: "APPROVED",
+      notes: "Inspect immutable evidence.",
+    }),
+    /payload checksum does not match/i,
+  );
+  assert.equal((await repository.findSubmission(submission.id)).status, "PENDING");
 });
 
 test("historical-event reviewer approval independently marks birth and event evidence in an export only", async () => {

@@ -10,6 +10,16 @@ import {
   previewKpReferenceImport,
 } from "@/server/kp-accuracy-dashboard";
 import { handleSuperAdminKpAccuracy } from "@/server/super-admin-kp-accuracy-handler";
+import type { KpReferenceFixture } from "@/calculation/kp-benchmark";
+import {
+  kpReferenceSubmissionRepository,
+  listPendingKpReferenceSubmissions,
+} from "@/server/kp-reference-submissions";
+import {
+  createKpReferenceSubmission,
+  decideKpReferenceSubmission,
+  type KpReferenceSubmissionAction,
+} from "@/server/kp-reference-review";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,6 +33,17 @@ function dependencies() {
     previewReferenceImport: previewKpReferenceImport,
     existingReferenceProfileIds: getKpReferenceProfileIds,
     existingEventIds: getKpEventIds,
+    listPendingReferenceSubmissions: listPendingKpReferenceSubmissions,
+    listRecentReferenceReviewAudit: () => kpReferenceSubmissionRepository.listRecentAudit(),
+    createReferenceSubmission: (fixture: KpReferenceFixture, submittedByUserId: string) =>
+      createKpReferenceSubmission(kpReferenceSubmissionRepository, fixture, submittedByUserId),
+    decideReferenceSubmission: (input: {
+      submissionId: string;
+      reviewerUserId: string;
+      action: KpReferenceSubmissionAction;
+      notes: string;
+    }) =>
+      decideKpReferenceSubmission(kpReferenceSubmissionRepository, input),
   };
 }
 

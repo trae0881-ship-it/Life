@@ -23,6 +23,8 @@ Populate the independent `reference` fields, not Rajpura's `lifeBaseline`. For e
 4. Ascendant and all 12 cusp longitudes with sign lord, star lord, sub lord, and sub-sub lord.
 5. Moon nakshatra, birth Mahadasha balance, and timestamped Mahadasha/Bhukti/Antara boundaries to compare.
 
+For each cited external source output, calculate its SHA-256 checksum (for example, `Get-FileHash -Algorithm SHA256 <source-file>`) and enter the 64-character hexadecimal value in `reference.sourceEvidence.sha256`. The reviewer must compare the checksum against the original evidence file.
+
 Do not fill missing values with zero or copy LIFE baseline values into the reference fields. The expected calculation settings are fixed to KP Krishnamurti ayanamsa, Placidus houses, and True Rahu with Ketu exactly opposite. Ayanamsa value and source precision must come from the reference output.
 
 ## Import, preview, and approval
@@ -30,8 +32,12 @@ Do not fill missing values with zero or copy LIFE baseline values into the refer
 1. Sign in as a Super Admin and open **KP Accuracy Audit**.
 2. Select the reference, development-event, or validation-event collection and upload a JSON/CSV file. Reference templates may be incomplete: the preview lists missing/invalid fields, source information, settings, and duplicate profile IDs. Incomplete fixtures cannot be compared or approved.
 3. A complete unverified reference may be compared against LIFE for preview. The preview is not persisted and is not included in dashboard benchmark counts.
-4. Independently inspect the cited reference output and its settings. Enter review notes, confirm source review, and approve one fixture. The approval uses the authenticated Super Admin account ID and produces a download; it does not write to production or the versioned datasets.
-5. Through normal code review, add the approved fixture to `data/kp-validation/reference-fixtures.json`. The dashboard then validates it and reports differences using the reference's displayed precision. It never labels rounded output as exact agreement.
+4. Submit the selected complete reference to the independent-review queue. The server records the authenticated submitter, submission and review-request timestamps, immutable fixture payload, payload SHA-256, source metadata, and source-evidence SHA-256. Client-supplied identity fields are ignored.
+5. A different authenticated Super Admin inspects the original source output, settings, checksum, and fixture values in the protected review queue. They approve or reject with review notes. Self-review is blocked in application logic and by a database constraint. Each submission permits exactly one terminal decision; retries and duplicate fixture submissions are rejected.
+6. Submission and review actions are recorded in the append-only KP reference review audit log. Approval persists the reviewed fixture in the protected workflow store and returns a download; it does not add the fixture to `data/kp-validation/reference-fixtures.json` or change the benchmark status.
+7. Through normal code review, add the approved fixture to `data/kp-validation/reference-fixtures.json`. The dashboard then validates it and reports differences using the reference's displayed precision. It never labels rounded output as exact agreement.
+
+The database workflow requires the additive migration `20261203110000_kp_reference_review_workflow`. It has not been applied by this implementation task; run it only through the separately approved deployment/migration process.
 
 An import cannot assert `verified: true` or supply review metadata. Duplicate identifiers already in the versioned dataset are blocked from approval. An approved download is not considered independently benchmarked until it is added to the versioned dataset and compared.
 

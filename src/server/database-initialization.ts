@@ -27,6 +27,7 @@ export const REQUIRED_MIGRATIONS = [
   "20261128120000_personal_dashboard_activity",
   "20261128150000_api_product_management",
   "20261129100000_api_ecosystem_phase_6_8",
+  "20261203110000_kp_reference_review_workflow",
 ] as const;
 
 const SENSITIVE_TABLES = new Set([

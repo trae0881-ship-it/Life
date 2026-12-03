@@ -13,5 +13,5 @@ export default async function KpAccuracyPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/super-login");
   if (user.role !== "SUPER_ADMIN") notFound();
-  return <KpAccuracyDashboard email={user.email} />;
+  return <KpAccuracyDashboard email={user.email} userId={user.id} />;
 }

@@ -27,7 +27,7 @@ export type KpReferenceFixture = {
     nodeConfiguration: string;
     longitudePrecision: KpLongitudePrecision;
     datePrecision: "day" | "minute" | "second";
-    sourceEvidence: { description: string; location: string };
+    sourceEvidence: { description: string; location: string; sha256?: string };
     verified: boolean;
     review?: { reviewer: string; reviewedAt: string; notes: string };
   };
@@ -117,11 +117,26 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value);
 const isText = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
 const isAngle = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value >= 0 && value < 360;
-const isDate = (value: unknown): value is string => typeof value === "string" && Number.isFinite(Date.parse(value));
 const isCalendarDate = (value: unknown): value is string => {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00.000Z`);
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+const isDate = (value: unknown): value is string => {
+  if (typeof value !== "string") return false;
+  if (isCalendarDate(value)) return true;
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?(Z|[+-]\d{2}:\d{2})$/.exec(value);
+  if (!match || !isCalendarDate(match[1])) return false;
+  const hour = Number(match[2]);
+  const minute = Number(match[3]);
+  const second = match[4] === undefined ? 0 : Number(match[4]);
+  if (hour > 23 || minute > 59 || second > 59 || !Number.isFinite(Date.parse(value))) return false;
+  if (match[6] !== "Z") {
+    const offsetHour = Number(match[6].slice(1, 3));
+    const offsetMinute = Number(match[6].slice(4, 6));
+    if (offsetHour > 14 || offsetMinute > 59 || (offsetHour === 14 && offsetMinute !== 0)) return false;
+  }
+  return true;
 };
 const hasExactKeys = (value: Record<string, unknown>, keys: string[]) =>
   keys.every((key) => Object.prototype.hasOwnProperty.call(value, key));
@@ -176,6 +191,8 @@ function assertReferenceFixture(value: unknown, mode: "import" | "stored"): asse
     || !String(reference.nodeConfiguration).toLowerCase().includes("ketu")
     || !String(reference.nodeConfiguration).toLowerCase().includes("opposite")
     || !isRecord(reference.sourceEvidence) || !isText(reference.sourceEvidence.description) || !isText(reference.sourceEvidence.location)
+    || (reference.sourceEvidence.sha256 !== undefined
+      && (typeof reference.sourceEvidence.sha256 !== "string" || !/^[a-f0-9]{64}$/i.test(reference.sourceEvidence.sha256)))
     || typeof reference.verified !== "boolean") {
     throw new KpValidationInputError(`${value.profileId}: reference software/version/date, settings, source evidence, and verified status are required.`);
   }
@@ -238,15 +255,60 @@ function assertReferenceFixture(value: unknown, mode: "import" | "stored"): asse
   }
 
   for (const [index, period] of value.dashaPeriods.entries()) {
+    const hasPrecision = (date: string, precision: KpReferenceFixture["reference"]["datePrecision"]) => {
+      if (precision === "day") return true;
+      const timestamp = /^.+T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/.exec(date);
+      if (!timestamp) return false;
+      return precision !== "second" || /^.+T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(date);
+    };
     if (!isRecord(period)
       || !isDate(period.mahadashaStart) || !isDate(period.mahadashaEnd) || Date.parse(String(period.mahadashaStart)) >= Date.parse(String(period.mahadashaEnd))
       || !isDate(period.bhuktiStart) || !isDate(period.bhuktiEnd) || Date.parse(String(period.bhuktiStart)) >= Date.parse(String(period.bhuktiEnd))
-      || !isDate(period.antaraStart) || !isDate(period.antaraEnd) || Date.parse(String(period.antaraStart)) >= Date.parse(String(period.antaraEnd))) {
+      || !isDate(period.antaraStart) || !isDate(period.antaraEnd) || Date.parse(String(period.antaraStart)) >= Date.parse(String(period.antaraEnd))
+      || !hasPrecision(String(period.mahadashaStart), reference.datePrecision as KpReferenceFixture["reference"]["datePrecision"])
+      || !hasPrecision(String(period.mahadashaEnd), reference.datePrecision as KpReferenceFixture["reference"]["datePrecision"])
+      || !hasPrecision(String(period.bhuktiStart), reference.datePrecision as KpReferenceFixture["reference"]["datePrecision"])
+      || !hasPrecision(String(period.bhuktiEnd), reference.datePrecision as KpReferenceFixture["reference"]["datePrecision"])
+      || !hasPrecision(String(period.antaraStart), reference.datePrecision as KpReferenceFixture["reference"]["datePrecision"])
+      || !hasPrecision(String(period.antaraEnd), reference.datePrecision as KpReferenceFixture["reference"]["datePrecision"])) {
       throw new KpValidationInputError(`${value.profileId}: Dasha period ${index + 1} needs valid increasing Mahadasha, Bhukti, and Antara start/end dates.`);
     }
     assertLord(period.mahadasha, `${value.profileId} Dasha period ${index + 1} Mahadasha`);
     assertLord(period.bhukti, `${value.profileId} Dasha period ${index + 1} Bhukti`);
     assertLord(period.antara, `${value.profileId} Dasha period ${index + 1} Antara`);
+  }
+  const periods = value.dashaPeriods as KpReferenceFixture["dashaPeriods"];
+  const parentGroups = new Map<string, { start: number; end: number; lord: string }[]>();
+  const antaraGroups = new Map<string, { start: number; end: number; lord: string }[]>();
+  const mahadashaRanges = new Map<string, { start: number; end: number; lord: string }>();
+  for (const period of periods) {
+    const mahaStart = Date.parse(period.mahadashaStart);
+    const mahaEnd = Date.parse(period.mahadashaEnd);
+    const bhuktiStart = Date.parse(period.bhuktiStart);
+    const bhuktiEnd = Date.parse(period.bhuktiEnd);
+    const antaraStart = Date.parse(period.antaraStart);
+    const antaraEnd = Date.parse(period.antaraEnd);
+    if (bhuktiStart < mahaStart || bhuktiEnd > mahaEnd || antaraStart < bhuktiStart || antaraEnd > bhuktiEnd) {
+      throw new KpValidationInputError(`${value.profileId}: Dasha period ${period.mahadasha}/${period.bhukti}/${period.antara} must be nested within its parent periods.`);
+    }
+    const mahaKey = `${period.mahadasha}:${period.mahadashaStart}:${period.mahadashaEnd}`;
+    const antaraKey = `${mahaKey}:${period.bhukti}`;
+    mahadashaRanges.set(mahaKey, { start: mahaStart, end: mahaEnd, lord: period.mahadasha });
+    const bhuktis = parentGroups.get(mahaKey) ?? [];
+    bhuktis.push({ start: bhuktiStart, end: bhuktiEnd, lord: period.bhukti });
+    parentGroups.set(mahaKey, bhuktis);
+    const antaras = antaraGroups.get(antaraKey) ?? [];
+    antaras.push({ start: antaraStart, end: antaraEnd, lord: period.antara });
+    antaraGroups.set(antaraKey, antaras);
+  }
+  for (const ranges of [Array.from(mahadashaRanges.values()), ...parentGroups.values(), ...antaraGroups.values()]) {
+    const distinctRanges = [...new Map(ranges.map((range) => [`${range.start}:${range.end}:${range.lord}`, range])).values()];
+    const sorted = distinctRanges.sort((left, right) => left.start - right.start || left.end - right.end);
+    for (let index = 1; index < sorted.length; index++) {
+      if (sorted[index].start < sorted[index - 1].end) {
+        throw new KpValidationInputError(`${value.profileId}: Dasha sibling periods cannot overlap.`);
+      }
+    }
   }
 }
 
@@ -325,7 +387,7 @@ export type KpReferenceImportProfilePreview = {
   missingFields: string[];
   warnings: string[];
   validationErrors: string[];
-  sourceEvidence: { description: string; location: string } | null;
+  sourceEvidence: { description: string; location: string; sha256?: string } | null;
   referenceSoftware: string | null;
   referenceVersion: string | null;
   settings: { ayanamsa: string | null; houseSystem: string | null; nodeConfiguration: string | null };
@@ -370,6 +432,9 @@ function collectReferenceFixtureMissingFields(value: unknown) {
     ["birthDashaBalance.mahadashaLord", birthBalance.mahadashaLord],
   ];
   for (const [label, item] of requiredText) if (!isNonEmptyText(item)) missing.push(label);
+  if (evidence.sha256 !== undefined && (typeof evidence.sha256 !== "string" || !/^[a-f0-9]{64}$/i.test(evidence.sha256))) {
+    missing.push("reference.sourceEvidence.sha256 (64-character SHA-256)");
+  }
 
   const requiredNumbers: [string, unknown][] = [
     ["birth.latitude", birth.latitude],
@@ -489,6 +554,9 @@ export function previewKpReferenceImport(
         || !reference.nodeConfiguration.toLowerCase().includes("opposite"))) {
       warnings.push("Expected node configuration: True Rahu with Ketu exactly opposite.");
     }
+    if (!isText(evidence?.sha256) || !/^[a-f0-9]{64}$/i.test(evidence.sha256)) {
+      warnings.push("A SHA-256 checksum of the cited source evidence is required before review submission.");
+    }
 
     let fixture: KpReferenceFixture | null = null;
     if (!missingFields.length && reference.verified !== true) {
@@ -507,7 +575,7 @@ export function previewKpReferenceImport(
       warnings,
       validationErrors,
       sourceEvidence: evidence && isText(evidence.description) && isText(evidence.location)
-        ? { description: evidence.description, location: evidence.location }
+        ? { description: evidence.description, location: evidence.location, ...(isText(evidence.sha256) ? { sha256: evidence.sha256 } : {}) }
         : null,
       referenceSoftware: isText(reference.software) ? reference.software : null,
       referenceVersion: isText(reference.version) ? reference.version : null,

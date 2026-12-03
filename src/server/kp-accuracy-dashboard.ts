@@ -271,6 +271,13 @@ function calculateValidationCandidates(dataset: ReturnType<typeof eventDataset>)
   return { candidates: [...unique.values()], failures };
 }
 
+export function getKpComparisonEvidenceStatus(completedComparisons: number, comparisonDiscrepancies: number) {
+  if (completedComparisons <= 0) return "NO_COMPARISON_DATA" as const;
+  return comparisonDiscrepancies > 0
+    ? "COMPARISON_COMPLETED_WITH_DISCREPANCIES" as const
+    : "COMPARISON_COMPLETED_NO_DISCREPANCIES" as const;
+}
+
 export function getKpAccuracyDashboardData() {
   const fixtures = referenceFixtures();
   const development = eventDataset("development");
@@ -298,7 +305,6 @@ export function getKpAccuracyDashboardData() {
     blockers: [...evaluatedBacktest.blockers, `${candidateCalculationFailures.length} profile candidate calculation(s) failed; metrics are withheld.`],
   } : evaluatedBacktest;
   const verifiedCount = fixtures.filter((fixture) => fixture.reference.verified).length;
-  const pendingFixtureCount = fixtures.length - verifiedCount;
   const requiredReferenceProfiles = 3;
   const missingProfileSlots = Math.max(0, requiredReferenceProfiles - fixtures.length);
   const availablePlanetRows = fixtures.reduce((sum, fixture) => sum + fixture.planets.length, 0);
@@ -308,23 +314,26 @@ export function getKpAccuracyDashboardData() {
     path.join(process.cwd(), "data", "kp-validation", "acquisition", "rajpura-birth-time-reliability.json"),
     "utf8",
   )) as unknown;
-  const comparisonStatus = verifiedCount === 0
-    ? pendingFixtureCount ? "awaiting-source-review" as const : "pending-no-reference-data" as const
-    : outstandingDiscrepancies.length ? "discrepancies-found" as const : "compared-within-display-precision" as const;
+  const comparisonStatus = getKpComparisonEvidenceStatus(comparisons.length, outstandingDiscrepancies.length);
   const questionStatus = questionAudit.profiles.length === 0
     ? "pending-independent-reference-profiles" as const
     : questionAudit.failures.length ? "discrepancies-found" as const : "tested-on-benchmarked-charts" as const;
   return {
     statuses: {
       internalCalculationTesting: "tracked-by-test-suite-not-runtime" as const,
-      independentReferenceBenchmark: independentStatus,
+      independentReferenceBenchmark: independentStatus === "benchmarked" ? "BENCHMARK_COMPLETED" as const : "BENCHMARK_PENDING" as const,
       planetaryComparison: comparisonStatus,
       cuspComparison: comparisonStatus,
       subLordComparison: comparisonStatus,
       dashaComparison: comparisonStatus,
       historicalBacktesting: backtest.status,
-      predictiveValidation: backtest.status,
+      predictiveValidation: backtest.status === "ready" ? "PREDICTIVE_VALIDATION_COMPLETED" as const : "PREDICTIVE_VALIDATION_PENDING" as const,
       questionEngineIndependentValidation: questionStatus,
+    },
+    evidenceStatuses: {
+      comparison: comparisonStatus,
+      benchmark: independentStatus === "benchmarked" ? "BENCHMARK_COMPLETED" as const : "BENCHMARK_PENDING" as const,
+      predictiveValidation: backtest.status === "ready" ? "PREDICTIVE_VALIDATION_COMPLETED" as const : "PREDICTIVE_VALIDATION_PENDING" as const,
     },
     referenceProfiles: benchmarkStatus,
     benchmarkReport: {
@@ -339,7 +348,7 @@ export function getKpAccuracyDashboardData() {
       cuspReferencesRequired: requiredReferenceProfiles * 12,
       missingCuspReferences: Math.max(0, requiredReferenceProfiles * 12 - availableCuspRows),
       profilesMissingDashaReferences,
-      calculationDiscrepancies: allDiscrepancies.length,
+      calculationDiscrepancies: outstandingDiscrepancies.length,
       remainingRequirements: [
         "Acquire and review independent reference calculations for at least three birth profiles.",
         "Provide all nine planetary rows, 12 Placidus cusps, lord chains, Moon nakshatra and birth Dasha balance for each profile.",
@@ -372,6 +381,7 @@ export function getKpAccuracyDashboardData() {
     },
     outstandingDiscrepancies: allDiscrepancies.slice(0, 100),
     discrepancyCount: allDiscrepancies.length,
+    comparisonDiscrepancyCount: outstandingDiscrepancies.length,
     questionEngine: {
       existingPromptSuiteSize: KP_AUDIT_QUESTION_PROMPTS.length,
       localPromptTests: "covered-by-tests-not-runtime",

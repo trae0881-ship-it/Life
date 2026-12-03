@@ -35,7 +35,8 @@
         "datePrecision": "",
         "sourceEvidence": {
           "description": "",
-          "location": ""
+          "location": "",
+          "sha256": ""
         },
         "verified": false
       },
@@ -278,7 +279,8 @@
         "datePrecision": "",
         "sourceEvidence": {
           "description": "",
-          "location": ""
+          "location": "",
+          "sha256": ""
         },
         "verified": false
       },
@@ -521,7 +523,8 @@
         "datePrecision": "",
         "sourceEvidence": {
           "description": "",
-          "location": ""
+          "location": "",
+          "sha256": ""
         },
         "verified": false
       },

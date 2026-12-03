@@ -171,6 +171,7 @@
 .kp-audit-review button,.kp-audit-event-form button{justify-self:start;min-height:36px;padding:0 12px;border:1px solid #b49a6c;border-radius:3px;background:#203349;color:#fff;font:11px var(--sans);cursor:pointer}
 .kp-audit-review button:disabled,.kp-audit-event-form button:disabled{opacity:.55;cursor:not-allowed}
 .kp-audit-review .kp-audit-confirm{display:flex;align-items:flex-start;gap:8px}
+.kp-audit-review-actions{display:flex;flex-wrap:wrap;gap:9px}
 .kp-audit-warning{padding:10px;border:1px solid #e8d7af;border-radius:3px;background:#fff9eb;color:#765a20!important}
 .kp-audit-limitations{margin-top:20px}
 @media(max-width:760px){.kp-audit-panel{padding:13px}}

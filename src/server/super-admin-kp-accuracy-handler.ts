@@ -1,4 +1,4 @@
-import { KpValidationInputError, markKpReferenceVerified, parseKpReferenceImport } from "../calculation/kp-benchmark.ts";
+import { KpValidationInputError, parseKpReferenceImport } from "../calculation/kp-benchmark.ts";
 import {
   markKpBirthDataVerified,
   markKpEventVerified,
@@ -6,6 +6,12 @@ import {
   summarizeKpEvents,
   type KpEventDataset,
 } from "../calculation/kp-backtest.ts";
+import {
+  KpReferenceSubmissionInputError,
+  type KpReferenceSubmissionAction,
+  type KpReferenceReviewAuditRecord,
+  type KpReferenceSubmissionRecord,
+} from "./kp-reference-review.ts";
 
 type Authorization = { status: 200 | 401 | 403; user: { id: string } | null };
 type Dependencies = {
@@ -17,7 +23,38 @@ type Dependencies = {
   previewReferenceImport?(content: string, format: "json" | "csv"): unknown;
   existingReferenceProfileIds?(): readonly string[];
   existingEventIds?(dataset: KpEventDataset): readonly string[];
+  listPendingReferenceSubmissions?(): Promise<KpReferenceSubmissionRecord[]>;
+  listRecentReferenceReviewAudit?(): Promise<KpReferenceReviewAuditRecord[]>;
+  createReferenceSubmission?(fixture: ReturnType<typeof parseKpReferenceImport>[number], submittedByUserId: string): Promise<KpReferenceSubmissionRecord | null>;
+  decideReferenceSubmission?(input: {
+    submissionId: string;
+    reviewerUserId: string;
+    action: KpReferenceSubmissionAction;
+    notes: string;
+  }): Promise<
+    | { status: "NOT_FOUND" }
+    | { status: "SUBMITTER_CANNOT_REVIEW" }
+    | { status: "ALREADY_DECIDED" }
+    | {
+      status: "APPROVED";
+      submission: KpReferenceSubmissionRecord;
+      verifiedFixture: ReturnType<typeof parseKpReferenceImport>[number];
+      reviewedByUserId: string;
+      reviewedAt: Date;
+    }
+    | { status: "REJECTED"; submission: KpReferenceSubmissionRecord; reviewedByUserId: string; reviewedAt: Date }
+  >;
 };
+
+function getImportInput(body: Record<string, unknown> | null): { content: string; format: "json" | "csv" } | null {
+  if (!body || typeof body.content !== "string" || body.content.length > 900_000
+    || (body.format !== "json" && body.format !== "csv")) return null;
+  return { content: body.content, format: body.format };
+}
+
+function invalidImportResponse() {
+  return Response.json({ error: "Provide a JSON or CSV validation file no larger than 900 KB.", code: "INVALID_IMPORT" }, { status: 422, headers: { "Cache-Control": "no-store" } });
+}
 
 function denied(status: 401 | 403) {
   return Response.json({
@@ -43,8 +80,17 @@ export async function handleSuperAdminKpAccuracy(request: Request, dependencies:
         },
       });
     }
-    const data = await dependencies.loadDashboard();
-    return Response.json(data, { headers: { "Cache-Control": "no-store" } });
+    const [data, pendingReferenceSubmissions, referenceReviewAudit] = await Promise.all([
+      dependencies.loadDashboard(),
+      dependencies.listPendingReferenceSubmissions?.() ?? Promise.resolve([]),
+      dependencies.listRecentReferenceReviewAudit?.() ?? Promise.resolve([]),
+    ]);
+    return Response.json(
+      data && typeof data === "object" && !Array.isArray(data)
+        ? { ...data, pendingReferenceSubmissions, referenceReviewAudit }
+        : data,
+      { headers: { "Cache-Control": "no-store" } },
+    );
   }
   if (request.method !== "POST") {
     return Response.json({ error: "Method not allowed.", code: "METHOD_NOT_ALLOWED" }, { status: 405, headers: { Allow: "GET, POST", "Cache-Control": "no-store" } });
@@ -52,18 +98,19 @@ export async function handleSuperAdminKpAccuracy(request: Request, dependencies:
 
   try {
     const body = await dependencies.readBody(request);
-    if (!body || typeof body.content !== "string" || body.content.length > 900_000
-      || (body.format !== "json" && body.format !== "csv")) {
-      return Response.json({ error: "Provide a JSON or CSV validation file no larger than 900 KB.", code: "INVALID_IMPORT" }, { status: 422, headers: { "Cache-Control": "no-store" } });
+    const importInput = getImportInput(body);
+    const isReferenceReviewAction = body?.action === "review-reference";
+    if (!body || (!isReferenceReviewAction && !importInput)) {
+      return invalidImportResponse();
     }
-    if (body.action === "approve-reference") {
-      if (body.collection !== "reference" || body.confirmSourceReviewed !== true
-        || typeof body.notes !== "string" || !body.notes.trim() || typeof body.profileId !== "string") {
-        return Response.json({ error: "Select one reference, confirm its source was reviewed, and provide review notes.", code: "REVIEW_REQUIRED" }, { status: 422, headers: { "Cache-Control": "no-store" } });
+    if (body.action === "submit-reference") {
+      if (body.collection !== "reference" || typeof body.profileId !== "string") {
+        return Response.json({ error: "Select one complete reference profile for independent review.", code: "SUBMISSION_REQUIRED" }, { status: 422, headers: { "Cache-Control": "no-store" } });
       }
-      const fixtures = parseKpReferenceImport(body.content, body.format);
+      if (!importInput) return invalidImportResponse();
+      const fixtures = parseKpReferenceImport(importInput.content, importInput.format);
       if (fixtures.length > 10) {
-        return Response.json({ error: "Review at most 10 reference profiles per import.", code: "IMPORT_LIMIT" }, { status: 422, headers: { "Cache-Control": "no-store" } });
+        return Response.json({ error: "Submit at most 10 reference profiles per import.", code: "IMPORT_LIMIT" }, { status: 422, headers: { "Cache-Control": "no-store" } });
       }
       const fixture = fixtures.find((item) => item.profileId === body.profileId);
       if (!fixture) {
@@ -72,17 +119,61 @@ export async function handleSuperAdminKpAccuracy(request: Request, dependencies:
       if (dependencies.existingReferenceProfileIds?.().includes(fixture.profileId)) {
         return Response.json({ error: "That profile ID already exists in the versioned reference dataset; use a new reviewed profile ID.", code: "DUPLICATE_PROFILE" }, { status: 409, headers: { "Cache-Control": "no-store" } });
       }
-      const verifiedFixture = markKpReferenceVerified(fixture, {
-        reviewer: authorization.user.id,
-        reviewedAt: new Date().toISOString(),
+      if (!dependencies.createReferenceSubmission) throw new Error("KP reference submission storage is unavailable.");
+      const submission = await dependencies.createReferenceSubmission(fixture, authorization.user.id);
+      if (!submission) {
+        return Response.json({ error: "An identical reference profile has already been submitted.", code: "DUPLICATE_SUBMISSION" }, { status: 409, headers: { "Cache-Control": "no-store" } });
+      }
+      return Response.json({
+        previewOnly: false,
+        persisted: true,
+        submission: {
+          submissionId: submission.id,
+          profileId: submission.profileId,
+          submittedByUserId: submission.submittedByUserId,
+          submittedAt: submission.submittedAt,
+          reviewRequestedAt: submission.reviewRequestedAt,
+          sourceEvidenceChecksum: submission.sourceEvidenceChecksum,
+          payloadSha256: submission.payloadSha256,
+        },
+        notice: "Submission recorded for independent review. Preview data was not persisted; the review queue stores an immutable submitted copy.",
+      }, { headers: { "Cache-Control": "no-store" } });
+    }
+
+    if (body.action === "review-reference") {
+      if (body.confirmSourceReviewed !== true || typeof body.notes !== "string"
+        || !body.notes.trim() || typeof body.submissionId !== "string"
+        || (body.decision !== "APPROVED" && body.decision !== "REJECTED")) {
+        return Response.json({ error: "Select a pending submission, choose approve or reject, confirm source review, and provide review notes.", code: "REVIEW_REQUIRED" }, { status: 422, headers: { "Cache-Control": "no-store" } });
+      }
+      if (!dependencies.decideReferenceSubmission) throw new Error("KP reference review storage is unavailable.");
+      const result = await dependencies.decideReferenceSubmission({
+        submissionId: body.submissionId,
+        reviewerUserId: authorization.user.id,
+        action: body.decision,
         notes: body.notes.trim(),
       });
+      if (result.status === "NOT_FOUND") {
+        return Response.json({ error: "Reference submission was not found.", code: "SUBMISSION_NOT_FOUND" }, { status: 404, headers: { "Cache-Control": "no-store" } });
+      }
+      if (result.status === "SUBMITTER_CANNOT_REVIEW") {
+        return Response.json({ error: "The submitter cannot review their own reference submission.", code: "SEPARATION_OF_DUTIES" }, { status: 403, headers: { "Cache-Control": "no-store" } });
+      }
+      if (result.status === "ALREADY_DECIDED") {
+        return Response.json({ error: "This submission has already been decided; duplicate and replayed reviews are rejected.", code: "SUBMISSION_ALREADY_DECIDED" }, { status: 409, headers: { "Cache-Control": "no-store" } });
+      }
       return Response.json({
-        previewOnly: true,
-        persisted: false,
-        verifiedFixture,
-        reviewer: authorization.user.id,
-        notice: "Approval is included only in this download. It is not persisted; commit it to the versioned validation dataset after review.",
+        persisted: true,
+        submissionId: result.submission.id,
+        status: result.status,
+        reviewedByUserId: result.reviewedByUserId,
+        reviewedAt: result.reviewedAt.toISOString(),
+        ...(result.status === "APPROVED" ? {
+          verifiedFixture: result.verifiedFixture,
+          notice: "The reviewed fixture is recorded in the protected audit workflow. Add it to the versioned benchmark dataset through code review.",
+        } : {
+          notice: "The rejection and review notes are recorded in the protected audit trail.",
+        }),
       }, { headers: { "Cache-Control": "no-store" } });
     }
 
@@ -96,7 +187,8 @@ export async function handleSuperAdminKpAccuracy(request: Request, dependencies:
         || typeof body.eventId !== "string") {
         return Response.json({ error: "Select one event dataset and event, confirm both sources were reviewed, and provide separate birth-data and event-source review notes.", code: "REVIEW_REQUIRED" }, { status: 422, headers: { "Cache-Control": "no-store" } });
       }
-      const imported = parseKpEventImport(body.content, body.format, dataset);
+      if (!importInput) return invalidImportResponse();
+      const imported = parseKpEventImport(importInput.content, importInput.format, dataset);
       if (dependencies.existingEventIds?.(dataset).includes(body.eventId)) {
         return Response.json({ error: "That event ID already exists in the versioned dataset.", code: "DUPLICATE_EVENT" }, { status: 409, headers: { "Cache-Control": "no-store" } });
       }
@@ -134,8 +226,9 @@ export async function handleSuperAdminKpAccuracy(request: Request, dependencies:
     }
 
     if (body.collection === "reference") {
+      if (!importInput) return invalidImportResponse();
       if (dependencies.previewReferenceImport) {
-        const preview = dependencies.previewReferenceImport(body.content, body.format);
+        const preview = dependencies.previewReferenceImport(importInput.content, importInput.format);
         const profiles = preview && typeof preview === "object" && "profiles" in preview && Array.isArray(preview.profiles)
           ? preview.profiles.length : 0;
         const comparison = preview && typeof preview === "object" && "comparison" in preview ? preview.comparison : null;
@@ -149,7 +242,7 @@ export async function handleSuperAdminKpAccuracy(request: Request, dependencies:
           comparison,
         }, { headers: { "Cache-Control": "no-store" } });
       }
-      const fixtures = parseKpReferenceImport(body.content, body.format);
+      const fixtures = parseKpReferenceImport(importInput.content, importInput.format);
       if (fixtures.length > 10) {
         return Response.json({ error: "Preview at most 10 reference profiles per import.", code: "IMPORT_LIMIT" }, { status: 422, headers: { "Cache-Control": "no-store" } });
       }
@@ -163,8 +256,9 @@ export async function handleSuperAdminKpAccuracy(request: Request, dependencies:
       }, { headers: { "Cache-Control": "no-store" } });
     }
     if (body.collection === "development-events" || body.collection === "validation-events") {
+      if (!importInput) return invalidImportResponse();
       const dataset: KpEventDataset = body.collection === "development-events" ? "development" : "validation";
-      const imported = parseKpEventImport(body.content, body.format, dataset);
+      const imported = parseKpEventImport(importInput.content, importInput.format, dataset);
       if (imported.events.length > 500 || imported.coverage.length > 100) {
         return Response.json({ error: "Event previews are limited to 500 events and 100 coverage records.", code: "IMPORT_LIMIT" }, { status: 422, headers: { "Cache-Control": "no-store" } });
       }
@@ -187,6 +281,9 @@ export async function handleSuperAdminKpAccuracy(request: Request, dependencies:
   } catch (error) {
     if (error instanceof KpValidationInputError) {
       return Response.json({ error: error.message, code: error.code }, { status: 422, headers: { "Cache-Control": "no-store" } });
+    }
+    if (error instanceof KpReferenceSubmissionInputError) {
+      return Response.json({ error: error.message, code: "INVALID_REFERENCE_REVIEW" }, { status: 422, headers: { "Cache-Control": "no-store" } });
     }
     throw error;
   }

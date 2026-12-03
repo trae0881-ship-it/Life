@@ -4,6 +4,30 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 
 type DashboardData = {
   statuses: Record<string, string>;
+  evidenceStatuses: {
+    comparison: "NO_COMPARISON_DATA" | "COMPARISON_COMPLETED_NO_DISCREPANCIES" | "COMPARISON_COMPLETED_WITH_DISCREPANCIES";
+    benchmark: "BENCHMARK_PENDING" | "BENCHMARK_COMPLETED";
+    predictiveValidation: "PREDICTIVE_VALIDATION_PENDING" | "PREDICTIVE_VALIDATION_COMPLETED";
+  };
+  pendingReferenceSubmissions: {
+    id: string;
+    profileId: string;
+    payload: unknown;
+    sourceMetadata: unknown;
+    sourceEvidenceChecksum: string;
+    payloadSha256: string;
+    submittedByUserId: string;
+    submittedAt: string;
+    reviewRequestedAt: string;
+  }[];
+  referenceReviewAudit: {
+    id: string;
+    submissionId: string;
+    actorUserId: string;
+    action: "SUBMITTED" | "APPROVED" | "REJECTED";
+    details: unknown;
+    createdAt: string;
+  }[];
   referenceProfiles: { independentlyBenchmarked: string; importedProfiles: number; verifiedReferenceFixtures: number; minimumProfilesRequired: number };
   benchmarkReport: {
     importedProfiles: number;
@@ -90,6 +114,7 @@ type DashboardData = {
   };
   outstandingDiscrepancies: { profileId: string; category: string; detail: string }[];
   discrepancyCount: number;
+  comparisonDiscrepancyCount: number;
   questionEngine: {
     existingPromptSuiteSize: number;
     localPromptTests: string;
@@ -114,7 +139,7 @@ type ImportPreview = {
     missingFields: string[];
     warnings: string[];
     validationErrors: string[];
-    sourceEvidence: { description: string; location: string } | null;
+    sourceEvidence: { description: string; location: string; sha256?: string } | null;
     referenceSoftware: string | null;
     referenceVersion: string | null;
     settings: { ayanamsa: string | null; houseSystem: string | null; nodeConfiguration: string | null };
@@ -153,16 +178,14 @@ type HistoricalEventForm = {
   eventSourceLocation: string;
 };
 
-const statusLabels: Record<string, string> = {
-  internalCalculationTesting: "Internal calculation tests",
-  independentReferenceBenchmark: "Independent references",
-  planetaryComparison: "Planetary comparison",
-  cuspComparison: "Cusp comparison",
-  subLordComparison: "Star/Sub/Sub-Sub Lord comparison",
-  dashaComparison: "Dasha comparison",
-  historicalBacktesting: "Historical backtesting",
-  predictiveValidation: "Prediction validation",
-  questionEngineIndependentValidation: "Question engine",
+const evidenceStatusLabels: Record<string, string> = {
+  NO_COMPARISON_DATA: "No comparison data",
+  COMPARISON_COMPLETED_NO_DISCREPANCIES: "Comparison completed; no discrepancies found",
+  COMPARISON_COMPLETED_WITH_DISCREPANCIES: "Comparison completed; discrepancies found",
+  BENCHMARK_PENDING: "Independent benchmark pending",
+  BENCHMARK_COMPLETED: "Independent benchmark completed",
+  PREDICTIVE_VALIDATION_PENDING: "Predictive validation pending",
+  PREDICTIVE_VALIDATION_COMPLETED: "Predictive validation completed",
 };
 const eventCategories = [
   ["education", "Education"],
@@ -209,7 +232,7 @@ const emptyEventForm: HistoricalEventForm = {
   eventSourceLocation: "",
 };
 
-export default function KpAccuracyDashboard({ email }: { email: string }) {
+export default function KpAccuracyDashboard({ email, userId }: { email: string; userId: string }) {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [collection, setCollection] = useState("reference");
   const [preview, setPreview] = useState<ImportPreview | null>(null);
@@ -220,6 +243,8 @@ export default function KpAccuracyDashboard({ email }: { email: string }) {
   const [birthReviewNotes, setBirthReviewNotes] = useState("");
   const [eventReviewNotes, setEventReviewNotes] = useState("");
   const [approvalDownload, setApprovalDownload] = useState<{ filename: string; content: string } | null>(null);
+  const [reviewNotice, setReviewNotice] = useState("");
+  const [pendingReviewId, setPendingReviewId] = useState("");
   const [historicalEvent, setHistoricalEvent] = useState<HistoricalEventForm>(emptyEventForm);
   const [eventDataset, setEventDataset] = useState<"development-events" | "validation-events">("development-events");
   const [loading, setLoading] = useState(true);
@@ -236,7 +261,10 @@ export default function KpAccuracyDashboard({ email }: { email: string }) {
       if (!response.ok || !result || typeof result !== "object" || !("statuses" in result)) {
         throw new Error("KP validation dashboard data could not be loaded.");
       }
-      setDashboard(result as DashboardData);
+      const loaded = result as DashboardData;
+      setDashboard(loaded);
+      setPendingReviewId((current) => loaded.pendingReferenceSubmissions.some((item) => item.id === current)
+        ? current : loaded.pendingReferenceSubmissions[0]?.id ?? "");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "KP validation dashboard data could not be loaded.");
     } finally {
@@ -296,9 +324,8 @@ export default function KpAccuracyDashboard({ email }: { email: string }) {
   }
 
   async function approveReviewedSource() {
-    const isReference = sourceImport?.collection === "reference";
-    if (!sourceImport || !reviewTargetId || !reviewConfirmed
-      || (isReference ? !reviewNotes.trim() : !birthReviewNotes.trim() || !eventReviewNotes.trim())) return;
+    if (!sourceImport || sourceImport.collection === "reference" || !reviewTargetId || !reviewConfirmed
+      || !birthReviewNotes.trim() || !eventReviewNotes.trim()) return;
     setReviewing(true);
     setError("");
     setApprovalDownload(null);
@@ -307,16 +334,14 @@ export default function KpAccuracyDashboard({ email }: { email: string }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: isReference ? "approve-reference" : "approve-event",
+          action: "approve-event",
           collection: sourceImport.collection,
           format: sourceImport.format,
           content: sourceImport.content,
-          profileId: isReference ? reviewTargetId : undefined,
-          eventId: isReference ? undefined : reviewTargetId,
+          eventId: reviewTargetId,
           confirmSourceReviewed: reviewConfirmed,
-          notes: isReference ? reviewNotes : undefined,
-          birthReviewNotes: isReference ? undefined : birthReviewNotes,
-          eventReviewNotes: isReference ? undefined : eventReviewNotes,
+          birthReviewNotes,
+          eventReviewNotes,
         }),
       });
       const result: unknown = await response.json();
@@ -325,16 +350,89 @@ export default function KpAccuracyDashboard({ email }: { email: string }) {
           ? result.error : "Source review could not be recorded.";
         throw new Error(message);
       }
-      const record = isReference && "verifiedFixture" in result
-        ? { schemaVersion: 1, fixtures: [result.verifiedFixture] }
-        : "verifiedDataset" in result ? result.verifiedDataset : null;
+      const record = "verifiedDataset" in result ? result.verifiedDataset : null;
       if (!record) throw new Error("Reviewer approval response did not contain a downloadable record.");
       setApprovalDownload({
-        filename: isReference ? `${reviewTargetId}-reviewed-reference.json` : `${sourceImport.collection}.reviewed.json`,
+        filename: `${sourceImport.collection}.reviewed.json`,
         content: JSON.stringify(record, null, 2),
       });
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Source review could not be recorded.");
+    } finally {
+      setReviewing(false);
+    }
+  }
+
+  async function submitReferenceForReview() {
+    if (!sourceImport || sourceImport.collection !== "reference" || !reviewTargetId) return;
+    setReviewing(true);
+    setError("");
+    setReviewNotice("");
+    try {
+      const response = await fetch("/api/super-admin/kp-accuracy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "submit-reference",
+          collection: "reference",
+          format: sourceImport.format,
+          content: sourceImport.content,
+          profileId: reviewTargetId,
+        }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok || !result || typeof result !== "object" || !("submission" in result)) {
+        const message = result && typeof result === "object" && "error" in result && typeof result.error === "string"
+          ? result.error : "Reference could not be submitted for independent review.";
+        throw new Error(message);
+      }
+      const submission = result.submission as { submissionId: string; profileId: string };
+      setReviewNotice(`Submission ${submission.submissionId} for ${submission.profileId} was recorded. A different Super Admin must review it.`);
+      await loadDashboard();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Reference could not be submitted for independent review.");
+    } finally {
+      setReviewing(false);
+    }
+  }
+
+  async function decideReferenceSubmission(decision: "APPROVED" | "REJECTED") {
+    if (!dashboard || !pendingReviewId || !reviewConfirmed || !reviewNotes.trim()) return;
+    setReviewing(true);
+    setError("");
+    setReviewNotice("");
+    setApprovalDownload(null);
+    try {
+      const response = await fetch("/api/super-admin/kp-accuracy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "review-reference",
+          submissionId: pendingReviewId,
+          decision,
+          confirmSourceReviewed: reviewConfirmed,
+          notes: reviewNotes,
+        }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok || !result || typeof result !== "object") {
+        const message = result && typeof result === "object" && "error" in result && typeof result.error === "string"
+          ? result.error : "Reference review could not be recorded.";
+        throw new Error(message);
+      }
+      if (decision === "APPROVED" && "verifiedFixture" in result) {
+        setApprovalDownload({
+          filename: `${pendingReviewId}-reviewed-reference.json`,
+          content: JSON.stringify({ schemaVersion: 1, fixtures: [result.verifiedFixture] }, null, 2),
+        });
+      } else {
+        setReviewNotice(`Reference submission ${pendingReviewId} was rejected and recorded in the audit trail.`);
+      }
+      setReviewConfirmed(false);
+      setReviewNotes("");
+      await loadDashboard();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Reference review could not be recorded.");
     } finally {
       setReviewing(false);
     }
@@ -428,7 +526,14 @@ export default function KpAccuracyDashboard({ email }: { email: string }) {
                 <div className="super-admin-table-wrap">
                   <table className="super-admin-audit-table">
                     <thead><tr><th scope="col">Validation area</th><th scope="col">Status</th></tr></thead>
-                    <tbody>{Object.entries(dashboard.statuses).map(([key, value]) => <tr key={key}><td>{statusLabels[key] ?? key}</td><td>{value.replaceAll("-", " ")}</td></tr>)}</tbody>
+                    <tbody>
+                      <tr><td>Internal calculation tests</td><td>Tracked by test suite; not runtime evidence</td></tr>
+                      <tr><td>Planetary, cusp, Sub Lord, and Dasha comparison</td><td>{evidenceStatusLabels[dashboard.evidenceStatuses.comparison]}</td></tr>
+                      <tr><td>Independent reference benchmark</td><td>{evidenceStatusLabels[dashboard.evidenceStatuses.benchmark]}</td></tr>
+                      <tr><td>Predictive validation</td><td>{evidenceStatusLabels[dashboard.evidenceStatuses.predictiveValidation]}</td></tr>
+                      <tr><td>Historical backtesting</td><td>{dashboard.statuses.historicalBacktesting.replaceAll("-", " ")}</td></tr>
+                      <tr><td>Question engine independent validation</td><td>{dashboard.statuses.questionEngineIndependentValidation.replaceAll("-", " ")}</td></tr>
+                    </tbody>
                   </table>
                 </div>
               </section>
@@ -446,7 +551,7 @@ export default function KpAccuracyDashboard({ email }: { email: string }) {
               <section className="kp-audit-panel" aria-labelledby="kp-benchmark-report-heading">
                 <h2 id="kp-benchmark-report-heading">Benchmark report</h2>
                 <p>{dashboard.benchmarkReport.importedProfiles} reference profiles imported; {dashboard.benchmarkReport.approvedProfiles} source-reviewed. Required profiles: {dashboard.benchmarkReport.requiredProfiles}; remaining profile slots: {dashboard.benchmarkReport.missingProfileSlots}.</p>
-                <p>Planetary references: {dashboard.benchmarkReport.planetaryReferencesAvailable}/{dashboard.benchmarkReport.planetaryReferencesRequired}; missing {dashboard.benchmarkReport.missingPlanetaryReferences}. Cusp references: {dashboard.benchmarkReport.cuspReferencesAvailable}/{dashboard.benchmarkReport.cuspReferencesRequired}; missing {dashboard.benchmarkReport.missingCuspReferences}. Profiles missing Dasha references: {dashboard.benchmarkReport.profilesMissingDashaReferences}. Reviewed calculation discrepancies: {dashboard.benchmarkReport.calculationDiscrepancies}.</p>
+                <p>Planetary references: {dashboard.benchmarkReport.planetaryReferencesAvailable}/{dashboard.benchmarkReport.planetaryReferencesRequired}; missing {dashboard.benchmarkReport.missingPlanetaryReferences}. Cusp references: {dashboard.benchmarkReport.cuspReferencesAvailable}/{dashboard.benchmarkReport.cuspReferencesRequired}; missing {dashboard.benchmarkReport.missingCuspReferences}. Profiles missing Dasha references: {dashboard.benchmarkReport.profilesMissingDashaReferences}. Comparison discrepancies: {dashboard.evidenceStatuses.comparison === "NO_COMPARISON_DATA" ? "not evaluated (no comparison data)" : dashboard.comparisonDiscrepancyCount}.</p>
                 <ul>{dashboard.benchmarkReport.remainingRequirements.map((requirement) => <li key={requirement}>{requirement}</li>)}</ul>
               </section>
               <section className="kp-audit-panel" aria-labelledby="kp-birth-reliability-heading">
@@ -461,7 +566,7 @@ export default function KpAccuracyDashboard({ email }: { email: string }) {
                     <td>{cusp.observedSubLords.join(", ")}</td><td>{cusp.observedSubSubLords.join(", ")}</td>
                   </tr>)}</tbody>
                 </table></div>
-                <details><summary>All nine sampled local times and Dasha-at-birth results</summary>
+                <details>                <summary>All nine sensitivity samples and Dasha-at-birth results (not independent reference profiles)</summary>
                   <div className="super-admin-table-wrap"><table className="super-admin-audit-table">
                     <thead><tr><th scope="col">Local time</th><th scope="col">Ascendant</th><th scope="col">Moon Nakshatra</th><th scope="col">Birth Mahadasha</th><th scope="col">Balance (years)</th></tr></thead>
                     <tbody>{dashboard.birthTimeReliability.samples.map((sample) => <tr key={sample.localTime}>
@@ -495,43 +600,103 @@ export default function KpAccuracyDashboard({ email }: { email: string }) {
                     <summary>{profile.profileId ?? `Profile ${index + 1}`}: {profile.complete ? "complete" : "incomplete"}{profile.eligibleForReview ? " · eligible for review" : ""}</summary>
                     <p>Reference source: {profile.referenceSoftware ?? "not provided"} {profile.referenceVersion ?? ""}. Status: {profile.verified ? "claimed verified (rejected for import)" : "unverified"}.</p>
                     <p>Reported settings: {profile.settings.ayanamsa ?? "ayanamsa missing"}; {profile.settings.houseSystem ?? "house system missing"}; {profile.settings.nodeConfiguration ?? "node configuration missing"}.</p>
-                    {profile.sourceEvidence && <p>Source evidence: {profile.sourceEvidence.description} · {profile.sourceEvidence.location}</p>}
+                    {profile.sourceEvidence && <p>Source evidence: {profile.sourceEvidence.description} · {profile.sourceEvidence.location}{profile.sourceEvidence.sha256 ? ` · SHA-256 ${profile.sourceEvidence.sha256}` : ""}</p>}
                     {profile.missingFields.length > 0 && <p>Missing or invalid fields: {profile.missingFields.join(", ")}</p>}
                     {profile.warnings.map((warning) => <p key={warning}>{warning}</p>)}
                     {profile.validationErrors.map((validationError) => <p key={validationError}>{validationError}</p>)}
                   </details>)}
                   {preview.comparison && <details><summary>Comparison details (reference values are rounded to source precision)</summary><pre>{JSON.stringify(preview.comparison, null, 2)}</pre></details>}
                   {sourceImport && <a href={`data:application/json;charset=utf-8,${encodeURIComponent(sourceImport.content)}`} download={sourceImport.collection === "reference" ? "kp-reference-preview.json" : `${sourceImport.collection}.json`}>Download staged import</a>}
-                  {sourceImport && (sourceImport.collection === "reference"
-                    ? preview.profilePreviews?.some((profile) => profile.eligibleForReview)
-                    : preview.events?.some((item) => item.verificationStatus !== "verified")) && (
+                  {sourceImport?.collection === "reference" && preview.profilePreviews?.some((profile) => profile.eligibleForReview) && (
                     <div className="kp-audit-review">
-                      <h3>Reviewer approval</h3>
-                      <p>Approval uses your Super Admin account ID and creates a downloadable reviewed record. It does not write to a database or versioned dataset.</p>
+                      <h3>Submit for independent review</h3>
+                      <p>Submission stores an immutable copy and source checksums in the protected audit queue. A different Super Admin must review it; this action does not approve the reference or add it to the benchmark.</p>
                       <label>Record to review
                         <select value={reviewTargetId} onChange={(event) => setReviewTargetId(event.target.value)}>
-                          {sourceImport.collection === "reference"
-                            ? preview.profilePreviews?.filter((profile) => profile.eligibleForReview).map((profile) => <option key={profile.profileId} value={profile.profileId ?? ""}>{profile.profileId}</option>)
-                            : preview.events?.filter((item) => item.verificationStatus !== "verified").map((item) => <option key={item.eventId} value={item.eventId}>{item.eventId} · {item.profileId} · {item.category}</option>)}
+                          {preview.profilePreviews?.filter((profile) => profile.eligibleForReview).map((profile) => <option key={profile.profileId} value={profile.profileId ?? ""}>{profile.profileId}</option>)}
                         </select>
                       </label>
-                      {sourceImport.collection === "reference"
-                        ? <label>Review notes<textarea value={reviewNotes} onChange={(event) => setReviewNotes(event.target.value)} rows={3} /></label>
-                        : <>
-                          <label>Birth-data review notes<textarea value={birthReviewNotes} onChange={(event) => setBirthReviewNotes(event.target.value)} rows={3} /></label>
-                          <label>Event-source review notes<textarea value={eventReviewNotes} onChange={(event) => setEventReviewNotes(event.target.value)} rows={3} /></label>
-                        </>}
-                      <label className="kp-audit-confirm"><input checked={reviewConfirmed} onChange={(event) => setReviewConfirmed(event.target.checked)} type="checkbox" />
-                        I inspected the external source evidence{sourceImport.collection === "reference" ? "." : ", the birth-data source, and the event source."}
-                      </label>
-                      <button disabled={reviewing || !reviewTargetId || !reviewConfirmed
-                        || (sourceImport.collection === "reference" ? !reviewNotes.trim() : !birthReviewNotes.trim() || !eventReviewNotes.trim())} onClick={() => void approveReviewedSource()} type="button">
-                        {reviewing ? "Recording review…" : "Approve reviewed source"}
+                      <button disabled={reviewing || !reviewTargetId} onClick={() => void submitReferenceForReview()} type="button">
+                        {reviewing ? "Submitting…" : "Submit for independent review"}
                       </button>
                     </div>
                   )}
-                  {approvalDownload && <p><a href={`data:application/json;charset=utf-8,${encodeURIComponent(approvalDownload.content)}`} download={approvalDownload.filename}>Download reviewed record</a>. Add it to the correct versioned KP dataset after review; no data was persisted.</p>}
+                  {sourceImport && sourceImport.collection !== "reference" && preview.events?.some((item) => item.verificationStatus !== "verified") && (
+                    <div className="kp-audit-review">
+                      <h3>Historical-event source review</h3>
+                      <p>Event records remain staged and are not saved to the validation datasets.</p>
+                      <label>Record to review
+                        <select value={reviewTargetId} onChange={(event) => setReviewTargetId(event.target.value)}>
+                          {preview.events.filter((item) => item.verificationStatus !== "verified").map((item) => <option key={item.eventId} value={item.eventId}>{item.eventId} · {item.profileId} · {item.category}</option>)}
+                        </select>
+                      </label>
+                      <label>Birth-data review notes<textarea value={birthReviewNotes} onChange={(event) => setBirthReviewNotes(event.target.value)} rows={3} /></label>
+                      <label>Event-source review notes<textarea value={eventReviewNotes} onChange={(event) => setEventReviewNotes(event.target.value)} rows={3} /></label>
+                      <label className="kp-audit-confirm"><input checked={reviewConfirmed} onChange={(event) => setReviewConfirmed(event.target.checked)} type="checkbox" />
+                        I inspected the birth-data source and the event source.
+                      </label>
+                      <button disabled={reviewing || !reviewTargetId || !reviewConfirmed || !birthReviewNotes.trim() || !eventReviewNotes.trim()} onClick={() => void approveReviewedSource()} type="button">
+                        {reviewing ? "Recording review…" : "Approve reviewed event"}
+                      </button>
+                    </div>
+                  )}
                 </div>}
+              </section>
+              <section className="kp-audit-panel" aria-labelledby="kp-reference-review-queue-heading">
+                <h2 id="kp-reference-review-queue-heading">Independent reference review queue</h2>
+                <p>Only submitted reference profiles appear here. Birth details and source evidence are available only in this Super Admin-protected view. Decisions are immutable and recorded in the review audit trail.</p>
+                {dashboard.pendingReferenceSubmissions.length === 0
+                  ? <p className="super-admin-unavailable">No pending reference submissions.</p>
+                  : <>
+                    <label>Pending submission
+                      <select value={pendingReviewId} onChange={(event) => setPendingReviewId(event.target.value)}>
+                        {dashboard.pendingReferenceSubmissions.map((submission) => (
+                          <option key={submission.id} value={submission.id}>{submission.profileId} · submitted by {submission.submittedByUserId}</option>
+                        ))}
+                      </select>
+                    </label>
+                    {dashboard.pendingReferenceSubmissions.filter((submission) => submission.id === pendingReviewId).map((submission) => (
+                      <div className="kp-audit-review" key={submission.id}>
+                        <p>Submitted: {submission.submittedAt}; review requested: {submission.reviewRequestedAt}.</p>
+                        <p>Source evidence SHA-256: <code>{submission.sourceEvidenceChecksum}</code></p>
+                        <p>Immutable submission SHA-256: <code>{submission.payloadSha256}</code></p>
+                        <details><summary>Inspect preserved source metadata</summary><pre>{JSON.stringify(submission.sourceMetadata, null, 2)}</pre></details>
+                        <details><summary>Inspect submitted profile and source metadata</summary><pre>{JSON.stringify(submission.payload, null, 2)}</pre></details>
+                        {submission.submittedByUserId === userId
+                          ? <p role="alert">You submitted this profile and cannot review it.</p>
+                          : <>
+                            <label>Review notes<textarea value={reviewNotes} onChange={(event) => setReviewNotes(event.target.value)} rows={3} /></label>
+                            <label className="kp-audit-confirm"><input checked={reviewConfirmed} onChange={(event) => setReviewConfirmed(event.target.checked)} type="checkbox" />
+                              I inspected the original source output, settings, and checksum.
+                            </label>
+                            <div className="kp-audit-review-actions">
+                              <button disabled={reviewing || !reviewConfirmed || !reviewNotes.trim()} onClick={() => void decideReferenceSubmission("APPROVED")} type="button">
+                                {reviewing ? "Recording review…" : "Approve reference"}
+                              </button>
+                              <button disabled={reviewing || !reviewConfirmed || !reviewNotes.trim()} onClick={() => void decideReferenceSubmission("REJECTED")} type="button">
+                                {reviewing ? "Recording review…" : "Reject reference"}
+                              </button>
+                            </div>
+                          </>}
+                      </div>
+                    ))}
+                  </>}
+                {reviewNotice && <p role="status">{reviewNotice}</p>}
+                {approvalDownload && <p><a href={`data:application/json;charset=utf-8,${encodeURIComponent(approvalDownload.content)}`} download={approvalDownload.filename}>Download reviewed record</a>. Add it to the versioned KP dataset through code review.</p>}
+                <details>
+                  <summary>Recent reference review audit ({dashboard.referenceReviewAudit.length})</summary>
+                  {dashboard.referenceReviewAudit.length === 0
+                    ? <p>No reference submission actions recorded.</p>
+                    : <div className="super-admin-table-wrap"><table className="super-admin-audit-table">
+                      <thead><tr><th scope="col">Time</th><th scope="col">Action</th><th scope="col">Submission</th><th scope="col">Actor</th><th scope="col">Audit details</th></tr></thead>
+                      <tbody>{dashboard.referenceReviewAudit.map((entry) => (
+                        <tr key={entry.id}>
+                          <td>{entry.createdAt}</td><td>{entry.action}</td><td>{entry.submissionId}</td><td>{entry.actorUserId}</td>
+                          <td><code>{JSON.stringify(entry.details)}</code></td>
+                        </tr>
+                      ))}</tbody>
+                    </table></div>}
+                </details>
               </section>
               <section className="kp-audit-panel" aria-labelledby="kp-audit-comparison-heading">
                 <h2 id="kp-audit-comparison-heading">Reviewed reference comparisons</h2>
@@ -613,7 +778,9 @@ export default function KpAccuracyDashboard({ email }: { email: string }) {
                 <h2 id="kp-audit-discrepancies-heading">Outstanding discrepancies</h2>
                 {dashboard.discrepancyCount
                   ? <ul>{dashboard.outstandingDiscrepancies.map((item, index) => <li key={`${item.profileId}-${item.category}-${index}`}><b>{item.profileId} · {item.category}:</b> {item.detail}</li>)}</ul>
-                  : <p>No reviewed fixture comparisons exist, so discrepancy count is not evidence of agreement.</p>}
+                  : dashboard.evidenceStatuses.comparison === "NO_COMPARISON_DATA"
+                    ? <p>No comparison data is available. Discrepancies have not been evaluated; zero is not agreement.</p>
+                    : <p>Comparisons completed with no discrepancies within the imported reference precision.</p>}
                 <p>Existing question suite: {dashboard.questionEngine.existingPromptSuiteSize} prompts; {dashboard.questionEngine.questionResponsesTested} responses across {dashboard.questionEngine.independentChartRuns} independently benchmarked chart runs. Status: {dashboard.questionEngine.status.replaceAll("-", " ")}.</p>
                 {dashboard.questionEngine.profiles.length > 0 && <ul>{dashboard.questionEngine.profiles.map((profile) => <li key={profile.profileId}>{profile.profileId}: {profile.passed}/{profile.promptCount} prompts passed.</li>)}</ul>}
                 {dashboard.questionEngine.skippedProfileIds.length > 0 && <p>Question audit skipped profiles with reference discrepancies: {dashboard.questionEngine.skippedProfileIds.join(", ")}.</p>}
