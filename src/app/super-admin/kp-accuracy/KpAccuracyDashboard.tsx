@@ -28,6 +28,29 @@ type DashboardData = {
     details: unknown;
     createdAt: string;
   }[];
+  pendingEventSubmissions: {
+    id: string;
+    dataset: "development" | "validation";
+    eventId: string;
+    profileId: string;
+    payload: unknown;
+    payloadSha256: string;
+    birthEvidenceMetadata: unknown;
+    eventEvidenceMetadata: unknown;
+    birthEvidenceChecksum: string;
+    eventEvidenceChecksum: string;
+    submittedByUserId: string;
+    submittedAt: string;
+    reviewRequestedAt: string;
+  }[];
+  eventReviewAudit: {
+    id: string;
+    submissionId: string;
+    actorUserId: string;
+    action: "SUBMITTED" | "APPROVED" | "REJECTED";
+    details: unknown;
+    createdAt: string;
+  }[];
   referenceProfiles: { independentlyBenchmarked: string; importedProfiles: number; verifiedReferenceFixtures: number; minimumProfilesRequired: number };
   benchmarkReport: {
     importedProfiles: number;
@@ -150,7 +173,15 @@ type ImportPreview = {
   summary?: { dataset: string; total: number; verified: number; userReported: number; unverified: number; profilesWithVerifiedCoverage: number };
   coverageRecords?: number;
   verifiedCoverageRecords?: number;
-  events?: { eventId: string; profileId: string; category: string; verificationStatus: string; birthVerified: boolean }[];
+  events?: {
+    eventId: string;
+    profileId: string;
+    category: string;
+    verificationStatus: string;
+    birthVerified: boolean;
+    birthEvidenceChecksumPresent: boolean;
+    eventEvidenceChecksumPresent: boolean;
+  }[];
 };
 
 type SourceImport = { content: string; format: "json" | "csv"; collection: string };
@@ -176,6 +207,8 @@ type HistoricalEventForm = {
   antara: string;
   eventSourceDescription: string;
   eventSourceLocation: string;
+  birthEvidenceSha256: string;
+  eventEvidenceSha256: string;
 };
 
 const evidenceStatusLabels: Record<string, string> = {
@@ -230,6 +263,8 @@ const emptyEventForm: HistoricalEventForm = {
   antara: "Ketu",
   eventSourceDescription: "",
   eventSourceLocation: "",
+  birthEvidenceSha256: "",
+  eventEvidenceSha256: "",
 };
 
 export default function KpAccuracyDashboard({ email, userId }: { email: string; userId: string }) {
@@ -245,6 +280,8 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
   const [approvalDownload, setApprovalDownload] = useState<{ filename: string; content: string } | null>(null);
   const [reviewNotice, setReviewNotice] = useState("");
   const [pendingReviewId, setPendingReviewId] = useState("");
+  const [pendingEventReviewId, setPendingEventReviewId] = useState("");
+  const [eventReviewNotice, setEventReviewNotice] = useState("");
   const [historicalEvent, setHistoricalEvent] = useState<HistoricalEventForm>(emptyEventForm);
   const [eventDataset, setEventDataset] = useState<"development-events" | "validation-events">("development-events");
   const [loading, setLoading] = useState(true);
@@ -265,6 +302,8 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
       setDashboard(loaded);
       setPendingReviewId((current) => loaded.pendingReferenceSubmissions.some((item) => item.id === current)
         ? current : loaded.pendingReferenceSubmissions[0]?.id ?? "");
+      setPendingEventReviewId((current) => loaded.pendingEventSubmissions.some((item) => item.id === current)
+        ? current : loaded.pendingEventSubmissions[0]?.id ?? "");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "KP validation dashboard data could not be loaded.");
     } finally {
@@ -284,6 +323,7 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
     setReviewNotes("");
     setBirthReviewNotes("");
     setEventReviewNotes("");
+    setEventReviewNotice("");
     try {
       const response = await fetch("/api/super-admin/kp-accuracy", {
         method: "POST",
@@ -323,22 +363,55 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
     }
   }
 
-  async function approveReviewedSource() {
-    if (!sourceImport || sourceImport.collection === "reference" || !reviewTargetId || !reviewConfirmed
-      || !birthReviewNotes.trim() || !eventReviewNotes.trim()) return;
+  async function submitEventForReview() {
+    if (!sourceImport || sourceImport.collection === "reference" || !reviewTargetId) return;
     setReviewing(true);
     setError("");
-    setApprovalDownload(null);
+    setEventReviewNotice("");
     try {
       const response = await fetch("/api/super-admin/kp-accuracy", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          action: "approve-event",
+          action: "submit-event",
           collection: sourceImport.collection,
           format: sourceImport.format,
           content: sourceImport.content,
           eventId: reviewTargetId,
+        }),
+      });
+      const result: unknown = await response.json();
+      if (!response.ok || !result || typeof result !== "object" || !("submission" in result)) {
+        const message = result && typeof result === "object" && "error" in result && typeof result.error === "string"
+          ? result.error : "Historical event could not be submitted for review.";
+        throw new Error(message);
+      }
+      const submission = result.submission as { submissionId: string; eventId: string };
+      setEventReviewNotice(`Event ${submission.eventId} was submitted as ${submission.submissionId}. A different Super Admin must review it.`);
+      setPreview(null);
+      setSourceImport(null);
+      await loadDashboard();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Historical event could not be submitted for review.");
+    } finally {
+      setReviewing(false);
+    }
+  }
+
+  async function decideEventSubmission(decision: "APPROVED" | "REJECTED") {
+    if (!dashboard || !pendingEventReviewId || !reviewConfirmed
+      || !birthReviewNotes.trim() || !eventReviewNotes.trim()) return;
+    setReviewing(true);
+    setError("");
+    setEventReviewNotice("");
+    try {
+      const response = await fetch("/api/super-admin/kp-accuracy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "review-event",
+          submissionId: pendingEventReviewId,
+          decision,
           confirmSourceReviewed: reviewConfirmed,
           birthReviewNotes,
           eventReviewNotes,
@@ -347,17 +420,19 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
       const result: unknown = await response.json();
       if (!response.ok || !result || typeof result !== "object") {
         const message = result && typeof result === "object" && "error" in result && typeof result.error === "string"
-          ? result.error : "Source review could not be recorded.";
+          ? result.error : "Historical-event review could not be recorded.";
         throw new Error(message);
       }
-      const record = "verifiedDataset" in result ? result.verifiedDataset : null;
-      if (!record) throw new Error("Reviewer approval response did not contain a downloadable record.");
-      setApprovalDownload({
-        filename: `${sourceImport.collection}.reviewed.json`,
-        content: JSON.stringify(record, null, 2),
-      });
+      const status = "status" in result && typeof result.status === "string" ? result.status : decision;
+      setEventReviewNotice(status === "APPROVED"
+        ? "Event approval was recorded; approved evidence is available to its designated dataset only."
+        : "Event rejection was recorded in the review audit trail.");
+      setReviewConfirmed(false);
+      setBirthReviewNotes("");
+      setEventReviewNotes("");
+      await loadDashboard();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Source review could not be recorded.");
+      setError(reason instanceof Error ? reason.message : "Historical-event review could not be recorded.");
     } finally {
       setReviewing(false);
     }
@@ -463,6 +538,7 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
           sourceEvidence: {
             description: historicalEvent.birthSourceDescription.trim(),
             location: historicalEvent.birthSourceLocation.trim(),
+            ...(historicalEvent.birthEvidenceSha256.trim() ? { sha256: historicalEvent.birthEvidenceSha256.trim() } : {}),
           },
         },
         category: historicalEvent.category,
@@ -473,6 +549,7 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
         sourceEvidence: {
           description: historicalEvent.eventSourceDescription.trim(),
           location: historicalEvent.eventSourceLocation.trim(),
+          ...(historicalEvent.eventEvidenceSha256.trim() ? { sha256: historicalEvent.eventEvidenceSha256.trim() } : {}),
         },
         relevantHouses: houses,
         runningDasha: {
@@ -623,23 +700,28 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
                   )}
                   {sourceImport && sourceImport.collection !== "reference" && preview.events?.some((item) => item.verificationStatus !== "verified") && (
                     <div className="kp-audit-review">
-                      <h3>Historical-event source review</h3>
-                      <p>Event records remain staged and are not saved to the validation datasets.</p>
+                      <h3>Submit an event for independent review</h3>
+                      <p>Submission records your authenticated identity and source checksums. A different Super Admin must review both sources. Pending events do not contribute to backtesting.</p>
                       <label>Record to review
                         <select value={reviewTargetId} onChange={(event) => setReviewTargetId(event.target.value)}>
-                          {preview.events.filter((item) => item.verificationStatus !== "verified").map((item) => <option key={item.eventId} value={item.eventId}>{item.eventId} · {item.profileId} · {item.category}</option>)}
+                          {preview.events.filter((item) => item.verificationStatus !== "verified").map((item) => <option key={item.eventId} value={item.eventId}>
+                            {item.eventId} · {item.profileId} · {item.category}
+                            {item.birthEvidenceChecksumPresent && item.eventEvidenceChecksumPresent ? " · checksums present" : " · source checksum missing"}
+                          </option>)}
                         </select>
                       </label>
-                      <label>Birth-data review notes<textarea value={birthReviewNotes} onChange={(event) => setBirthReviewNotes(event.target.value)} rows={3} /></label>
-                      <label>Event-source review notes<textarea value={eventReviewNotes} onChange={(event) => setEventReviewNotes(event.target.value)} rows={3} /></label>
-                      <label className="kp-audit-confirm"><input checked={reviewConfirmed} onChange={(event) => setReviewConfirmed(event.target.checked)} type="checkbox" />
-                        I inspected the birth-data source and the event source.
-                      </label>
-                      <button disabled={reviewing || !reviewTargetId || !reviewConfirmed || !birthReviewNotes.trim() || !eventReviewNotes.trim()} onClick={() => void approveReviewedSource()} type="button">
-                        {reviewing ? "Recording review…" : "Approve reviewed event"}
+                      {preview.events.find((item) => item.eventId === reviewTargetId
+                        && (!item.birthEvidenceChecksumPresent || !item.eventEvidenceChecksumPresent))
+                        && <p role="alert">Add valid SHA-256 checksums for both cited source files before submission.</p>}
+                      <button disabled={reviewing || !reviewTargetId
+                        || !preview.events.some((item) => item.eventId === reviewTargetId
+                          && item.birthEvidenceChecksumPresent && item.eventEvidenceChecksumPresent)}
+                      onClick={() => void submitEventForReview()} type="button">
+                        {reviewing ? "Submitting…" : "Submit for independent review"}
                       </button>
                     </div>
                   )}
+                  {eventReviewNotice && <p role="status">{eventReviewNotice}</p>}
                 </div>}
               </section>
               <section className="kp-audit-panel" aria-labelledby="kp-reference-review-queue-heading">
@@ -698,6 +780,69 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
                     </table></div>}
                 </details>
               </section>
+              <section className="kp-audit-panel" aria-labelledby="kp-event-review-queue-heading">
+                <h2 id="kp-event-review-queue-heading">Historical-event independent review queue</h2>
+                <p>Only persisted submissions appear here. Development and validation status is fixed at submission; pending and rejected events are excluded from backtesting.</p>
+                {dashboard.pendingEventSubmissions.length === 0
+                  ? <p className="super-admin-unavailable">No pending historical-event submissions.</p>
+                  : <>
+                    <label>Pending event
+                      <select value={pendingEventReviewId} onChange={(event) => setPendingEventReviewId(event.target.value)}>
+                        {dashboard.pendingEventSubmissions.map((submission) => (
+                          <option key={submission.id} value={submission.id}>
+                            {submission.dataset} · {submission.eventId} · {submission.profileId} · submitted by {submission.submittedByUserId}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {dashboard.pendingEventSubmissions.filter((submission) => submission.id === pendingEventReviewId).map((submission) => (
+                      <div className="kp-audit-review" key={submission.id}>
+                        <p>Dataset: {submission.dataset}; submitted: {submission.submittedAt}; review requested: {submission.reviewRequestedAt}.</p>
+                        <p>Birth-source SHA-256: <code>{submission.birthEvidenceChecksum}</code></p>
+                        <p>Event-source SHA-256: <code>{submission.eventEvidenceChecksum}</code></p>
+                        <p>Immutable submission SHA-256: <code>{submission.payloadSha256}</code></p>
+                        <details><summary>Inspect preserved source metadata</summary>
+                          <pre>{JSON.stringify({ birth: submission.birthEvidenceMetadata, event: submission.eventEvidenceMetadata }, null, 2)}</pre>
+                        </details>
+                        <details><summary>Inspect submitted event</summary><pre>{JSON.stringify(submission.payload, null, 2)}</pre></details>
+                        {submission.submittedByUserId === userId
+                          ? <p role="alert">You submitted this event and cannot review it.</p>
+                          : <>
+                            <label>Birth-data review notes<textarea value={birthReviewNotes} onChange={(event) => setBirthReviewNotes(event.target.value)} rows={3} /></label>
+                            <label>Event-source review notes<textarea value={eventReviewNotes} onChange={(event) => setEventReviewNotes(event.target.value)} rows={3} /></label>
+                            <label className="kp-audit-confirm"><input checked={reviewConfirmed} onChange={(event) => setReviewConfirmed(event.target.checked)} type="checkbox" />
+                              I inspected both original evidence sources and their checksums.
+                            </label>
+                            <div className="kp-audit-review-actions">
+                              <button disabled={reviewing || !reviewConfirmed || !birthReviewNotes.trim() || !eventReviewNotes.trim()}
+                                onClick={() => void decideEventSubmission("APPROVED")} type="button">
+                                {reviewing ? "Recording review…" : "Approve event"}
+                              </button>
+                              <button disabled={reviewing || !reviewConfirmed || !birthReviewNotes.trim() || !eventReviewNotes.trim()}
+                                onClick={() => void decideEventSubmission("REJECTED")} type="button">
+                                {reviewing ? "Recording review…" : "Reject event"}
+                              </button>
+                            </div>
+                          </>}
+                      </div>
+                    ))}
+                  </>}
+                {eventReviewNotice && <p role="status">{eventReviewNotice}</p>}
+                <details>
+                  <summary>Recent event review audit ({dashboard.eventReviewAudit.length})</summary>
+                  {dashboard.eventReviewAudit.length === 0
+                    ? <p>No historical-event submission actions recorded.</p>
+                    : <div className="super-admin-table-wrap"><table className="super-admin-audit-table">
+                      <thead><tr><th scope="col">Time</th><th scope="col">Action</th><th scope="col">Submission</th><th scope="col">Actor</th><th scope="col">Audit details</th></tr></thead>
+                      <tbody>{dashboard.eventReviewAudit.map((entry) => (
+                        <tr key={entry.id}>
+                          <td>{entry.createdAt}</td><td>{entry.action}</td><td>{entry.submissionId}</td><td>{entry.actorUserId}</td>
+                          <td><code>{JSON.stringify(entry.details)}</code></td>
+                        </tr>
+                      ))}</tbody>
+                    </table></div>}
+                </details>
+              </section>
               <section className="kp-audit-panel" aria-labelledby="kp-audit-comparison-heading">
                 <h2 id="kp-audit-comparison-heading">Reviewed reference comparisons</h2>
                 {dashboard.comparisons.length === 0
@@ -714,7 +859,7 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
               <section className="kp-audit-panel" aria-labelledby="kp-audit-events-heading">
                 <h2 id="kp-audit-events-heading">Historical datasets</h2>
                 <p>Development: {dashboard.historicalEvents.development.total} events ({dashboard.historicalEvents.development.verified} source-verified). Validation: {dashboard.historicalEvents.validation.total} events ({dashboard.historicalEvents.validation.verified} source-verified) across {dashboard.historicalEvents.validation.profilesWithVerifiedCoverage} reviewed profiles.</p>
-                <p>Events entered below are staged as user-reported. They are never automatically verified or saved. Validation events must not be used to tune rules.</p>
+                <p>Preview remains unpersisted. Explicit submission stores a pending event; only a separate authorized reviewer can approve it. Approved validation events enter backtesting only when covered by separately reviewed validation coverage. Never tune rules against validation events.</p>
                 <form className="kp-audit-event-form" onSubmit={(event) => void previewHistoricalEvent(event)}>
                   <h3>Enter a historical event</h3>
                   <div className="kp-audit-form-grid">
@@ -762,8 +907,10 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
                     </label>)}
                     <label>Birth source evidence description<input required value={historicalEvent.birthSourceDescription} onChange={(event) => setHistoricalEvent({ ...historicalEvent, birthSourceDescription: event.target.value })} /></label>
                     <label>Birth source location or citation<input required value={historicalEvent.birthSourceLocation} onChange={(event) => setHistoricalEvent({ ...historicalEvent, birthSourceLocation: event.target.value })} /></label>
+                    <label>Birth source file SHA-256<input pattern="[A-Fa-f0-9]{64}" value={historicalEvent.birthEvidenceSha256} onChange={(event) => setHistoricalEvent({ ...historicalEvent, birthEvidenceSha256: event.target.value })} /></label>
                     <label>Event source evidence description<input required value={historicalEvent.eventSourceDescription} onChange={(event) => setHistoricalEvent({ ...historicalEvent, eventSourceDescription: event.target.value })} /></label>
                     <label>Event source location or citation<input required value={historicalEvent.eventSourceLocation} onChange={(event) => setHistoricalEvent({ ...historicalEvent, eventSourceLocation: event.target.value })} /></label>
+                    <label>Event source file SHA-256<input pattern="[A-Fa-f0-9]{64}" value={historicalEvent.eventEvidenceSha256} onChange={(event) => setHistoricalEvent({ ...historicalEvent, eventEvidenceSha256: event.target.value })} /></label>
                   </div>
                   <p>Status is fixed to user-reported. Event-category house defaults are prompts based on the documented backtest rules; review and correct the recorded houses to match the evidence.</p>
                   {eventDataset === "validation-events" && <p className="kp-audit-warning">Validation data must remain isolated from rule development. Use only after the method is frozen and a separate reviewer approves the sources.</p>}

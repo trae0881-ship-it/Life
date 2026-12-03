@@ -16,10 +16,20 @@ import {
   listPendingKpReferenceSubmissions,
 } from "@/server/kp-reference-submissions";
 import {
+  kpEventSubmissionRepository,
+  listPendingKpEventSubmissions,
+} from "@/server/kp-event-submissions";
+import type { KpEventDataset, KpHistoricalEvent } from "@/calculation/kp-backtest";
+import {
   createKpReferenceSubmission,
   decideKpReferenceSubmission,
   type KpReferenceSubmissionAction,
 } from "@/server/kp-reference-review";
+import {
+  createKpEventSubmission,
+  decideKpEventSubmission,
+  type KpEventReviewAction,
+} from "@/server/kp-event-review";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,13 +38,18 @@ function dependencies() {
   return {
     authorize: requireRole,
     readBody: (request: Request) => readJson(request, 1_000_000),
-    loadDashboard: getKpAccuracyDashboardData,
+    loadDashboard: async () => getKpAccuracyDashboardData(await kpEventSubmissionRepository.listApproved()),
     loadAcquisitionDownload: loadKpAcquisitionDownload,
     previewReferenceImport: previewKpReferenceImport,
     existingReferenceProfileIds: getKpReferenceProfileIds,
-    existingEventIds: getKpEventIds,
+    existingEventIds: async (dataset: "development" | "validation") => [
+      ...getKpEventIds(dataset),
+      ...await kpEventSubmissionRepository.listActiveEventIds(dataset),
+    ],
     listPendingReferenceSubmissions: listPendingKpReferenceSubmissions,
     listRecentReferenceReviewAudit: () => kpReferenceSubmissionRepository.listRecentAudit(),
+    listPendingEventSubmissions: listPendingKpEventSubmissions,
+    listRecentEventReviewAudit: () => kpEventSubmissionRepository.listRecentAudit(),
     createReferenceSubmission: (fixture: KpReferenceFixture, submittedByUserId: string) =>
       createKpReferenceSubmission(kpReferenceSubmissionRepository, fixture, submittedByUserId),
     decideReferenceSubmission: (input: {
@@ -44,6 +59,16 @@ function dependencies() {
       notes: string;
     }) =>
       decideKpReferenceSubmission(kpReferenceSubmissionRepository, input),
+    createEventSubmission: (dataset: KpEventDataset, event: KpHistoricalEvent, submittedByUserId: string) =>
+      createKpEventSubmission(kpEventSubmissionRepository, dataset, event, submittedByUserId),
+    decideEventSubmission: (input: {
+      submissionId: string;
+      reviewerUserId: string;
+      action: KpEventReviewAction;
+      birthReviewNotes: string;
+      eventReviewNotes: string;
+    }) =>
+      decideKpEventSubmission(kpEventSubmissionRepository, input),
   };
 }
 

@@ -20,6 +20,10 @@ import {
 } from "../calculation/kp-backtest.ts";
 import type { BirthInput } from "../calculation/time.ts";
 import { auditKpQuestionAnswers, KP_AUDIT_QUESTION_PROMPTS } from "./kp-question-benchmark.ts";
+import {
+  includeApprovedKpEventSubmissions,
+  type KpEventSubmissionRecord,
+} from "./kp-event-review.ts";
 
 function readDataset(name: string) {
   const file = path.join(process.cwd(), "data", "kp-validation", name);
@@ -278,10 +282,10 @@ export function getKpComparisonEvidenceStatus(completedComparisons: number, comp
     : "COMPARISON_COMPLETED_NO_DISCREPANCIES" as const;
 }
 
-export function getKpAccuracyDashboardData() {
+export function getKpAccuracyDashboardData(approvedEventSubmissions: readonly KpEventSubmissionRecord[] = []) {
   const fixtures = referenceFixtures();
-  const development = eventDataset("development");
-  const validation = eventDataset("validation");
+  const development = includeApprovedKpEventSubmissions(eventDataset("development"), approvedEventSubmissions);
+  const validation = includeApprovedKpEventSubmissions(eventDataset("validation"), approvedEventSubmissions);
   const { comparisons, outstandingDiscrepancies } = calculateReferenceComparisons(fixtures);
   const independentlyComparedProfiles = comparisons.length;
   const benchmarkStatus = getKpReferenceDashboardStatus(fixtures, independentlyComparedProfiles);

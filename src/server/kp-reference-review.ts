@@ -1,9 +1,9 @@
-import { createHash } from "node:crypto";
 import {
   markKpReferenceVerified,
   parseKpReferenceImport,
   type KpReferenceFixture,
 } from "../calculation/kp-benchmark.ts";
+import { sha256CanonicalJson } from "./kp-evidence-hash.ts";
 
 export type KpReferenceSubmissionStatus = "PENDING" | "APPROVED" | "REJECTED";
 export type KpReferenceSubmissionAction = "APPROVED" | "REJECTED";
@@ -67,17 +67,8 @@ export class KpReferenceSubmissionInputError extends Error {
   }
 }
 
-function canonicalize(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(canonicalize);
-  if (value && typeof value === "object") {
-    return Object.fromEntries(Object.entries(value).sort(([left], [right]) => left.localeCompare(right))
-      .map(([key, item]) => [key, canonicalize(item)]));
-  }
-  return value;
-}
-
 export function kpReferencePayloadSha256(value: unknown): string {
-  return createHash("sha256").update(JSON.stringify(canonicalize(value))).digest("hex");
+  return sha256CanonicalJson(value);
 }
 
 function sourceMetadata(fixture: KpReferenceFixture): Record<string, unknown> {

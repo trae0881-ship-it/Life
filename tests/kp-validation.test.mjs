@@ -794,7 +794,7 @@ test("reference submissions require a source checksum and detect changes to the 
   assert.equal((await repository.findSubmission(submission.id)).status, "PENDING");
 });
 
-test("historical-event reviewer approval independently marks birth and event evidence in an export only", async () => {
+test("legacy direct historical-event approval is disabled", async () => {
   const sample = event("profile-review", 0);
   const dependencies = {
     authorize: async () => ({ status: 200, user: { id: "super-admin-42" } }),
@@ -816,14 +816,8 @@ test("historical-event reviewer approval independently marks birth and event evi
     }),
   }), dependencies);
   const body = await response.json();
-  assert.equal(response.status, 200);
-  assert.equal(body.persisted, false);
-  assert.equal(body.verifiedDataset.dataset, "development");
-  assert.equal(body.verifiedDataset.events[0].birth.verified, true);
-  assert.equal(body.verifiedDataset.events[0].verificationStatus, "verified");
-  assert.equal(body.verifiedDataset.events[0].birth.review.notes, "Reviewed the birth-record source.");
-  assert.equal(body.verifiedDataset.events[0].review.notes, "Reviewed the event source.");
-  assert.equal(body.verifiedDataset.events[0].review.reviewer, "super-admin-42");
+  assert.equal(response.status, 410);
+  assert.equal(body.code, "INDEPENDENT_REVIEW_REQUIRED");
 });
 
 test("Rajpura acquisition downloads require authorization and use a fixed allow-list", async () => {

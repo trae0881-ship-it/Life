@@ -38,7 +38,7 @@ export type KpHistoricalEvent = {
     latitude: number;
     longitude: number;
     verified: boolean;
-    sourceEvidence: { description: string; location: string };
+    sourceEvidence: { description: string; location: string; sha256?: string };
     review?: { reviewer: string; reviewedAt: string; notes: string };
   };
   category: (typeof KP_EVENT_CATEGORIES)[number];
@@ -46,7 +46,7 @@ export type KpHistoricalEvent = {
   datePrecision: "day" | "month" | "year";
   birthTimeConfidence: (typeof KP_EVENT_BIRTH_TIME_CONFIDENCE)[number];
   verificationStatus: "verified" | "user-reported" | "unverified";
-  sourceEvidence: { description: string; location: string };
+  sourceEvidence: { description: string; location: string; sha256?: string };
   relevantHouses: number[];
   runningDasha: { mahadasha: string; bhukti: string; antara: string };
   review?: { reviewer: string; reviewedAt: string; notes: string };
@@ -87,6 +87,8 @@ function assertEvent(event: unknown, mode: "import" | "stored"): asserts event i
     || typeof event.birth.longitude !== "number" || !Number.isFinite(event.birth.longitude) || event.birth.longitude < -180 || event.birth.longitude > 180
     || typeof event.birth.verified !== "boolean"
     || !isRecord(event.birth.sourceEvidence) || !isText(event.birth.sourceEvidence.description) || !isText(event.birth.sourceEvidence.location)
+    || (event.birth.sourceEvidence.sha256 !== undefined
+      && (typeof event.birth.sourceEvidence.sha256 !== "string" || !/^[a-f0-9]{64}$/i.test(event.birth.sourceEvidence.sha256)))
     || !KP_EVENT_CATEGORIES.includes(event.category as (typeof KP_EVENT_CATEGORIES)[number])
     || !isRecord(event.actualDateRange) || !isDate(event.actualDateRange.start) || !isDate(event.actualDateRange.end)
     || event.actualDateRange.start > event.actualDateRange.end
@@ -94,6 +96,8 @@ function assertEvent(event: unknown, mode: "import" | "stored"): asserts event i
     || !KP_EVENT_BIRTH_TIME_CONFIDENCE.includes(event.birthTimeConfidence as (typeof KP_EVENT_BIRTH_TIME_CONFIDENCE)[number])
     || !["verified", "user-reported", "unverified"].includes(String(event.verificationStatus))
     || !isRecord(event.sourceEvidence) || !isText(event.sourceEvidence.description) || !isText(event.sourceEvidence.location)
+    || (event.sourceEvidence.sha256 !== undefined
+      && (typeof event.sourceEvidence.sha256 !== "string" || !/^[a-f0-9]{64}$/i.test(event.sourceEvidence.sha256)))
     || !Array.isArray(event.relevantHouses) || event.relevantHouses.length === 0
     || event.relevantHouses.some((house) => !Number.isInteger(house) || Number(house) < 1 || Number(house) > 12)
     || !isRecord(event.runningDasha)
