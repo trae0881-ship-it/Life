@@ -370,6 +370,8 @@ export default function SuperAdminDashboard({ email, userId }: { email: string; 
           <a href="/super-admin/database">Database Center</a>
           <a href="/super-admin/kp-learning">KP Learning &amp; Research</a>
           <a href="/super-admin/kp-accuracy">KP Accuracy Audit</a>
+          <a href="/super-admin/calculation-audit">Calculation audit</a>
+          <a href="/learning/manage">YouTube Learning</a>
           <a href="/admin/scripts">Head / body scripts</a>
         </nav>
         <div className="super-admin-sidebar-foot">

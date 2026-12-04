@@ -7,6 +7,7 @@ const contentSecurityPolicy = [
   "img-src 'self' data:",
   "font-src 'self'",
   "connect-src 'self'",
+  "frame-src https://www.youtube-nocookie.com",
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
@@ -18,7 +19,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   output: "standalone",
   outputFileTracingIncludes: {
-    "/*": ["./data/ephemeris-manifest.json", "./data/ephemeris/**/*", "./data/verification/**/*", "./data/locations/**/*", "./node_modules/@swisseph/node/**/*"],
+    "/*": ["./data/ephemeris-manifest.json", "./data/ephemeris/**/*", "./data/reference/**/*", "./data/verification/**/*", "./data/locations/**/*", "./node_modules/@swisseph/node/**/*"],
   },
   async headers() {
     return [

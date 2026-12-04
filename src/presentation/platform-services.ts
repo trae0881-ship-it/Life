@@ -22,6 +22,17 @@ export const platformServices = [
     keywords: ["kp", "cusps", "sub-lord", "significators"],
   },
   {
+    id: "youtube-learning",
+    label: "YouTube Learning",
+    categoryKey: "dashboard.services.group.astrology",
+    nameKey: "dashboard.services.learning.name",
+    descriptionKey: "dashboard.services.learning.description",
+    actionKey: "dashboard.services.learning.action",
+    href: "/learning",
+    icon: "▶",
+    keywords: ["youtube", "learning", "lessons", "courses", "video", "playlist"],
+  },
+  {
     id: "numerology",
     label: "Numerology",
     categoryKey: "dashboard.services.group.numerology",

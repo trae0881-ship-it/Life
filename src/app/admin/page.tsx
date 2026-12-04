@@ -73,5 +73,6 @@ export default async function AdminPage() {
     <p>Account and record access is enforced by server-side role and ownership checks.</p>
     <p><a href="/admin/api">Manage developer API access</a></p>
     <p><a href="/admin/scripts">Manage trusted head and body scripts</a></p>
+    <p><a href="/learning/manage">Manage YouTube learning content</a></p>
   </main>;
 }

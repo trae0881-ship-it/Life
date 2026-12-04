@@ -19,7 +19,7 @@ test("authenticated dashboard exposes implemented services with working routes a
   assert.match(dashboard, /type="search"/);
   assert.match(dashboard, /filteredServices/);
   assert.match(dashboard, /aria-label=\{t\("dashboard\.services\.navigation"\)\}/);
-  assert.deepEqual(platformServices.map((service) => service.id), ["vedic", "kp", "numerology", "palmistry", "tarot"]);
+  assert.deepEqual(platformServices.map((service) => service.id), ["vedic", "kp", "youtube-learning", "numerology", "palmistry", "tarot"]);
   for (const service of platformServices) {
     const route = service.href.split(/[?#]/, 1)[0];
     const page = source(`src/app${route}/page.tsx`);
