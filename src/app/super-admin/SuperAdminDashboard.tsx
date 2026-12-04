@@ -1,10 +1,13 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { readLanguagePreference } from "@/presentation/language-preference";
 import { translate, type Language } from "@/presentation/language";
 import SuperAdminReportMonitoring from "./SuperAdminReportMonitoring";
 import DeveloperManagementDashboard from "./DeveloperManagementDashboard";
+
+const SuperAdminPerformanceDashboard = dynamic(() => import("./SuperAdminPerformanceDashboard"));
 
 type Metrics = {
   accounts: number;
@@ -39,15 +42,16 @@ type AuditEvent = {
   createdAt: string;
 };
 type AuditFilters = { action: string; startDate: string; endDate: string };
-type ModuleId = "overview" | "users" | "developers" | "kundaliReports" | "health" | "auditLogs";
+type ModuleId = "overview" | "users" | "developers" | "kundaliReports" | "health" | "performance" | "auditLogs";
 
-const modules: ModuleId[] = ["overview", "kundaliReports", "health", "auditLogs"];
+const modules: ModuleId[] = ["overview", "kundaliReports", "health", "performance", "auditLogs"];
 const moduleLabels: Record<ModuleId, string> = {
   overview: "superAdmin.overview",
   users: "superAdmin.users",
   developers: "superAdmin.developers",
   kundaliReports: "superAdmin.kundaliReports",
   health: "superAdmin.health",
+  performance: "superAdmin.performance",
   auditLogs: "superAdmin.auditLogs",
 };
 
@@ -589,6 +593,8 @@ export default function SuperAdminDashboard({
                 </div>
               ) : null}
             </section>
+          ) : activeModule === "performance" ? (
+            <SuperAdminPerformanceDashboard language={language} />
           ) : (
             <p className="super-admin-unavailable" role="status">{t("superAdmin.noMetrics")}</p>
           )}

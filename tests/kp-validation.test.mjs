@@ -516,6 +516,35 @@ test("backtest only reports rates after predefined profile, event, and reviewed-
   assert.equal(result.falsePositivePeriods, 0);
   assert.equal(result.performancePercentages.eventDetection, 100);
 
+  const wrongDashaCandidates = candidates.map((candidate, index) =>
+    index === 0 ? { ...candidate, mahadasha: "Mars" } : candidate);
+  const wrongDashaResult = evaluateKpBacktest(dataset, wrongDashaCandidates);
+  assert.equal(wrongDashaResult.correctlyIdentifiedPeriods, 10);
+  assert.equal(wrongDashaResult.correctlyIdentifiedDashaWindows, 9);
+  assert.equal(wrongDashaResult.missedEvents, 0);
+
+  const boundaryCandidates = events.flatMap((item) => {
+    const date = item.actualDateRange.start;
+    const midnight = Date.parse(`${date}T00:00:00Z`);
+    const previousDate = new Date(midnight - 86_400_000).toISOString().slice(0, 10);
+    const nextDate = new Date(midnight + 86_400_000).toISOString().slice(0, 10);
+    const dasha = {
+      profileId: item.profileId,
+      category: item.category,
+      mahadasha: item.runningDasha.mahadasha,
+      bhukti: item.runningDasha.bhukti,
+      antara: item.runningDasha.antara,
+      evidenceQuality: "sufficient",
+    };
+    return [
+      { ...dasha, start: `${previousDate}T00:00:00.000Z`, end: `${date}T00:00:00.000Z` },
+      { ...dasha, start: `${date}T23:59:59.999Z`, end: `${nextDate}T00:00:00.000Z` },
+    ];
+  });
+  const boundaryResult = evaluateKpBacktest(dataset, boundaryCandidates);
+  assert.equal(boundaryResult.correctlyIdentifiedPeriods, 0);
+  assert.equal(boundaryResult.falsePositivePeriods, 20);
+
   const noCandidates = evaluateKpBacktest(dataset, []);
   assert.equal(noCandidates.status, "insufficient-dataset");
   assert.equal(noCandidates.performancePercentages, null);

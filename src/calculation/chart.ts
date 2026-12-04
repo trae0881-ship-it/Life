@@ -8,7 +8,7 @@ import {
 } from "@swisseph/node";
 import { CalculationFlag, HouseSystem, LunarPoint, Planet, SiderealMode } from "@swisseph/core";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { InputError, type BirthInput, resolveBirthInput } from "./time.ts";
 import { calculateDivisionalLongitude, calculatePanchanga, calculateVimshottariDasha } from "./rules.ts";
@@ -29,6 +29,65 @@ const bodies = [
 const signs = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
 const nakshatras = ["Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu", "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni", "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha", "Mula", "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishta", "Shatabhisha", "Purva Bhadrapada", "Uttara Bhadrapada", "Revati"];
 const wrap = (degrees: number) => ((degrees % 360) + 360) % 360;
+
+type EphemerisManifest = Readonly<{
+  manifestVersion: number;
+  packageVersion: string;
+  npmTarballIntegrity: string;
+  assets: readonly Readonly<{ filename: string; sha256: string }>[];
+}>;
+
+let verifiedEphemerisCache: {
+  dataDirectory: string;
+  manifestIdentity: string;
+  assetsIdentity: string;
+  manifest: EphemerisManifest;
+} | null = null;
+
+function ephemerisFileIdentity(filePath: string) {
+  const stats = statSync(filePath);
+  if (!stats.isFile()) throw new Error(`Ephemeris file is not a regular file: ${path.basename(filePath)}`);
+  return [stats.dev, stats.ino, stats.size, stats.mtimeMs, stats.ctimeMs].join(":");
+}
+
+export function readVerifiedEphemerisManifest(dataDirectory: string): EphemerisManifest {
+  const manifestPath = path.join(dataDirectory, "ephemeris-manifest.json");
+  const manifestIdentity = ephemerisFileIdentity(manifestPath);
+  let manifest: EphemerisManifest;
+  if (verifiedEphemerisCache?.dataDirectory === dataDirectory && verifiedEphemerisCache.manifestIdentity === manifestIdentity) {
+    manifest = verifiedEphemerisCache.manifest;
+  } else {
+    const contents = readFileSync(manifestPath, "utf8");
+    if (ephemerisFileIdentity(manifestPath) !== manifestIdentity) throw new Error("Ephemeris manifest changed while it was being read.");
+    const parsed = JSON.parse(contents) as EphemerisManifest;
+    manifest = Object.freeze({
+      ...parsed,
+      assets: Object.freeze(parsed.assets.map((asset) => Object.freeze({ ...asset }))),
+    });
+  }
+
+  const assetPaths = manifest.assets.map((asset) => path.join(dataDirectory, "ephemeris", asset.filename));
+  const assetIdentities = assetPaths.map(ephemerisFileIdentity);
+  const assetsIdentity = JSON.stringify(assetIdentities);
+  if (verifiedEphemerisCache?.dataDirectory === dataDirectory
+    && verifiedEphemerisCache.manifestIdentity === manifestIdentity
+    && verifiedEphemerisCache.assetsIdentity === assetsIdentity) {
+    return manifest;
+  }
+
+  for (const [index, asset] of manifest.assets.entries()) {
+    const bytes = readFileSync(assetPaths[index]);
+    if (createHash("sha256").update(bytes).digest("hex").toUpperCase() !== asset.sha256) {
+      throw new Error(`Ephemeris asset integrity check failed: ${asset.filename}`);
+    }
+  }
+  if (JSON.stringify(assetPaths.map(ephemerisFileIdentity)) !== assetsIdentity) {
+    throw new Error("Ephemeris assets changed while they were being verified.");
+  }
+
+  verifiedEphemerisCache = { dataDirectory, manifestIdentity, assetsIdentity, manifest };
+  return manifest;
+}
 
 export class UnsupportedEphemerisDateError extends Error {
   constructor() {
@@ -64,13 +123,8 @@ export function zodiac(degrees: number) {
 
 export function calculateBirthChart(input: BirthInput) {
   const resolved = resolveBirthInput(input);
-  const manifest = JSON.parse(readFileSync(path.join(process.cwd(), "data", "ephemeris-manifest.json"), "utf8")) as { manifestVersion: number; packageVersion: string; npmTarballIntegrity: string; assets: { filename: string; sha256: string }[] };
-  for (const asset of manifest.assets) {
-    const bytes = readFileSync(path.join(process.cwd(), "data", "ephemeris", asset.filename));
-    if (createHash("sha256").update(bytes).digest("hex").toUpperCase() !== asset.sha256) {
-      throw new Error(`Ephemeris asset integrity check failed: ${asset.filename}`);
-    }
-  }
+  const dataDirectory = path.join(process.cwd(), "data");
+  const manifest = readVerifiedEphemerisManifest(dataDirectory);
   const utc = resolved.instant;
   const hour = utc.getUTCHours() + utc.getUTCMinutes() / 60 + utc.getUTCSeconds() / 3600;
   const jdUtc = julianDay(utc.getUTCFullYear(), utc.getUTCMonth() + 1, utc.getUTCDate(), hour);
@@ -78,7 +132,7 @@ export function calculateBirthChart(input: BirthInput) {
   const jdUt = jdUtc;
   const flags = CalculationFlag.SwissEphemeris | CalculationFlag.Speed;
   const siderealFlags = flags | CalculationFlag.Sidereal;
-  setEphemerisPath(path.join(process.cwd(), "data", "ephemeris"));
+  setEphemerisPath(path.join(dataDirectory, "ephemeris"));
   const ayanamsaOptions = { Lahiri: SiderealMode.Lahiri, Raman: SiderealMode.Raman, Krishnamurti: SiderealMode.Krishnamurti } as const;
   const ayanamsaName = input.ayanamsa ?? "Lahiri";
   const houseOptions = { WholeSign: HouseSystem.WholeSign, Placidus: HouseSystem.Placidus, Koch: HouseSystem.Koch, Equal: HouseSystem.Equal } as const;

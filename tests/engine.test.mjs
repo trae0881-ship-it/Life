@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { setEphemerisPath, setSiderealMode, calculatePosition, julianDay } from "@swisseph/node";
 import { CalculationFlag, LunarPoint, Planet, SiderealMode } from "@swisseph/core";
-import { calculateBirthChart, calculateBirthTimeSensitivity, UnsupportedEphemerisDateError, UnsupportedHouseCalculationError, zodiac } from "../src/calculation/chart.ts";
+import { calculateBirthChart, calculateBirthTimeSensitivity, readVerifiedEphemerisManifest, UnsupportedEphemerisDateError, UnsupportedHouseCalculationError, zodiac } from "../src/calculation/chart.ts";
 
 const epheDir = path.resolve("data/ephemeris");
 setEphemerisPath(epheDir);
@@ -20,6 +22,38 @@ test("bundled ephemeris files match the checked-in SHA-256 manifest", async () =
   for (const file of manifest.assets) {
     const bytes = await readFile(path.join(epheDir, file.filename));
     assert.equal(createHash("sha256").update(bytes).digest("hex").toUpperCase(), file.sha256, file.filename);
+  }
+});
+
+test("ephemeris integrity cache reuses unchanged assets and rejects a changed asset", () => {
+  const dataDirectory = mkdtempSync(path.join(tmpdir(), "life-ephemeris-cache-"));
+  const ephemerisDirectory = path.join(dataDirectory, "ephemeris");
+  const assetPath = path.join(ephemerisDirectory, "fixture.se1");
+  const originalBytes = Buffer.from("asset-v1");
+  const manifest = {
+    manifestVersion: 1,
+    packageVersion: "test",
+    npmTarballIntegrity: "test",
+    assets: [{
+      filename: "fixture.se1",
+      sha256: createHash("sha256").update(originalBytes).digest("hex").toUpperCase(),
+    }],
+  };
+
+  try {
+    mkdirSync(ephemerisDirectory);
+    writeFileSync(path.join(dataDirectory, "ephemeris-manifest.json"), JSON.stringify(manifest));
+    writeFileSync(assetPath, originalBytes);
+    const first = readVerifiedEphemerisManifest(dataDirectory);
+    assert.equal(readVerifiedEphemerisManifest(dataDirectory), first);
+    assert.equal(Object.isFrozen(first), true);
+    assert.equal(Object.isFrozen(first.assets), true);
+    writeFileSync(assetPath, Buffer.from("asset-v2"));
+    const changedTime = new Date(Date.now() + 2000);
+    utimesSync(assetPath, changedTime, changedTime);
+    assert.throws(() => readVerifiedEphemerisManifest(dataDirectory), /ephemeris asset integrity check failed/i);
+  } finally {
+    rmSync(dataDirectory, { recursive: true, force: true });
   }
 });
 

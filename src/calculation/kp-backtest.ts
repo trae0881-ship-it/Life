@@ -357,6 +357,58 @@ export function generateKpCandidatePeriodsForCoverage(
   return candidates;
 }
 
+type ScopedValues<T> = Map<string, Map<string, T[]>>;
+type TimeInterval = { start: number; end: number };
+type IntervalOverlapLookup = (start: number, end: number) => boolean;
+
+function addScopedValue<T>(index: ScopedValues<T>, profileId: string, category: string, value: T) {
+  let categories = index.get(profileId);
+  if (!categories) {
+    categories = new Map();
+    index.set(profileId, categories);
+  }
+  const values = categories.get(category);
+  if (values) values.push(value);
+  else categories.set(category, [value]);
+}
+
+function scopedValues<T>(index: ScopedValues<T>, profileId: string, category: string) {
+  return index.get(profileId)?.get(category) ?? [];
+}
+
+function createIntervalOverlapLookup(intervals: readonly TimeInterval[]): IntervalOverlapLookup {
+  const ordered = intervals
+    .filter((interval) => Number.isFinite(interval.start) && Number.isFinite(interval.end) && interval.start < interval.end)
+    .slice()
+    .sort((left, right) => left.start - right.start);
+  const maximumEnds: number[] = [];
+  for (const [index, interval] of ordered.entries()) {
+    maximumEnds.push(index === 0 ? interval.end : Math.max(maximumEnds[index - 1], interval.end));
+  }
+
+  return (start, end) => {
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start >= end) return false;
+    let low = 0;
+    let high = ordered.length;
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2);
+      if (ordered[middle].start < end) low = middle + 1;
+      else high = middle;
+    }
+    return low > 0 && maximumEnds[low - 1] > start;
+  };
+}
+
+function createScopedIntervalLookups(intervals: ScopedValues<TimeInterval>) {
+  const lookups = new Map<string, Map<string, IntervalOverlapLookup>>();
+  for (const [profileId, categories] of intervals) {
+    const categoryLookups = new Map<string, IntervalOverlapLookup>();
+    for (const [category, values] of categories) categoryLookups.set(category, createIntervalOverlapLookup(values));
+    lookups.set(profileId, categoryLookups);
+  }
+  return lookups;
+}
+
 export function evaluateKpBacktest(
   dataset: KpHistoricalEventDataset,
   candidatePeriods: readonly KpCandidatePeriod[],
@@ -366,13 +418,23 @@ export function evaluateKpBacktest(
   }
   const verifiedEvents = dataset.events.filter((event) => event.verificationStatus === "verified");
   const verifiedCoverage = dataset.coverage.filter((item) => item.verified);
-  const coverageFor = (profileId: string, start: string, end: string, category: KpHistoricalEvent["category"]) => verifiedCoverage.some((coverage) =>
-    coverage.profileId === profileId && coverage.categories.includes(category) && coverage.start <= start && coverage.end >= end);
+  const coverageByScope: ScopedValues<KpEventCoverage> = new Map();
+  for (const coverage of verifiedCoverage) {
+    for (const category of coverage.categories) addScopedValue(coverageByScope, coverage.profileId, category, coverage);
+  }
+  const hasCoverageFor = (profileId: string, category: KpHistoricalEvent["category"]) =>
+    scopedValues(coverageByScope, profileId, category).length > 0;
+  const coverageFor = (profileId: string, start: string, end: string, category: KpHistoricalEvent["category"]) =>
+    scopedValues(coverageByScope, profileId, category).some((coverage) => coverage.start <= start && coverage.end >= end);
   const coveredEvents = verifiedEvents.filter((event) => coverageFor(event.profileId, event.actualDateRange.start, event.actualDateRange.end, event.category));
-  const eligibleCandidates = candidatePeriods.filter((period) =>
-    period.evidenceQuality === "sufficient" && isDateTime(period.start) && isDateTime(period.end)
-      && Date.parse(period.start) < Date.parse(period.end)
-      && coverageFor(period.profileId, period.start.slice(0, 10), period.end.slice(0, 10), period.category));
+  const eligibleCandidates: Array<{ period: KpCandidatePeriod; start: number; end: number }> = [];
+  for (const period of candidatePeriods) {
+    if (period.evidenceQuality !== "sufficient" || !isDateTime(period.start) || !isDateTime(period.end)) continue;
+    const start = Date.parse(period.start);
+    const end = Date.parse(period.end);
+    if (!(start < end) || !coverageFor(period.profileId, period.start.slice(0, 10), period.end.slice(0, 10), period.category)) continue;
+    eligibleCandidates.push({ period, start, end });
+  }
   const unsupportedEventCategories = [...new Set(verifiedCoverage
     .flatMap((coverage) => coverage.categories)
     .filter((category) => !KP_EVENT_TOPIC_RULES[category]))];
@@ -383,14 +445,14 @@ export function evaluateKpBacktest(
     const requiredHouses = [...rule.topicHouses].sort((a, b) => a - b);
     return recordedHouses.length !== requiredHouses.length || recordedHouses.some((house, index) => house !== requiredHouses[index]);
   }).map((event) => event.eventId);
+  const incompatibleEventIdSet = new Set(incompatibleEventIds);
   const uncertainEvents = coveredEvents.filter((event) => event.birthTimeConfidence !== "verified-exact" || event.datePrecision !== "day");
   const uncertainEventIds = new Set([...uncertainEvents.map((event) => event.eventId), ...incompatibleEventIds]);
   const partialCandidateCount = candidatePeriods.filter((candidate) =>
-    candidate.evidenceQuality === "partial" && verifiedCoverage.some((coverage) =>
-      coverage.profileId === candidate.profileId && coverage.categories.includes(candidate.category))).length;
+    candidate.evidenceQuality === "partial" && hasCoverageFor(candidate.profileId, candidate.category)).length;
   const uncertainResultCount = uncertainEventIds.size + partialCandidateCount;
   const performanceEvents = coveredEvents.filter((event) =>
-    event.birthTimeConfidence === "verified-exact" && event.datePrecision === "day" && !incompatibleEventIds.includes(event.eventId));
+    event.birthTimeConfidence === "verified-exact" && event.datePrecision === "day" && !incompatibleEventIdSet.has(event.eventId));
   const profileCount = new Set(performanceEvents.map((event) => event.profileId)).size;
   const blockers: string[] = [];
   if (performanceEvents.length < KP_BACKTEST_MINIMUM_EVENTS) blockers.push(`At least ${KP_BACKTEST_MINIMUM_EVENTS} day-precision events with independently verified exact birth times are required; ${performanceEvents.length} qualify.`);
@@ -422,31 +484,63 @@ export function evaluateKpBacktest(
     };
   }
 
+  const candidateIntervalsByScope: ScopedValues<TimeInterval> = new Map();
+  const candidateIntervalsByDasha = new Map<string, Map<string, Map<string, TimeInterval[]>>>();
+  for (const candidate of eligibleCandidates) {
+    const interval = { start: candidate.start, end: candidate.end };
+    addScopedValue(candidateIntervalsByScope, candidate.period.profileId, candidate.period.category, interval);
+    let categories = candidateIntervalsByDasha.get(candidate.period.profileId);
+    if (!categories) {
+      categories = new Map();
+      candidateIntervalsByDasha.set(candidate.period.profileId, categories);
+    }
+    let dashas = categories.get(candidate.period.category);
+    if (!dashas) {
+      dashas = new Map();
+      categories.set(candidate.period.category, dashas);
+    }
+    const dashaKey = JSON.stringify([candidate.period.mahadasha, candidate.period.bhukti, candidate.period.antara]);
+    const dashaIntervals = dashas.get(dashaKey);
+    if (dashaIntervals) dashaIntervals.push(interval);
+    else dashas.set(dashaKey, [interval]);
+  }
+  const candidateOverlapLookups = createScopedIntervalLookups(candidateIntervalsByScope);
+  const candidateDashaOverlapLookups = new Map<string, Map<string, Map<string, IntervalOverlapLookup>>>();
+  for (const [profileId, categories] of candidateIntervalsByDasha) {
+    const categoryLookups = new Map<string, Map<string, IntervalOverlapLookup>>();
+    for (const [category, dashas] of categories) {
+      categoryLookups.set(category, new Map([...dashas].map(([dasha, intervals]) => [dasha, createIntervalOverlapLookup(intervals)])));
+    }
+    candidateDashaOverlapLookups.set(profileId, categoryLookups);
+  }
+
+  const eventIntervalsByScope: ScopedValues<TimeInterval> = new Map();
+  for (const event of performanceEvents) {
+    const start = Date.parse(`${event.actualDateRange.start}T00:00:00Z`);
+    const end = Date.parse(`${event.actualDateRange.end}T23:59:59.999Z`);
+    if (Number.isFinite(start) && Number.isFinite(end) && start < end) {
+      addScopedValue(eventIntervalsByScope, event.profileId, event.category, { start, end });
+    }
+  }
+  const eventOverlapLookups = createScopedIntervalLookups(eventIntervalsByScope);
   const detectedEventIds = new Set<string>();
   let correctlyIdentifiedDashaWindows = 0;
   const uncertainResults = uncertainResultCount;
   for (const event of performanceEvents) {
-    const matching = eligibleCandidates.filter((candidate) =>
-      candidate.profileId === event.profileId
-      && candidate.category === event.category
-      && Date.parse(candidate.end) > Date.parse(`${event.actualDateRange.start}T00:00:00Z`)
-      && Date.parse(candidate.start) < Date.parse(`${event.actualDateRange.end}T23:59:59.999Z`));
-    const dashaMatch = matching.find((candidate) =>
-      candidate.mahadasha === event.runningDasha.mahadasha
-      && candidate.bhukti === event.runningDasha.bhukti
-      && candidate.antara === event.runningDasha.antara);
-    if (dashaMatch) {
+    const start = Date.parse(`${event.actualDateRange.start}T00:00:00Z`);
+    const end = Date.parse(`${event.actualDateRange.end}T23:59:59.999Z`);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start >= end) continue;
+    const categoryCandidates = candidateOverlapLookups.get(event.profileId)?.get(event.category);
+    if (categoryCandidates?.(start, end)) detectedEventIds.add(event.eventId);
+    const dashaKey = JSON.stringify([event.runningDasha.mahadasha, event.runningDasha.bhukti, event.runningDasha.antara]);
+    const dashaMatch = candidateDashaOverlapLookups.get(event.profileId)?.get(event.category)?.get(dashaKey);
+    if (dashaMatch?.(start, end)) {
       detectedEventIds.add(event.eventId);
       correctlyIdentifiedDashaWindows++;
-    } else if (matching.length) {
-      detectedEventIds.add(event.eventId);
     }
   }
-  const falsePositivePeriods = eligibleCandidates.filter((candidate) => !performanceEvents.some((event) =>
-    event.profileId === candidate.profileId
-    && event.category === candidate.category
-    && Date.parse(candidate.end) > Date.parse(`${event.actualDateRange.start}T00:00:00Z`)
-    && Date.parse(candidate.start) < Date.parse(`${event.actualDateRange.end}T23:59:59.999Z`))).length;
+  const falsePositivePeriods = eligibleCandidates.filter((candidate) =>
+    !eventOverlapLookups.get(candidate.period.profileId)?.get(candidate.period.category)?.(candidate.start, candidate.end)).length;
   const correctlyIdentifiedPeriods = detectedEventIds.size;
   const missedEvents = performanceEvents.length - correctlyIdentifiedPeriods;
   const performancePercentages = {
