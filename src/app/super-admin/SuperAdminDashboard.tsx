@@ -368,6 +368,7 @@ export default function SuperAdminDashboard({ email, userId }: { email: string; 
           <a href="/super-admin/api-analytics">API analytics</a>
           <a href="/super-admin/api-billing">API plans & billing</a>
           <a href="/super-admin/database">Database Center</a>
+          <a href="/super-admin/kp-learning">KP Learning &amp; Research</a>
           <a href="/super-admin/kp-accuracy">KP Accuracy Audit</a>
           <a href="/admin/scripts">Head / body scripts</a>
         </nav>

@@ -16,21 +16,37 @@ import {
   type KpEventReviewAuditRecord,
   type KpEventSubmissionRecord,
 } from "./kp-event-review.ts";
+import {
+  getKpPageMetadata,
+  paginateKpItems,
+  parseKpPageRequest,
+  type KpPageMetadata,
+  type KpPageRequest,
+  type KpPageResult,
+  type KpPageWindow,
+} from "./kp-dashboard-pagination.ts";
 
 type Authorization = { status: 200 | 401 | 403; user: { id: string } | null };
+type KpPageSection =
+  | "pendingReferenceSubmissions"
+  | "referenceReviewAudit"
+  | "pendingEventSubmissions"
+  | "eventReviewAudit"
+  | "outstandingDiscrepancies";
+type KpPageSource<T> = KpPageResult<T> | T[];
 type Dependencies = {
   authorize(request: Request, allowed: readonly ["SUPER_ADMIN"]): Promise<Authorization>;
   readBody(request: Request): Promise<Record<string, unknown> | null>;
-  loadDashboard(): unknown | Promise<unknown>;
+  loadDashboard(window: KpPageWindow): unknown | Promise<unknown>;
   loadAcquisitionDownload?(key: string): { filename: string; contentType: string; content: string } | null;
   previewReferences?(fixtures: ReturnType<typeof parseKpReferenceImport>): unknown;
   previewReferenceImport?(content: string, format: "json" | "csv"): unknown;
   existingReferenceProfileIds?(): readonly string[];
   existingEventIds?(dataset: KpEventDataset): readonly string[] | Promise<readonly string[]>;
-  listPendingReferenceSubmissions?(): Promise<KpReferenceSubmissionRecord[]>;
-  listRecentReferenceReviewAudit?(): Promise<KpReferenceReviewAuditRecord[]>;
-  listPendingEventSubmissions?(): Promise<KpEventSubmissionRecord[]>;
-  listRecentEventReviewAudit?(): Promise<KpEventReviewAuditRecord[]>;
+  listPendingReferenceSubmissions?(window: KpPageWindow): Promise<KpPageSource<KpReferenceSubmissionRecord>>;
+  listRecentReferenceReviewAudit?(window: KpPageWindow): Promise<KpPageSource<KpReferenceReviewAuditRecord>>;
+  listPendingEventSubmissions?(window: KpPageWindow): Promise<KpPageSource<KpEventSubmissionRecord>>;
+  listRecentEventReviewAudit?(window: KpPageWindow): Promise<KpPageSource<KpEventReviewAuditRecord>>;
   createReferenceSubmission?(fixture: ReturnType<typeof parseKpReferenceImport>[number], submittedByUserId: string): Promise<KpReferenceSubmissionRecord | null>;
   createEventSubmission?(dataset: KpEventDataset, event: ReturnType<typeof parseKpEventImport>["events"][number], submittedByUserId: string): Promise<KpEventSubmissionRecord | null>;
   decideReferenceSubmission?(input: {
@@ -72,6 +88,83 @@ type Dependencies = {
   >;
 };
 
+const KP_PAGE_SECTIONS: readonly KpPageSection[] = [
+  "pendingReferenceSubmissions",
+  "referenceReviewAudit",
+  "pendingEventSubmissions",
+  "eventReviewAudit",
+  "outstandingDiscrepancies",
+];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function pageResult<T>(source: KpPageSource<T>, request: KpPageRequest): KpPageResult<T> {
+  if (Array.isArray(source)) return paginateKpItems(source, request);
+  if (!source || !Array.isArray(source.items)
+    || !Number.isSafeInteger(source.totalItems)
+    || source.totalItems < 0
+    || source.totalItems < source.items.length
+    || source.items.length > request.pageSize) {
+    throw new Error("The KP pagination provider returned an invalid result.");
+  }
+  return source;
+}
+
+const DATABASE_FAILURE_CODES = new Set(["P1001", "P1002", "P1017"]);
+const SCHEMA_FAILURE_CODES = new Set(["P2021", "P2022"]);
+const STORED_DATA_FAILURE_CODES = new Set(["P2000", "P2003", "P2023"]);
+
+function prismaFailureCode(error: unknown) {
+  if (!error || typeof error !== "object" || !("code" in error) || typeof error.code !== "string") return null;
+  return /^P\d{4}$/.test(error.code) ? error.code : null;
+}
+
+function classifyDashboardFailure(error: unknown) {
+  const prismaCode = prismaFailureCode(error);
+  if (prismaCode && DATABASE_FAILURE_CODES.has(prismaCode)) {
+    return {
+      code: "KP_DATABASE_UNAVAILABLE",
+      description: "KP validation storage is temporarily unavailable.",
+      diagnosticCode: prismaCode,
+    };
+  }
+  if (prismaCode && SCHEMA_FAILURE_CODES.has(prismaCode)) {
+    return {
+      code: "KP_SCHEMA_NOT_READY",
+      description: "KP validation storage is missing a required schema object.",
+      diagnosticCode: prismaCode,
+    };
+  }
+  if (prismaCode && STORED_DATA_FAILURE_CODES.has(prismaCode)) {
+    return {
+      code: "KP_STORED_DATA_INVALID",
+      description: "Stored KP validation data could not be processed.",
+      diagnosticCode: prismaCode,
+    };
+  }
+  return {
+    code: "KP_VALIDATION_UNAVAILABLE",
+    description: "KP validation dashboard data could not be loaded.",
+    diagnosticCode: "UNCLASSIFIED",
+  };
+}
+
+function safeErrorType(error: unknown) {
+  if (!(error instanceof Error)) return "UnknownError";
+  const type = error.constructor.name;
+  return new Set([
+    "Error",
+    "TypeError",
+    "RangeError",
+    "ReferenceError",
+    "PrismaClientKnownRequestError",
+    "PrismaClientUnknownRequestError",
+    "PrismaClientInitializationError",
+  ]).has(type) ? type : "Error";
+}
+
 function getImportInput(body: Record<string, unknown> | null): { content: string; format: "json" | "csv" } | null {
   if (!body || typeof body.content !== "string" || body.content.length > 900_000
     || (body.format !== "json" && body.format !== "csv")) return null;
@@ -106,19 +199,82 @@ export async function handleSuperAdminKpAccuracy(request: Request, dependencies:
         },
       });
     }
-    const [data, pendingReferenceSubmissions, referenceReviewAudit, pendingEventSubmissions, eventReviewAudit] = await Promise.all([
-      dependencies.loadDashboard(),
-      dependencies.listPendingReferenceSubmissions?.() ?? Promise.resolve([]),
-      dependencies.listRecentReferenceReviewAudit?.() ?? Promise.resolve([]),
-      dependencies.listPendingEventSubmissions?.() ?? Promise.resolve([]),
-      dependencies.listRecentEventReviewAudit?.() ?? Promise.resolve([]),
-    ]);
-    return Response.json(
-      data && typeof data === "object" && !Array.isArray(data)
-        ? { ...data, pendingReferenceSubmissions, referenceReviewAudit, pendingEventSubmissions, eventReviewAudit }
-        : data,
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    const search = new URL(request.url).searchParams;
+    const pageRequests = {} as Record<KpPageSection, KpPageRequest>;
+    for (const section of KP_PAGE_SECTIONS) {
+      const parsed = parseKpPageRequest(search, `${section}Page`);
+      if (!parsed.ok) {
+        const pageSizeError = parsed.code === "INVALID_PAGE_SIZE";
+        return Response.json({
+          error: pageSizeError
+            ? "Page size must be an integer from 1 through 100."
+            : "Page number must be a positive safe integer.",
+          code: parsed.code,
+        }, { status: 400, headers: { "Cache-Control": "no-store" } });
+      }
+      pageRequests[section] = parsed.value;
+    }
+    try {
+      const [data, pendingReferenceSubmissions, referenceReviewAudit, pendingEventSubmissions, eventReviewAudit] = await Promise.all([
+        dependencies.loadDashboard(pageRequests.outstandingDiscrepancies),
+        dependencies.listPendingReferenceSubmissions?.(pageRequests.pendingReferenceSubmissions) ?? Promise.resolve([]),
+        dependencies.listRecentReferenceReviewAudit?.(pageRequests.referenceReviewAudit) ?? Promise.resolve([]),
+        dependencies.listPendingEventSubmissions?.(pageRequests.pendingEventSubmissions) ?? Promise.resolve([]),
+        dependencies.listRecentEventReviewAudit?.(pageRequests.eventReviewAudit) ?? Promise.resolve([]),
+      ]);
+      if (!data || typeof data !== "object" || Array.isArray(data)) {
+        throw new Error("The KP dashboard data provider returned an invalid response shape.");
+      }
+      const dashboard = data as Record<string, unknown>;
+      const discrepancySource = dashboard.outstandingDiscrepancies;
+      const discrepancies = Array.isArray(discrepancySource)
+        && Number.isSafeInteger(dashboard.discrepancyCount)
+        && (dashboard.discrepancyCount as number) >= discrepancySource.length
+        ? { items: discrepancySource, totalItems: dashboard.discrepancyCount as number }
+        : pageResult(
+          Array.isArray(discrepancySource) ? discrepancySource : [],
+          pageRequests.outstandingDiscrepancies,
+        );
+      const results: Record<KpPageSection, KpPageResult<unknown>> = {
+        pendingReferenceSubmissions: pageResult(pendingReferenceSubmissions, pageRequests.pendingReferenceSubmissions),
+        referenceReviewAudit: pageResult(referenceReviewAudit, pageRequests.referenceReviewAudit),
+        pendingEventSubmissions: pageResult(pendingEventSubmissions, pageRequests.pendingEventSubmissions),
+        eventReviewAudit: pageResult(eventReviewAudit, pageRequests.eventReviewAudit),
+        outstandingDiscrepancies: discrepancies,
+      };
+      const pagination = {} as Record<KpPageSection, KpPageMetadata>;
+      for (const section of KP_PAGE_SECTIONS) {
+        pagination[section] = getKpPageMetadata(pageRequests[section], results[section].totalItems);
+      }
+      const outOfRangeSections = KP_PAGE_SECTIONS.filter(
+        (section) => pageRequests[section].page > pagination[section].totalPages,
+      );
+      if (outOfRangeSections.length > 0) {
+        return Response.json({
+          error: "One or more requested pages are past the last available page.",
+          code: "PAGE_OUT_OF_RANGE",
+          sections: outOfRangeSections.map((section) => ({
+            section,
+            lastPage: pagination[section].totalPages,
+          })),
+        }, { status: 400, headers: { "Cache-Control": "no-store" } });
+      }
+      const paged = Object.fromEntries(KP_PAGE_SECTIONS.map((section) => [section, results[section].items]));
+      return Response.json(
+        { ...dashboard, ...paged, pagination },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    } catch (error) {
+      const diagnostic = classifyDashboardFailure(error);
+      console.error("KP accuracy dashboard data loading failed.", {
+        code: diagnostic.diagnosticCode,
+        errorType: safeErrorType(error),
+      });
+      return Response.json({
+        error: diagnostic.description,
+        code: diagnostic.code,
+      }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    }
   }
   if (request.method !== "POST") {
     return Response.json({ error: "Method not allowed.", code: "METHOD_NOT_ALLOWED" }, { status: 405, headers: { Allow: "GET, POST", "Cache-Control": "no-store" } });

@@ -43,6 +43,38 @@ enum KpEventReviewAction {
   REJECTED
 }
 
+enum KpHistoricalKundaliDataset {
+  PENDING_REVIEW
+  DEVELOPMENT
+  VALIDATION
+  REJECTED
+  WITHDRAWN
+}
+
+enum KpHistoricalKundaliAuditAction {
+  CREATED
+  APPROVED
+  REJECTED
+  CONSENT_WITHDRAWN
+  HMAC_BACKFILLED
+}
+
+enum KpHistoricalKundaliConsentType {
+  STORAGE
+  RESEARCH
+}
+
+enum KpHistoricalKundaliConsentStatus {
+  GRANTED
+  WITHDRAWN
+}
+
+enum KpHistoricalKundaliConsentSource {
+  SIGNED_DOCUMENT
+  RECORDED_VERBAL
+  WITNESSED_WRITTEN
+}
+
 enum AstrologyReportType {
   VEDIC
   KP
@@ -181,6 +213,9 @@ model User {
   kpEventSubmissions KpEventSubmission[] @relation("KpEventSubmitter")
   reviewedKpEventSubmissions KpEventSubmission[] @relation("KpEventReviewer")
   kpEventReviewAuditLogs KpEventReviewAudit[] @relation("KpEventReviewActor")
+  kpHistoricalKundaliSubmissions KpHistoricalKundaliRecord[] @relation("KpHistoricalKundaliSubmitter")
+  reviewedKpHistoricalKundalis KpHistoricalKundaliRecord[] @relation("KpHistoricalKundaliReviewer")
+  kpHistoricalKundaliAuditLogs KpHistoricalKundaliAuditLog[] @relation("KpHistoricalKundaliAuditActor")
 
 
 }
@@ -942,6 +977,96 @@ model KpEventSubmission {
   @@index([dataset, status, reviewRequestedAt])
   @@index([submittedByUserId, submittedAt])
   @@index([reviewedByUserId, reviewedAt])
+}
+
+model KpHistoricalKundaliRecord {
+  id                      String                               @id @default(cuid())
+  recordId                String?                              @unique @db.VarChar(80)
+  personReferenceId       String?                              @unique @db.VarChar(80)
+  birthDataSha256         String?                              @unique @db.VarChar(64)
+  birthDataHmac           String?                              @unique @db.VarChar(64)
+  birthDataHmacKeyVersion String?                              @db.VarChar(32)
+  dateOfBirth             String?                              @db.VarChar(10)
+  exactBirthTime          String?                              @db.VarChar(8)
+  birthCity               String?                              @db.VarChar(160)
+  latitude                Float?
+  longitude               Float?
+  timeZone                String?                              @db.VarChar(100)
+  birthTimeAccuracy       String?                              @db.VarChar(32)
+  birthTimeSource         String?                              @db.VarChar(500)
+  gender                  String?                              @db.VarChar(32)
+  ayanamsa                String?                              @default("Krishnamurti") @db.VarChar(32)
+  calculatedChart         Json?
+  engineVersion           String?                              @db.VarChar(120)
+  calculatedAt            DateTime?
+  consentStorage          Boolean                              @default(false)
+  consentResearch         Boolean                              @default(false)
+  consentVersion          String                               @db.VarChar(40)
+  consentedAt             DateTime
+  consentWithdrawnAt      DateTime?
+  consentEvidenceReviewed Boolean                              @default(false)
+  dataset                 KpHistoricalKundaliDataset           @default(PENDING_REVIEW)
+  submittedByUserId       String
+  submittedAt             DateTime                             @default(now())
+  reviewedByUserId        String?
+  reviewedAt              DateTime?
+  reviewNotes             String?                              @db.VarChar(2000)
+  createdAt               DateTime                             @default(now())
+  updatedAt               DateTime                             @updatedAt
+  submittedBy             User                                 @relation("KpHistoricalKundaliSubmitter", fields: [submittedByUserId], references: [id], onDelete: Restrict)
+  reviewedBy              User?                                @relation("KpHistoricalKundaliReviewer", fields: [reviewedByUserId], references: [id], onDelete: Restrict)
+  consents                KpHistoricalKundaliConsentEvidence[]
+  birthHmacAliases        KpHistoricalKundaliBirthDataHmac[]
+  auditEntries            KpHistoricalKundaliAuditLog[]
+
+  @@index([dataset, submittedAt])
+  @@index([submittedByUserId, submittedAt])
+  @@index([reviewedByUserId, reviewedAt])
+}
+
+model KpHistoricalKundaliBirthDataHmac {
+  id         String                    @id @default(cuid())
+  recordId   String
+  keyVersion String                    @db.VarChar(32)
+  hash       String                    @db.VarChar(64)
+  record     KpHistoricalKundaliRecord @relation(fields: [recordId], references: [id], onDelete: Restrict)
+
+  @@unique([keyVersion, hash])
+  @@index([recordId])
+}
+
+model KpHistoricalKundaliConsentEvidence {
+  id                         String                           @id @default(cuid())
+  recordId                   String
+  consentType                KpHistoricalKundaliConsentType
+  disclosureVersion          String                           @db.VarChar(80)
+  disclosureText             String
+  disclosureSha256           String                           @db.VarChar(64)
+  affirmativeAction          String                           @db.VarChar(32)
+  consentedAt                DateTime
+  attestingPersonReferenceId String?                          @db.VarChar(80)
+  evidenceSource             KpHistoricalKundaliConsentSource
+  evidenceReference          String?                          @db.VarChar(255)
+  status                     KpHistoricalKundaliConsentStatus @default(GRANTED)
+  withdrawnAt                DateTime?
+  record                     KpHistoricalKundaliRecord        @relation(fields: [recordId], references: [id], onDelete: Restrict)
+
+  @@unique([recordId, consentType])
+  @@index([recordId, status])
+}
+
+model KpHistoricalKundaliAuditLog {
+  id          String                         @id @default(cuid())
+  recordId    String
+  actorUserId String
+  action      KpHistoricalKundaliAuditAction
+  details     Json
+  createdAt   DateTime                       @default(now())
+  record      KpHistoricalKundaliRecord      @relation(fields: [recordId], references: [id], onDelete: Restrict)
+  actor       User                           @relation("KpHistoricalKundaliAuditActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+
+  @@index([recordId, createdAt])
+  @@index([actorUserId, createdAt])
 }
 
 model KpEventReviewAudit {

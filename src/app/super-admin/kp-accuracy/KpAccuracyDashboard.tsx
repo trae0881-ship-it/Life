@@ -2,8 +2,40 @@
 
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 
+type DashboardPageSection =
+  | "pendingReferenceSubmissions"
+  | "referenceReviewAudit"
+  | "pendingEventSubmissions"
+  | "eventReviewAudit"
+  | "outstandingDiscrepancies";
+type DashboardPagination = Record<DashboardPageSection, {
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}>;
+type DashboardPageState = Record<DashboardPageSection, number>;
+
+const dashboardPageSections: readonly DashboardPageSection[] = [
+  "pendingReferenceSubmissions",
+  "referenceReviewAudit",
+  "pendingEventSubmissions",
+  "eventReviewAudit",
+  "outstandingDiscrepancies",
+];
+const dashboardPageLabels: Record<DashboardPageSection, string> = {
+  pendingReferenceSubmissions: "pending reference submissions",
+  referenceReviewAudit: "reference review history",
+  pendingEventSubmissions: "pending historical events",
+  eventReviewAudit: "event review history",
+  outstandingDiscrepancies: "calculation discrepancies",
+};
+
 type DashboardData = {
   statuses: Record<string, string>;
+  pagination: DashboardPagination;
   evidenceStatuses: {
     comparison: "NO_COMPARISON_DATA" | "COMPARISON_COMPLETED_NO_DISCREPANCIES" | "COMPARISON_COMPLETED_WITH_DISCREPANCIES";
     benchmark: "BENCHMARK_PENDING" | "BENCHMARK_COMPLETED";
@@ -229,6 +261,8 @@ const eventCategories = [
   ["property-purchase", "Property purchase"],
   ["foreign-travel", "Foreign travel"],
   ["major-relocation", "Major relocation"],
+  ["financial-milestone", "Financial milestone"],
+  ["other-important-event", "Other important event"],
 ] as const;
 const eventHouses: Record<string, string> = {
   education: "4,5,9",
@@ -239,6 +273,8 @@ const eventHouses: Record<string, string> = {
   "property-purchase": "4,11,12",
   "foreign-travel": "3,9,12",
   "major-relocation": "",
+  "financial-milestone": "2,11",
+  "other-important-event": "",
 };
 const vimshottariLords = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"];
 const emptyEventForm: HistoricalEventForm = {
@@ -269,6 +305,13 @@ const emptyEventForm: HistoricalEventForm = {
 
 export default function KpAccuracyDashboard({ email, userId }: { email: string; userId: string }) {
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
+  const [pages, setPages] = useState<DashboardPageState>({
+    pendingReferenceSubmissions: 1,
+    referenceReviewAudit: 1,
+    pendingEventSubmissions: 1,
+    eventReviewAudit: 1,
+    outstandingDiscrepancies: 1,
+  });
   const [collection, setCollection] = useState("reference");
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [sourceImport, setSourceImport] = useState<SourceImport | null>(null);
@@ -289,17 +332,37 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
   const [reviewing, setReviewing] = useState(false);
   const [error, setError] = useState("");
 
-  async function loadDashboard() {
+  async function loadDashboard(requestedPages = pages) {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/super-admin/kp-accuracy", { cache: "no-store" });
-      const result: unknown = await response.json();
-      if (!response.ok || !result || typeof result !== "object" || !("statuses" in result)) {
-        throw new Error("KP validation dashboard data could not be loaded.");
+      const search = new URLSearchParams({ pageSize: "25" });
+      for (const section of dashboardPageSections) {
+        search.set(`${section}Page`, String(requestedPages[section]));
+      }
+      const response = await fetch(`/api/super-admin/kp-accuracy?${search.toString()}`, { cache: "no-store" });
+      const result: unknown = await response.json().catch(() => null);
+      if (!response.ok) {
+        const body = result && typeof result === "object" ? result as Record<string, unknown> : {};
+        const details = body.details && typeof body.details === "object"
+          ? body.details as Record<string, unknown>
+          : {};
+        const detailText = typeof details.message === "string" ? ` ${details.message}` : "";
+        const code = typeof body.code === "string" ? ` [${body.code}]` : "";
+        throw new Error(`${typeof body.error === "string" ? body.error : "KP validation dashboard data could not be loaded."}${code}${detailText} (HTTP ${response.status})`);
+      }
+      if (!result || typeof result !== "object" || !("statuses" in result) || !("pagination" in result)) {
+        throw new Error("The KP validation API returned an invalid response.");
       }
       const loaded = result as DashboardData;
       setDashboard(loaded);
+      setPages({
+        pendingReferenceSubmissions: loaded.pagination.pendingReferenceSubmissions.page,
+        referenceReviewAudit: loaded.pagination.referenceReviewAudit.page,
+        pendingEventSubmissions: loaded.pagination.pendingEventSubmissions.page,
+        eventReviewAudit: loaded.pagination.eventReviewAudit.page,
+        outstandingDiscrepancies: loaded.pagination.outstandingDiscrepancies.page,
+      });
       setPendingReviewId((current) => loaded.pendingReferenceSubmissions.some((item) => item.id === current)
         ? current : loaded.pendingReferenceSubmissions[0]?.id ?? "");
       setPendingEventReviewId((current) => loaded.pendingEventSubmissions.some((item) => item.id === current)
@@ -312,6 +375,30 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
   }
 
   useEffect(() => { void loadDashboard(); }, []);
+
+  function renderPagination(section: DashboardPageSection) {
+    const pagination = dashboard?.pagination[section];
+    if (!pagination || pagination.totalPages <= 1) return null;
+    return (
+      <nav aria-label={`Pagination for ${dashboardPageLabels[section]}`} className="kp-audit-pagination">
+        <button
+          disabled={loading || !pagination.hasPreviousPage}
+          onClick={() => void loadDashboard({ ...pages, [section]: pagination.page - 1 })}
+          type="button"
+        >
+          Previous
+        </button>
+        <span>Page {pagination.page} of {pagination.totalPages} · {pagination.totalItems} items</span>
+        <button
+          disabled={loading || !pagination.hasNextPage}
+          onClick={() => void loadDashboard({ ...pages, [section]: pagination.page + 1 })}
+          type="button"
+        >
+          Next
+        </button>
+      </nav>
+    );
+  }
 
   async function previewContent(content: string, format: "json" | "csv", selectedCollection: string) {
     setImporting(true);
@@ -579,6 +666,7 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
           <a className="active" aria-current="page" href="/super-admin/kp-accuracy">KP Accuracy Audit</a>
           <a href="/super-admin/seo">SEO Management</a>
           <a href="/super-admin/database">Database Center</a>
+          <a href="/super-admin/kp-learning">KP Learning &amp; Research</a>
         </nav>
         <div className="super-admin-sidebar-foot"><a href="/dashboard">User panel</a></div>
       </aside>
@@ -727,6 +815,7 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
               <section className="kp-audit-panel" aria-labelledby="kp-reference-review-queue-heading">
                 <h2 id="kp-reference-review-queue-heading">Independent reference review queue</h2>
                 <p>Only submitted reference profiles appear here. Birth details and source evidence are available only in this Super Admin-protected view. Decisions are immutable and recorded in the review audit trail.</p>
+                {renderPagination("pendingReferenceSubmissions")}
                 {dashboard.pendingReferenceSubmissions.length === 0
                   ? <p className="super-admin-unavailable">No pending reference submissions.</p>
                   : <>
@@ -767,6 +856,7 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
                 {approvalDownload && <p><a href={`data:application/json;charset=utf-8,${encodeURIComponent(approvalDownload.content)}`} download={approvalDownload.filename}>Download reviewed record</a>. Add it to the versioned KP dataset through code review.</p>}
                 <details>
                   <summary>Recent reference review audit ({dashboard.referenceReviewAudit.length})</summary>
+                  {renderPagination("referenceReviewAudit")}
                   {dashboard.referenceReviewAudit.length === 0
                     ? <p>No reference submission actions recorded.</p>
                     : <div className="super-admin-table-wrap"><table className="super-admin-audit-table">
@@ -783,6 +873,7 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
               <section className="kp-audit-panel" aria-labelledby="kp-event-review-queue-heading">
                 <h2 id="kp-event-review-queue-heading">Historical-event independent review queue</h2>
                 <p>Only persisted submissions appear here. Development and validation status is fixed at submission; pending and rejected events are excluded from backtesting.</p>
+                {renderPagination("pendingEventSubmissions")}
                 {dashboard.pendingEventSubmissions.length === 0
                   ? <p className="super-admin-unavailable">No pending historical-event submissions.</p>
                   : <>
@@ -830,6 +921,7 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
                 {eventReviewNotice && <p role="status">{eventReviewNotice}</p>}
                 <details>
                   <summary>Recent event review audit ({dashboard.eventReviewAudit.length})</summary>
+                  {renderPagination("eventReviewAudit")}
                   {dashboard.eventReviewAudit.length === 0
                     ? <p>No historical-event submission actions recorded.</p>
                     : <div className="super-admin-table-wrap"><table className="super-admin-audit-table">
@@ -923,6 +1015,7 @@ export default function KpAccuracyDashboard({ email, userId }: { email: string; 
               </section>
               <section className="kp-audit-panel" aria-labelledby="kp-audit-discrepancies-heading">
                 <h2 id="kp-audit-discrepancies-heading">Outstanding discrepancies</h2>
+                {renderPagination("outstandingDiscrepancies")}
                 {dashboard.discrepancyCount
                   ? <ul>{dashboard.outstandingDiscrepancies.map((item, index) => <li key={`${item.profileId}-${item.category}-${index}`}><b>{item.profileId} · {item.category}:</b> {item.detail}</li>)}</ul>
                   : dashboard.evidenceStatuses.comparison === "NO_COMPARISON_DATA"

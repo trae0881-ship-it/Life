@@ -29,6 +29,9 @@ export const REQUIRED_MIGRATIONS = [
   "20261129100000_api_ecosystem_phase_6_8",
   "20261203110000_kp_reference_review_workflow",
   "20261203112800_kp_historical_event_review",
+  "20261204130000_kp_historical_kundali_foundation",
+  "20261205115900_kp_hmac_backfill_audit_action",
+  "20261205120000_kp_historical_privacy_integrity",
 ] as const;
 
 const SENSITIVE_TABLES = new Set([
@@ -53,6 +56,9 @@ const SENSITIVE_TABLES = new Set([
   "ApiPayment",
   "ApiInvoice",
   "ApiUsageEvent",
+  "KpHistoricalKundaliRecord",
+  "KpHistoricalKundaliConsentEvidence",
+  "KpHistoricalKundaliBirthDataHmac",
 ]);
 
 export type InitializationState =

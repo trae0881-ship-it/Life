@@ -4,6 +4,7 @@ import {
   type KpReferenceFixture,
 } from "../calculation/kp-benchmark.ts";
 import { sha256CanonicalJson } from "./kp-evidence-hash.ts";
+import type { KpPageResult, KpPageWindow } from "./kp-dashboard-pagination.ts";
 
 export type KpReferenceSubmissionStatus = "PENDING" | "APPROVED" | "REJECTED";
 export type KpReferenceSubmissionAction = "APPROVED" | "REJECTED";
@@ -45,7 +46,9 @@ export type KpReferenceSubmissionRepository = {
     reviewRequestedAt: Date;
   }): Promise<KpReferenceSubmissionRecord | null>;
   listPending(): Promise<KpReferenceSubmissionRecord[]>;
+  listPendingPage(window: KpPageWindow): Promise<KpPageResult<KpReferenceSubmissionRecord>>;
   listRecentAudit(): Promise<KpReferenceReviewAuditRecord[]>;
+  listRecentAuditPage(window: KpPageWindow): Promise<KpPageResult<KpReferenceReviewAuditRecord>>;
   findSubmission(id: string): Promise<KpReferenceSubmissionRecord | null>;
   transitionPending(input: {
     id: string;

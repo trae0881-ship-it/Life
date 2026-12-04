@@ -24,6 +24,7 @@ import {
   includeApprovedKpEventSubmissions,
   type KpEventSubmissionRecord,
 } from "./kp-event-review.ts";
+import type { KpPageWindow } from "./kp-dashboard-pagination.ts";
 
 function readDataset(name: string) {
   const file = path.join(process.cwd(), "data", "kp-validation", name);
@@ -282,7 +283,10 @@ export function getKpComparisonEvidenceStatus(completedComparisons: number, comp
     : "COMPARISON_COMPLETED_NO_DISCREPANCIES" as const;
 }
 
-export function getKpAccuracyDashboardData(approvedEventSubmissions: readonly KpEventSubmissionRecord[] = []) {
+export function getKpAccuracyDashboardData(
+  approvedEventSubmissions: readonly KpEventSubmissionRecord[] = [],
+  discrepancyWindow: KpPageWindow = { skip: 0, take: 25 },
+) {
   const fixtures = referenceFixtures();
   const development = includeApprovedKpEventSubmissions(eventDataset("development"), approvedEventSubmissions);
   const validation = includeApprovedKpEventSubmissions(eventDataset("validation"), approvedEventSubmissions);
@@ -383,7 +387,10 @@ export function getKpAccuracyDashboardData(approvedEventSubmissions: readonly Kp
       candidatePeriodsEvaluated: candidates.length,
       candidateCalculationFailures,
     },
-    outstandingDiscrepancies: allDiscrepancies.slice(0, 100),
+    outstandingDiscrepancies: allDiscrepancies.slice(
+      discrepancyWindow.skip,
+      discrepancyWindow.skip + discrepancyWindow.take,
+    ),
     discrepancyCount: allDiscrepancies.length,
     comparisonDiscrepancyCount: outstandingDiscrepancies.length,
     questionEngine: {

@@ -8,6 +8,7 @@ import {
   type KpHistoricalEventDataset,
 } from "../calculation/kp-backtest.ts";
 import { sha256CanonicalJson } from "./kp-evidence-hash.ts";
+import type { KpPageResult, KpPageWindow } from "./kp-dashboard-pagination.ts";
 
 export type KpEventSubmissionStatus = "PENDING" | "APPROVED" | "REJECTED";
 export type KpEventReviewAction = "APPROVED" | "REJECTED";
@@ -57,7 +58,9 @@ export type KpEventSubmissionRepository = {
     reviewRequestedAt: Date;
   }): Promise<KpEventSubmissionRecord | null>;
   listPending(): Promise<KpEventSubmissionRecord[]>;
+  listPendingPage(window: KpPageWindow): Promise<KpPageResult<KpEventSubmissionRecord>>;
   listRecentAudit(): Promise<KpEventReviewAuditRecord[]>;
+  listRecentAuditPage(window: KpPageWindow): Promise<KpPageResult<KpEventReviewAuditRecord>>;
   listApproved(): Promise<KpEventSubmissionRecord[]>;
   listActiveEventIds(dataset: KpEventDataset): Promise<string[]>;
   findSubmission(id: string): Promise<KpEventSubmissionRecord | null>;

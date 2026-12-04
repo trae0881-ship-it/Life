@@ -13,11 +13,9 @@ import { handleSuperAdminKpAccuracy } from "@/server/super-admin-kp-accuracy-han
 import type { KpReferenceFixture } from "@/calculation/kp-benchmark";
 import {
   kpReferenceSubmissionRepository,
-  listPendingKpReferenceSubmissions,
 } from "@/server/kp-reference-submissions";
 import {
   kpEventSubmissionRepository,
-  listPendingKpEventSubmissions,
 } from "@/server/kp-event-submissions";
 import type { KpEventDataset, KpHistoricalEvent } from "@/calculation/kp-backtest";
 import {
@@ -30,6 +28,7 @@ import {
   decideKpEventSubmission,
   type KpEventReviewAction,
 } from "@/server/kp-event-review";
+import type { KpPageWindow } from "@/server/kp-dashboard-pagination";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,7 +37,8 @@ function dependencies() {
   return {
     authorize: requireRole,
     readBody: (request: Request) => readJson(request, 1_000_000),
-    loadDashboard: async () => getKpAccuracyDashboardData(await kpEventSubmissionRepository.listApproved()),
+    loadDashboard: async (window: KpPageWindow) =>
+      getKpAccuracyDashboardData(await kpEventSubmissionRepository.listApproved(), window),
     loadAcquisitionDownload: loadKpAcquisitionDownload,
     previewReferenceImport: previewKpReferenceImport,
     existingReferenceProfileIds: getKpReferenceProfileIds,
@@ -46,10 +46,10 @@ function dependencies() {
       ...getKpEventIds(dataset),
       ...await kpEventSubmissionRepository.listActiveEventIds(dataset),
     ],
-    listPendingReferenceSubmissions: listPendingKpReferenceSubmissions,
-    listRecentReferenceReviewAudit: () => kpReferenceSubmissionRepository.listRecentAudit(),
-    listPendingEventSubmissions: listPendingKpEventSubmissions,
-    listRecentEventReviewAudit: () => kpEventSubmissionRepository.listRecentAudit(),
+    listPendingReferenceSubmissions: (window: KpPageWindow) => kpReferenceSubmissionRepository.listPendingPage(window),
+    listRecentReferenceReviewAudit: (window: KpPageWindow) => kpReferenceSubmissionRepository.listRecentAuditPage(window),
+    listPendingEventSubmissions: (window: KpPageWindow) => kpEventSubmissionRepository.listPendingPage(window),
+    listRecentEventReviewAudit: (window: KpPageWindow) => kpEventSubmissionRepository.listRecentAuditPage(window),
     createReferenceSubmission: (fixture: KpReferenceFixture, submittedByUserId: string) =>
       createKpReferenceSubmission(kpReferenceSubmissionRepository, fixture, submittedByUserId),
     decideReferenceSubmission: (input: {

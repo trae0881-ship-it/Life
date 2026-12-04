@@ -24,6 +24,7 @@ import {
 import { handleSuperAdminKpAccuracy } from "../src/server/super-admin-kp-accuracy-handler.ts";
 import { getKpAccuracyDashboardData, getKpComparisonEvidenceStatus, loadKpAcquisitionDownload } from "../src/server/kp-accuracy-dashboard.ts";
 import { createKpReferenceSubmission, decideKpReferenceSubmission } from "../src/server/kp-reference-review.ts";
+import { readKpPageSnapshot } from "../src/server/kp-dashboard-pagination.ts";
 
 const lordCycle = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Saturn", "Mercury"];
 
@@ -559,6 +560,156 @@ test("Super Admin endpoint checks authorization before exposing or previewing KP
   assert.equal(postResponse.status, 403);
   assert.equal(loads, 0);
   assert.equal(reads, 0);
+});
+
+test("KP dashboard errors return only allowlisted diagnostics without sensitive error content", async () => {
+  const sensitiveValues = [
+    "postgresql://account:db-password@private-db.example/life",
+    "SQL_PARAM=private-query-value",
+    "research.person@example.test",
+    "+1-202-555-0148",
+    "1986-07-14",
+    "Error: sensitive stack trace",
+    "C:\\internal\\life\\private-module.ts",
+  ];
+  const failure = new Error(sensitiveValues.join("\n"));
+  failure.stack = `Error: ${sensitiveValues[0]}\n    at ${sensitiveValues[6]}`;
+  failure.code = "P1001";
+  const dependencies = {
+    authorize: async () => ({ status: 200, user: { id: "super-admin" } }),
+    readBody: async () => null,
+    loadDashboard: async () => { throw failure; },
+  };
+  const response = await handleSuperAdminKpAccuracy(
+    new Request("https://life.example/api/super-admin/kp-accuracy"),
+    dependencies,
+  );
+  assert.equal(response.status, 503);
+  const body = await response.json();
+  assert.deepEqual(body, {
+    error: "KP validation storage is temporarily unavailable.",
+    code: "KP_DATABASE_UNAVAILABLE",
+  });
+  for (const sensitiveValue of sensitiveValues) {
+    assert.equal(JSON.stringify(body).includes(sensitiveValue), false);
+  }
+});
+
+test("KP dashboard pages empty, default, boundary, maximum, and over-100 datasets with exact metadata", async () => {
+  const dependenciesFor = (count) => {
+    const records = Array.from({ length: count }, (_, index) => ({ id: `record-${index}` }));
+    const slice = ({ skip, take }) => records.slice(skip, skip + take);
+    const pageSource = async (window) => ({ items: slice(window), totalItems: count });
+    return {
+      authorize: async () => ({ status: 200, user: { id: "super-admin" } }),
+      readBody: async () => null,
+      loadDashboard: async (window) => ({
+        statuses: {},
+        outstandingDiscrepancies: slice(window),
+        discrepancyCount: count,
+      }),
+      listPendingReferenceSubmissions: pageSource,
+      listRecentReferenceReviewAudit: pageSource,
+      listPendingEventSubmissions: pageSource,
+      listRecentEventReviewAudit: pageSource,
+    };
+  };
+  const getPage = (dependencies, query = "") =>
+    handleSuperAdminKpAccuracy(
+      new Request(`https://life.example/api/super-admin/kp-accuracy${query}`),
+      dependencies,
+    );
+
+  const empty = await (await getPage(dependenciesFor(0))).json();
+  assert.deepEqual(empty.pendingReferenceSubmissions, []);
+  assert.deepEqual(empty.pagination.pendingReferenceSubmissions, {
+    page: 1, pageSize: 25, totalItems: 0, totalPages: 1, hasNextPage: false, hasPreviousPage: false,
+  });
+
+  for (const count of [1, 25]) {
+    const body = await (await getPage(dependenciesFor(count))).json();
+    assert.equal(body.pendingReferenceSubmissions.length, count);
+    assert.equal(body.pagination.pendingReferenceSubmissions.totalItems, count);
+  }
+
+  const pageAtMaximum = await (await getPage(dependenciesFor(100), "?pageSize=100")).json();
+  assert.equal(pageAtMaximum.pendingReferenceSubmissions.length, 100);
+  assert.equal(pageAtMaximum.pagination.pendingReferenceSubmissions.pageSize, 100);
+  assert.equal(pageAtMaximum.pagination.pendingReferenceSubmissions.hasNextPage, false);
+
+  const over100 = dependenciesFor(250);
+  const firstPage = await (await getPage(over100, "?pageSize=100")).json();
+  assert.equal(firstPage.pendingReferenceSubmissions.length, 100);
+  assert.equal(firstPage.pagination.pendingReferenceSubmissions.totalItems, 250);
+  assert.equal(firstPage.pagination.pendingReferenceSubmissions.hasNextPage, true);
+  const lastPage = await (await getPage(over100, "?pageSize=100&pendingReferenceSubmissionsPage=3&outstandingDiscrepanciesPage=3")).json();
+  assert.equal(lastPage.pendingReferenceSubmissions.length, 50);
+  assert.equal(lastPage.pendingReferenceSubmissions[0].id, "record-200");
+  assert.deepEqual(lastPage.pagination.pendingReferenceSubmissions, {
+    page: 3, pageSize: 100, totalItems: 250, totalPages: 3, hasNextPage: false, hasPreviousPage: true,
+  });
+  assert.equal(lastPage.outstandingDiscrepancies.length, 50);
+  assert.equal(lastPage.pagination.outstandingDiscrepancies.totalItems, 250);
+
+  const beyondLast = await getPage(over100, "?pageSize=100&pendingReferenceSubmissionsPage=4");
+  assert.equal(beyondLast.status, 400);
+  assert.equal((await beyondLast.json()).code, "PAGE_OUT_OF_RANGE");
+
+  for (const query of [
+    "?page=0",
+    "?page=-1",
+    "?page=1.5",
+    "?page=9007199254740992",
+    "?pageSize=0",
+    "?pageSize=101",
+    "?pageSize=not-a-number",
+  ]) {
+    const invalid = await getPage(over100, query);
+    assert.equal(invalid.status, 400, query);
+  }
+});
+
+test("KP database pagination uses one repeatable-read snapshot during concurrent inserts", async () => {
+  const rows = [{ id: "original" }];
+  let insertedDuringRead = false;
+  const transactionOptions = [];
+  const calls = [];
+  const firstRead = await readKpPageSnapshot(
+    async (operation, options) => {
+      transactionOptions.push(options);
+      const snapshot = [...rows];
+      return operation(snapshot);
+    },
+    { skip: 0, take: 25 },
+    {
+      count: async (snapshot) => {
+        calls.push(["count", snapshot.length]);
+        return snapshot.length;
+      },
+      findMany: async (snapshot, window) => {
+        calls.push(["findMany", window]);
+        if (!insertedDuringRead) {
+          rows.push({ id: "concurrent-insert" });
+          insertedDuringRead = true;
+        }
+        return snapshot.slice(window.skip, window.skip + window.take);
+      },
+    },
+  );
+  assert.deepEqual(firstRead, { items: [{ id: "original" }], totalItems: 1 });
+  assert.deepEqual(transactionOptions, [{ isolationLevel: "RepeatableRead" }]);
+  assert.equal(calls.filter(([kind]) => kind === "count").length, 1);
+  assert.equal(calls.filter(([kind]) => kind === "findMany").length, 1);
+
+  const nextRead = await readKpPageSnapshot(
+    async (operation) => operation([...rows]),
+    { skip: 0, take: 25 },
+    {
+      count: async (snapshot) => snapshot.length,
+      findMany: async (snapshot, window) => snapshot.slice(window.skip, window.skip + window.take),
+    },
+  );
+  assert.equal(nextRead.totalItems, 2);
 });
 
 test("dashboard keeps internal, independent, historical, and predictive statuses separate with no fixtures", () => {

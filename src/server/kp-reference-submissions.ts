@@ -1,5 +1,10 @@
-import { Prisma } from "../../generated/prisma/client.ts";
+import { Prisma, type PrismaClient } from "../../generated/prisma/client.ts";
 import { getPrisma } from "./db.ts";
+import {
+  readKpPageSnapshot,
+  type KpPageResult,
+  type KpPageWindow,
+} from "./kp-dashboard-pagination.ts";
 import type {
   KpReferenceSubmissionRepository,
 } from "./kp-reference-review.ts";
@@ -46,11 +51,17 @@ export const kpReferenceSubmissionRepository: KpReferenceSubmissionRepository = 
       orderBy: [{ reviewRequestedAt: "asc" }, { id: "asc" }],
     });
   },
+  listPendingPage(window) {
+    return listPendingKpReferenceSubmissionPage(window);
+  },
   async listRecentAudit() {
     return getPrisma().kpReferenceReviewAudit.findMany({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: 100,
     });
+  },
+  listRecentAuditPage(window) {
+    return listRecentKpReferenceReviewAuditPage(window);
   },
   async findSubmission(id) {
     return getPrisma().kpReferenceSubmission.findUnique({ where: { id } });
@@ -94,4 +105,42 @@ export const kpReferenceSubmissionRepository: KpReferenceSubmissionRepository = 
 
 export function listPendingKpReferenceSubmissions() {
   return kpReferenceSubmissionRepository.listPending();
+}
+
+export async function listPendingKpReferenceSubmissionPage(
+  window: KpPageWindow,
+  prisma: PrismaClient = getPrisma(),
+): Promise<KpPageResult<Awaited<ReturnType<typeof prisma.kpReferenceSubmission.findMany>>[number]>> {
+  const where = { status: "PENDING" as const };
+  return readKpPageSnapshot<Prisma.TransactionClient, Awaited<ReturnType<typeof prisma.kpReferenceSubmission.findMany>>[number]>(
+    (operation, options) => prisma.$transaction(operation, options),
+    window,
+    {
+      count: (transaction) => transaction.kpReferenceSubmission.count({ where }),
+      findMany: (transaction, page) => transaction.kpReferenceSubmission.findMany({
+        where,
+        orderBy: [{ reviewRequestedAt: "asc" }, { id: "asc" }],
+        skip: page.skip,
+        take: page.take,
+      }),
+    },
+  );
+}
+
+export async function listRecentKpReferenceReviewAuditPage(
+  window: KpPageWindow,
+  prisma: PrismaClient = getPrisma(),
+): Promise<KpPageResult<Awaited<ReturnType<typeof prisma.kpReferenceReviewAudit.findMany>>[number]>> {
+  return readKpPageSnapshot<Prisma.TransactionClient, Awaited<ReturnType<typeof prisma.kpReferenceReviewAudit.findMany>>[number]>(
+    (operation, options) => prisma.$transaction(operation, options),
+    window,
+    {
+      count: (transaction) => transaction.kpReferenceReviewAudit.count(),
+      findMany: (transaction, page) => transaction.kpReferenceReviewAudit.findMany({
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip: page.skip,
+        take: page.take,
+      }),
+    },
+  );
 }

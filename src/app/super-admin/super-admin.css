@@ -175,6 +175,43 @@
 .kp-audit-warning{padding:10px;border:1px solid #e8d7af;border-radius:3px;background:#fff9eb;color:#765a20!important}
 .kp-audit-limitations{margin-top:20px}
 @media(max-width:760px){.kp-audit-panel{padding:13px}}
+.kp-learning{max-width:1180px}
+.kp-learning-nav{display:flex;flex-wrap:wrap;gap:7px;margin:20px 0}
+.kp-learning-nav a,.kp-learning-link{display:inline-flex;align-items:center;min-height:36px;padding:7px 10px;border:1px solid #d5d0c3;border-radius:3px;background:#fff;color:#675331;text-decoration:none;font-size:11px}
+.kp-learning-section{margin-top:22px;padding:18px;border:1px solid #e7e5de;border-radius:4px;background:#fff}
+.kp-learning-section h2{margin:0 0 10px;color:#263749;font:500 20px var(--serif)}
+.kp-learning-section p{color:#59666c;font-size:11px;line-height:1.6}
+.kp-learning-counts{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));display:grid;gap:10px;margin:14px 0}
+.kp-learning-counts .super-admin-card{padding:14px}
+.kp-learning-counts h3{margin:0;color:#737d80;font:9px var(--mono)}
+.kp-learning-counts .super-admin-card p{margin:8px 0 0;color:#263749;font:500 25px var(--serif)}
+.kp-learning-controls{display:flex;align-items:end;gap:10px;margin:12px 0}
+.kp-learning-controls label,.kp-learning-form label,.kp-learning-review label{display:grid;gap:6px;color:#59666c;font:10px var(--mono)}
+.kp-learning-controls select,.kp-learning-form input,.kp-learning-form select,.kp-learning-review input,.kp-learning-review select,.kp-learning-review textarea{min-height:38px;padding:7px 9px;border:1px solid #deded8;border-radius:3px;background:#fff;color:#283746;font:11px var(--sans)}
+.kp-learning-controls button,.kp-learning-form button,.kp-learning-review button,.kp-learning-detail button,.kp-learning-section td button{min-height:36px;padding:0 11px;border:1px solid #b49a6c;border-radius:3px;background:#203349;color:#fff;font:11px var(--sans);cursor:pointer}
+.kp-learning-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:15px}
+.kp-learning-form code{grid-column:1/-1;padding:10px;background:#142132;color:#edf4ff;font:9px/1.6 var(--mono);overflow-wrap:anywhere}
+.kp-learning-consent{grid-column:1/-1;display:flex!important;align-items:flex-start;gap:8px;font:11px var(--sans)!important}
+.kp-learning-consent input{min-height:auto;width:auto}
+.kp-learning-consent-version{grid-column:1/-1;margin:0!important}
+.kp-learning-form button{grid-column:1/-1;justify-self:start}
+.kp-learning-import{grid-template-columns:1fr}
+.kp-learning-dataset-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kp-learning-dataset-grid button{display:flex;justify-content:space-between;align-items:center;min-height:58px;padding:12px;border:1px solid #e4e2dc;border-radius:3px;background:#fbfaf7;color:#46535a;cursor:pointer}
+.kp-learning-dataset-grid b{font:500 22px var(--serif)}
+.kp-learning-review{display:grid;gap:10px;margin-top:12px;padding:13px;border:1px solid #e7e5de;background:#fbfaf7}
+.kp-learning-review h3{margin:0;font:500 16px var(--serif)}
+.kp-learning-review textarea{width:100%;min-height:70px}
+.kp-learning-review button{justify-self:start}
+.kp-learning-detail{margin-top:16px;padding:13px;border:1px solid #e7e5de;background:#fbfaf7}
+.kp-learning-detail>div{display:flex;justify-content:space-between;align-items:center}
+.kp-learning-detail h3{margin:0;font:500 16px var(--serif)}
+.kp-learning-detail pre{max-height:500px;overflow:auto;padding:12px;background:#142132;color:#edf4ff;font:9px/1.6 var(--mono);white-space:pre-wrap}
+.kp-learning-message{padding:12px;border-radius:3px;font-size:12px}
+.kp-learning-message.error{border:1px solid #e5c7c0;background:#fff9f7;color:#723d34}
+.kp-learning-message.success{border:1px solid #c8ddcf;background:#f6fbf7;color:#2e6241}
+.kp-learning-section td button{margin:3px}
+@media(max-width:760px){.kp-learning-form{grid-template-columns:1fr}.kp-learning-controls{align-items:stretch;flex-direction:column}.kp-learning-nav{flex-wrap:nowrap;overflow-x:auto}.kp-learning-nav a{flex:none}}
 .developers-page{min-height:100vh;background:#f4f3ef;color:#1d2430}
 .developers-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px clamp(18px,5vw,72px);border-bottom:1px solid #e5e3dc;background:#faf9f6}
 .developers-header>a{color:#203349;text-decoration:none;font:600 16px var(--sans);letter-spacing:.08em}

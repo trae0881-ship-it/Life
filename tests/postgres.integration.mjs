@@ -29,6 +29,9 @@ const createdTables = new Set();
 const createdFunctions = new Set();
 const password = `Life-it-${randomUUID()}-A!9`;
 const apiKeyPepper = createHash("sha256").update(`life-integration-${runId}`).digest("hex");
+let kpSuperAdmin;
+let kpSecondSuperAdmin;
+let kpNormalUser;
 const birthInput = {
   fullName: "Integration Test",
   birthPlace: "Rajpura, Punjab, India",
@@ -383,11 +386,13 @@ test("PostgreSQL-backed registration, authentication, sessions, record CRUD, own
 test("PostgreSQL-backed roles, API key lifecycle, quotas, transfer preview, and setup authorization", async () => {
   const superAdmin = await register(`${emailPrefix}root@example.test`);
   const admin = await register(`${emailPrefix}admin@example.test`);
+  const secondSuperAdmin = await register(`${emailPrefix}second-root@example.test`);
   const developerA = await register(`${emailPrefix}developer-a@example.test`);
   const developerB = await register(`${emailPrefix}developer-b@example.test`);
   const viewer = await register(`${emailPrefix}viewer@example.test`);
   const roleUsers = [
     [superAdmin.user.id, "SUPER_ADMIN"],
+    [secondSuperAdmin.user.id, "SUPER_ADMIN"],
     [admin.user.id, "ADMIN"],
     [developerA.user.id, "DEVELOPER"],
     [developerB.user.id, "DEVELOPER"],
@@ -396,6 +401,9 @@ test("PostgreSQL-backed roles, API key lifecycle, quotas, transfer preview, and 
   for (const [userId, role] of roleUsers) {
     await pool.query('UPDATE "User" SET role = $1::"UserRole" WHERE id = $2', [role, userId]);
   }
+  kpSuperAdmin = superAdmin;
+  kpSecondSuperAdmin = secondSuperAdmin;
+  kpNormalUser = viewer;
 
   assert.equal((await api("/api/super-admin/database", { cookie: admin.cookie })).response.status, 403);
   assert.equal((await api("/api/super-admin/database", { cookie: viewer.cookie })).response.status, 403);
@@ -835,6 +843,221 @@ test("PostgreSQL-backed roles, API key lifecycle, quotas, transfer preview, and 
     transaction.release();
   }
   assert.equal(await countRows('SELECT count(*) AS count FROM "User" WHERE "email" = $1', [rollbackEmail]), 0);
+});
+
+test("KP historical records enforce consent, two-person review, withdrawal, and append-only audit in PostgreSQL", async () => {
+  assert.ok(kpSuperAdmin && kpSecondSuperAdmin && kpNormalUser);
+  assert.equal((await api("/api/super-admin/kp-learning", { cookie: kpNormalUser.cookie })).response.status, 403);
+  assert.equal((await api("/api/super-admin/kp-learning", { cookie: kpSuperAdmin.cookie })).response.status, 200);
+
+  const client = await pool.connect();
+  const internalId = randomUUID();
+  const recordId = `synthetic-record-${runId}`;
+  const personReferenceId = `PSEUDO-${runId}`;
+  const now = new Date();
+  const hmac = createHash("sha256").update(`synthetic-hmac-${runId}`).digest("hex");
+  const storageText = "I explicitly consent to LIFE storing my birth details and calculated KP chart for the historical research record identified to me. I understand this is optional and may be withdrawn.";
+  const researchText = "I separately explicitly consent to my pseudonymized birth details, calculated KP chart, and verified historical events being used for LIFE KP research and validation. My identifiable customer records will not be added automatically or used to answer another customer's query. I understand this is optional and may be withdrawn.";
+  const storageDigest = "b1e5a7fb14a994c8f27f38606386059d12d3be86978b75a4556f4b240bf4168f";
+  const researchDigest = "6f9a9f18250a0ae0e7c4f5b83a8287eb7f1e50416e8272b17198be286a9b6214";
+
+  async function expectRejected(savepoint, query, values, pattern) {
+    await client.query(`SAVEPOINT ${savepoint}`);
+    await assert.rejects(() => client.query(query, values), pattern);
+    await client.query(`ROLLBACK TO SAVEPOINT ${savepoint}`);
+    await client.query(`RELEASE SAVEPOINT ${savepoint}`);
+  }
+
+  try {
+    await client.query("BEGIN");
+    await client.query(
+      `INSERT INTO "KpHistoricalKundaliRecord" (
+        id, "recordId", "personReferenceId", "birthDataHmac", "birthDataHmacKeyVersion",
+        "dateOfBirth", "exactBirthTime", "birthCity", latitude, longitude, "timeZone",
+        "birthTimeAccuracy", "birthTimeSource", ayanamsa, "calculatedChart", "engineVersion",
+        "calculatedAt", "consentStorage", "consentResearch", "consentVersion", "consentedAt",
+        dataset, "submittedByUserId", "submittedAt", "updatedAt"
+      ) VALUES (
+        $1, $2, $3, $4, 'V1', '1990-05-15', '10:30:00', 'Synthetic City', 1, 2,
+        'Etc/UTC', 'exact', 'Synthetic record source', 'Krishnamurti', '{"synthetic":true}'::jsonb,
+        'test-engine', $5, true, true, 'kp-historical-consent-v2', $5, 'PENDING_REVIEW', $6, $5, $5
+      )`,
+      [internalId, recordId, personReferenceId, hmac, now, kpSuperAdmin.user.id],
+    );
+    await client.query(
+      'INSERT INTO "KpHistoricalKundaliBirthDataHmac" (id, "recordId", "keyVersion", hash) VALUES ($1, $2, $3, $4)',
+      [randomUUID(), internalId, "V1", hmac],
+    );
+    await client.query(
+      `INSERT INTO "KpHistoricalKundaliConsentEvidence" (
+        id, "recordId", "consentType", "disclosureVersion", "disclosureText", "disclosureSha256",
+        "affirmativeAction", "consentedAt", "attestingPersonReferenceId", "evidenceSource", "evidenceReference"
+      ) VALUES
+        ($1, $2, 'STORAGE', 'kp-storage-consent-v1', $3, $4, 'AFFIRMATIVE', $5, $6, 'SIGNED_DOCUMENT', 'storage-synthetic-001'),
+        ($7, $2, 'RESEARCH', 'kp-research-consent-v2', $8, $9, 'AFFIRMATIVE', $5, $6, 'SIGNED_DOCUMENT', 'research-synthetic-001')`,
+      [randomUUID(), internalId, storageText, storageDigest, now, personReferenceId, randomUUID(), researchText, researchDigest],
+    );
+    await client.query(
+      `INSERT INTO "KpHistoricalKundaliAuditLog" ("id", "recordId", "actorUserId", "action", "details")
+       VALUES ($1, $2, $3, 'CREATED', '{"dataset":"PENDING_REVIEW","consentVersion":"kp-historical-consent-v2"}')`,
+      [randomUUID(), internalId, kpSuperAdmin.user.id],
+    );
+    await client.query("SET CONSTRAINTS ALL IMMEDIATE");
+
+    await expectRejected(
+      "kp_self_review",
+      `UPDATE "KpHistoricalKundaliRecord"
+       SET dataset = 'DEVELOPMENT', "reviewedByUserId" = $2, "reviewedAt" = NOW(),
+           "reviewNotes" = 'Synthetic self review', "consentEvidenceReviewed" = true
+       WHERE id = $1`,
+      [internalId, kpSuperAdmin.user.id],
+      /self-approved/,
+    );
+    await expectRejected(
+      "kp_unreviewed_consent",
+      `UPDATE "KpHistoricalKundaliRecord"
+       SET dataset = 'DEVELOPMENT', "reviewedByUserId" = $2, "reviewedAt" = NOW(),
+           "reviewNotes" = 'Synthetic consent evidence not inspected'
+       WHERE id = $1`,
+      [internalId, kpSecondSuperAdmin.user.id],
+      /consent-evidence review/,
+    );
+
+    await client.query(
+      `UPDATE "KpHistoricalKundaliRecord"
+       SET dataset = 'DEVELOPMENT', "reviewedByUserId" = $2, "reviewedAt" = NOW(),
+           "reviewNotes" = 'Synthetic review includes person@example.test',
+           "consentEvidenceReviewed" = true
+       WHERE id = $1`,
+      [internalId, kpSecondSuperAdmin.user.id],
+    );
+    await client.query(
+      `INSERT INTO "KpHistoricalKundaliAuditLog" ("id", "recordId", "actorUserId", "action", "details")
+       VALUES ($1, $2, $3, 'APPROVED', '{"dataset":"DEVELOPMENT"}')`,
+      [randomUUID(), internalId, kpSecondSuperAdmin.user.id],
+    );
+
+    await expectRejected(
+      "kp_reassignment",
+      `UPDATE "KpHistoricalKundaliRecord" SET dataset = 'VALIDATION' WHERE id = $1`,
+      [internalId],
+      /one pending-to-final review transition/,
+    );
+    await expectRejected(
+      "kp_audit_update",
+      `UPDATE "KpHistoricalKundaliAuditLog" SET details = '{}'::jsonb WHERE "recordId" = $1`,
+      [internalId],
+      /append-only/,
+    );
+    await expectRejected(
+      "kp_audit_delete",
+      'DELETE FROM "KpHistoricalKundaliAuditLog" WHERE "recordId" = $1',
+      [internalId],
+      /append-only/,
+    );
+    await expectRejected(
+      "kp_record_delete",
+      'DELETE FROM "KpHistoricalKundaliRecord" WHERE id = $1',
+      [internalId],
+      /cannot be deleted/,
+    );
+
+    await client.query("SET CONSTRAINTS ALL DEFERRED");
+    await client.query("SAVEPOINT kp_withdrawal_rollback");
+    await client.query(
+      `UPDATE "KpHistoricalKundaliConsentEvidence"
+       SET status = 'WITHDRAWN', "withdrawnAt" = $2,
+           "attestingPersonReferenceId" = NULL, "evidenceReference" = NULL
+       WHERE "recordId" = $1 AND status = 'GRANTED'`,
+      [internalId, now],
+    );
+    await client.query(
+      `UPDATE "KpHistoricalKundaliRecord" SET
+        dataset = 'WITHDRAWN', "recordId" = NULL, "personReferenceId" = NULL,
+        "birthDataHmac" = NULL, "birthDataHmacKeyVersion" = NULL, "dateOfBirth" = NULL,
+        "exactBirthTime" = NULL, "birthCity" = NULL, latitude = NULL, longitude = NULL,
+        "timeZone" = NULL, "birthTimeAccuracy" = NULL, "birthTimeSource" = NULL, gender = NULL,
+        ayanamsa = NULL, "calculatedChart" = NULL, "engineVersion" = NULL, "calculatedAt" = NULL,
+        "consentStorage" = false, "consentResearch" = false, "consentWithdrawnAt" = $2,
+        "consentEvidenceReviewed" = false, "reviewNotes" = NULL
+       WHERE id = $1`,
+      [internalId, now],
+    );
+    await client.query('DELETE FROM "KpHistoricalKundaliBirthDataHmac" WHERE "recordId" = $1', [internalId]);
+    await assert.rejects(() => client.query(
+      `INSERT INTO "KpHistoricalKundaliAuditLog" ("id", "recordId", "actorUserId", "action", "details")
+       VALUES ($1, $2, 'missing-admin', 'CONSENT_WITHDRAWN',
+         '{"consentVersion":"kp-historical-consent-v2","birthDataAndChartPurged":true}')`,
+      [randomUUID(), internalId],
+    ), /Super Admin/);
+    await client.query("ROLLBACK TO SAVEPOINT kp_withdrawal_rollback");
+    await client.query("RELEASE SAVEPOINT kp_withdrawal_rollback");
+    const restored = await client.query(
+      `SELECT dataset, "reviewNotes", "birthDataHmac",
+         (SELECT count(*) FROM "KpHistoricalKundaliConsentEvidence" WHERE "recordId" = $1 AND status = 'GRANTED') AS grants,
+         (SELECT count(*) FROM "KpHistoricalKundaliBirthDataHmac" WHERE "recordId" = $1) AS aliases
+       FROM "KpHistoricalKundaliRecord" WHERE id = $1`,
+      [internalId],
+    );
+    assert.equal(restored.rows[0].dataset, "DEVELOPMENT");
+    assert.match(restored.rows[0].reviewNotes, /person@example\.test/);
+    assert.equal(restored.rows[0].birthDataHmac, hmac);
+    assert.equal(Number(restored.rows[0].grants), 2);
+    assert.equal(Number(restored.rows[0].aliases), 1);
+
+    await client.query(
+      `UPDATE "KpHistoricalKundaliConsentEvidence"
+       SET status = 'WITHDRAWN', "withdrawnAt" = $2,
+           "attestingPersonReferenceId" = NULL, "evidenceReference" = NULL
+       WHERE "recordId" = $1 AND status = 'GRANTED'`,
+      [internalId, now],
+    );
+    await client.query(
+      `UPDATE "KpHistoricalKundaliRecord" SET
+        dataset = 'WITHDRAWN', "recordId" = NULL, "personReferenceId" = NULL,
+        "birthDataHmac" = NULL, "birthDataHmacKeyVersion" = NULL, "dateOfBirth" = NULL,
+        "exactBirthTime" = NULL, "birthCity" = NULL, latitude = NULL, longitude = NULL,
+        "timeZone" = NULL, "birthTimeAccuracy" = NULL, "birthTimeSource" = NULL, gender = NULL,
+        ayanamsa = NULL, "calculatedChart" = NULL, "engineVersion" = NULL, "calculatedAt" = NULL,
+        "consentStorage" = false, "consentResearch" = false, "consentWithdrawnAt" = $2,
+        "consentEvidenceReviewed" = false, "reviewNotes" = NULL
+       WHERE id = $1`,
+      [internalId, now],
+    );
+    await client.query('DELETE FROM "KpHistoricalKundaliBirthDataHmac" WHERE "recordId" = $1', [internalId]);
+    await client.query(
+      `INSERT INTO "KpHistoricalKundaliAuditLog" ("id", "recordId", "actorUserId", "action", "details")
+       VALUES ($1, $2, $3, 'CONSENT_WITHDRAWN',
+         '{"consentVersion":"kp-historical-consent-v2","birthDataAndChartPurged":true}')`,
+      [randomUUID(), internalId, kpSuperAdmin.user.id],
+    );
+    await client.query("SET CONSTRAINTS ALL IMMEDIATE");
+    const purged = await client.query(
+      `SELECT dataset, "recordId", "dateOfBirth", "exactBirthTime", "birthCity", latitude,
+        longitude, "timeZone", "birthTimeAccuracy", "birthTimeSource", "calculatedChart",
+        "engineVersion", "calculatedAt", "birthDataHmac", "reviewNotes", ayanamsa
+       FROM "KpHistoricalKundaliRecord" WHERE id = $1`,
+      [internalId],
+    );
+    assert.equal(purged.rows[0].dataset, "WITHDRAWN");
+    for (const [field, value] of Object.entries(purged.rows[0])) {
+      if (field !== "dataset") assert.equal(value, null, `${field} was not purged`);
+    }
+    const withdrawalState = await client.query(
+      `SELECT
+        (SELECT count(*) FROM "KpHistoricalKundaliAuditLog" WHERE "recordId" = $1) AS audits,
+        (SELECT count(*) FROM "KpHistoricalKundaliConsentEvidence" WHERE "recordId" = $1 AND status = 'WITHDRAWN'
+          AND "attestingPersonReferenceId" IS NULL AND "evidenceReference" IS NULL) AS withdrawn_consents,
+        (SELECT count(*) FROM "KpHistoricalKundaliBirthDataHmac" WHERE "recordId" = $1) AS aliases`,
+      [internalId],
+    );
+    assert.equal(Number(withdrawalState.rows[0].audits), 3);
+    assert.equal(Number(withdrawalState.rows[0].withdrawn_consents), 2);
+    assert.equal(Number(withdrawalState.rows[0].aliases), 0);
+  } finally {
+    await client.query("ROLLBACK");
+    client.release();
+  }
 });
 
 test("database connection failures return a generic service error without exposing connection details", async () => {

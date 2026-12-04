@@ -1,5 +1,10 @@
-import { Prisma } from "../../generated/prisma/client.ts";
+import { Prisma, type PrismaClient } from "../../generated/prisma/client.ts";
 import { getPrisma } from "./db.ts";
+import {
+  readKpPageSnapshot,
+  type KpPageResult,
+  type KpPageWindow,
+} from "./kp-dashboard-pagination.ts";
 import type {
   KpEventSubmissionRepository,
   KpEventSubmissionRecord,
@@ -62,11 +67,17 @@ export const kpEventSubmissionRepository: KpEventSubmissionRepository = {
     });
     return records.map((record) => ({ ...record, dataset: mapDataset(record.dataset) }));
   },
+  listPendingPage(window) {
+    return listPendingKpEventSubmissionPage(window);
+  },
   async listRecentAudit() {
     return getPrisma().kpEventReviewAudit.findMany({
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: 100,
     });
+  },
+  listRecentAuditPage(window) {
+    return listRecentKpEventReviewAuditPage(window);
   },
   async listApproved() {
     const records = await getPrisma().kpEventSubmission.findMany({
@@ -131,4 +142,46 @@ export const kpEventSubmissionRepository: KpEventSubmissionRepository = {
 
 export async function listPendingKpEventSubmissions(): Promise<KpEventSubmissionRecord[]> {
   return kpEventSubmissionRepository.listPending();
+}
+
+export async function listPendingKpEventSubmissionPage(
+  window: KpPageWindow,
+  prisma: PrismaClient = getPrisma(),
+): Promise<KpPageResult<KpEventSubmissionRecord>> {
+  const where = { status: "PENDING" as const };
+  const result = await readKpPageSnapshot<Prisma.TransactionClient, Awaited<ReturnType<typeof prisma.kpEventSubmission.findMany>>[number]>(
+    (operation, options) => prisma.$transaction(operation, options),
+    window,
+    {
+      count: (transaction) => transaction.kpEventSubmission.count({ where }),
+      findMany: (transaction, page) => transaction.kpEventSubmission.findMany({
+        where,
+        orderBy: [{ reviewRequestedAt: "asc" }, { id: "asc" }],
+        skip: page.skip,
+        take: page.take,
+      }),
+    },
+  );
+  return {
+    ...result,
+    items: result.items.map((record) => ({ ...record, dataset: mapDataset(record.dataset) })),
+  };
+}
+
+export async function listRecentKpEventReviewAuditPage(
+  window: KpPageWindow,
+  prisma: PrismaClient = getPrisma(),
+): Promise<KpPageResult<Awaited<ReturnType<typeof prisma.kpEventReviewAudit.findMany>>[number]>> {
+  return readKpPageSnapshot<Prisma.TransactionClient, Awaited<ReturnType<typeof prisma.kpEventReviewAudit.findMany>>[number]>(
+    (operation, options) => prisma.$transaction(operation, options),
+    window,
+    {
+      count: (transaction) => transaction.kpEventReviewAudit.count(),
+      findMany: (transaction, page) => transaction.kpEventReviewAudit.findMany({
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip: page.skip,
+        take: page.take,
+      }),
+    },
+  );
 }

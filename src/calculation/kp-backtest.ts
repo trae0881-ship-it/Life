@@ -11,6 +11,8 @@ export const KP_EVENT_CATEGORIES = [
   "property-purchase",
   "foreign-travel",
   "major-relocation",
+  "financial-milestone",
+  "other-important-event",
 ] as const;
 export const KP_EVENT_BIRTH_TIME_CONFIDENCE = ["verified-exact", "within-5-minutes", "within-15-minutes", "within-1-hour", "approximate", "unknown"] as const;
 export const KP_BACKTEST_MINIMUM_EVENTS = 10;
@@ -24,6 +26,7 @@ export const KP_EVENT_TOPIC_RULES: Partial<Record<(typeof KP_EVENT_CATEGORIES)[n
   marriage: { topicHouses: [2, 7, 11], keyCusps: [7] },
   "property-purchase": { topicHouses: [4, 11, 12], keyCusps: [4] },
   "foreign-travel": { topicHouses: [3, 9, 12], keyCusps: [9, 12] },
+  "financial-milestone": { topicHouses: [2, 11], keyCusps: [2, 11] },
 };
 
 export type KpEventDataset = "development" | "validation";
