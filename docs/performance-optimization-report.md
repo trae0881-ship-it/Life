@@ -33,6 +33,7 @@ The chart benchmark is sensitive to Swiss Ephemeris initialization, JIT compilat
 ### Calculation paths
 
 - Added a single-entry, process-local cache for the verified ephemeris manifest and asset identities. The cache is bounded and stores no chart or personal-report data.
+- The cached manifest and nested asset records are frozen before returning, preventing callers from mutating shared cache state.
 - Manifest and asset identity includes device/inode, size, modification time, and change time. A changed identity triggers SHA-256 verification; files are checked again after hashing to detect changes during verification. The existing integrity error remains explicit.
 - Grouped KP coverage and event/candidate intervals by profile and category. Sorted interval indexes with prefix maximum end-times support strict overlap checks with binary search instead of scanning every event against every candidate.
 - Replaced repeated incompatible-ID array membership checks with a `Set`. Dasha matching still requires all three lords to match.
@@ -70,7 +71,7 @@ Both runs returned the same expected result: `ready`, sample size 1,500, 150 pro
 ## 5. Correctness verification
 
 - Existing chart receipt hashes remained identical for repeated inputs.
-- The integrity-cache test confirms unchanged assets reuse the cached manifest and a changed same-size asset is rejected after its metadata changes.
+- The integrity-cache test confirms unchanged assets reuse the immutable cached manifest and a changed same-size asset is rejected after its metadata changes.
 - Backtest tests cover matching Dasha lords and strict interval boundaries, including candidates that touch but do not overlap an event.
 - No astronomical precision, timezone resolution, calculation rounding, historical report behavior, or saved data was changed.
 - No independent astrology reference dataset was used for this performance task; no new accuracy claim is made.
