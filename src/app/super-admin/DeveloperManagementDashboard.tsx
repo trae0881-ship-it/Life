@@ -95,9 +95,7 @@ export default function DeveloperManagementDashboard() {
     ["Suspended", summary.suspended],
   ] as const;
 
-  return <div className="super-admin-content">
-    <p className="super-admin-eyebrow">API PLATFORM · ACCESS CONTROL</p>
-    <h1>Developer verification</h1>
+  return <div className="developer-management">
     <p className="super-admin-description">Review Developer applications and manage account access. Verification and role promotion are recorded together with the acting Super Admin.</p>
     <div className="super-admin-metrics">{cards.map(([label, value]) => <article className="super-admin-card" key={label}><h2>{label}</h2><p>{value.toLocaleString()}</p></article>)}</div>
     {message && <p className="developer-admin-message" role="status">{message}</p>}
@@ -116,13 +114,14 @@ export default function DeveloperManagementDashboard() {
       <p className="developer-admin-result-count" aria-live="polite">{busy ? "Loading applications…" : `${total.toLocaleString()} application${total === 1 ? "" : "s"}`}</p>
       <div className="developers-table-wrap">
         <table className="developers-table developer-admin-table">
-          <thead><tr><th>Developer</th><th>Organization</th><th>Status</th><th>Application</th><th>Submitted</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Developer</th><th>Account role</th><th>Project</th><th>Developer status</th><th>Application</th><th>Registered</th><th>Actions</th></tr></thead>
           <tbody>{records.map((record) => <tr key={record.userId}>
             <td><strong>{record.user.fullName || record.user.email}</strong><br /><small>{record.user.email}</small><br /><code>{record.userId}</code></td>
+            <td><span className="developer-account-role">{record.user.role}</span></td>
             <td>{record.organizationName || "—"}{record.website && <><br /><a href={record.website} rel="noreferrer" target="_blank">{record.website}</a></>}</td>
             <td><span className={`developer-status developer-status-${record.status.toLowerCase()}`}>{record.status.replaceAll("_", " ")}</span>{record.rejectionReason && <p className="developers-note">Reason: {record.rejectionReason}</p>}</td>
-            <td><strong>Use case:</strong> {record.applicationReason || "—"}{record.description && <p>{record.description}</p>}{record.supportEmail && <small>{record.supportEmail}</small>}</td>
-            <td>{new Date(record.submittedAt).toLocaleDateString()}</td>
+            <td><strong>Use case:</strong> {record.applicationReason || "—"}{record.description && <p>{record.description}</p>}{record.supportEmail && <small>{record.supportEmail}</small>}<p><small>Submitted {new Date(record.submittedAt).toLocaleDateString()}</small></p></td>
+            <td><time dateTime={record.user.createdAt}>{new Date(record.user.createdAt).toLocaleDateString()}</time></td>
             <td className="developer-admin-actions">
               {record.status === "PENDING" && <>
                 <button disabled={busy} onClick={() => void review(record, "verify")} type="button">Verify</button>
@@ -132,7 +131,7 @@ export default function DeveloperManagementDashboard() {
               {record.status === "SUSPENDED" && <button disabled={busy} onClick={() => void review(record, "reactivate")} type="button">Reactivate</button>}
             </td>
           </tr>)}
-          {!records.length && <tr><td colSpan={6}>{busy ? "Loading…" : "No Developer applications match these filters."}</td></tr>}</tbody>
+          {!records.length && <tr><td colSpan={7}>{busy ? "Loading…" : "No Developer applications match these filters."}</td></tr>}</tbody>
         </table>
       </div>
       <nav className="super-admin-pagination" aria-label="Developer application pages">

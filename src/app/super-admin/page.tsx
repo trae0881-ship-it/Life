@@ -9,5 +9,5 @@ export default async function SuperAdminPage() {
   if (!user) redirect("/super-login");
   if (user.role !== "SUPER_ADMIN") notFound();
 
-  return <SuperAdminDashboard email={user.email} userId={user.id} />;
+  return <SuperAdminDashboard email={user.email} />;
 }

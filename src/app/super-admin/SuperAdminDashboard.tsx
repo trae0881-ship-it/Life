@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { readLanguagePreference } from "@/presentation/language-preference";
 import { translate, type Language } from "@/presentation/language";
 import SuperAdminReportMonitoring from "./SuperAdminReportMonitoring";
+import DeveloperManagementDashboard from "./DeveloperManagementDashboard";
 
 type Metrics = {
   accounts: number;
@@ -20,11 +21,11 @@ type AdminUser = {
   id: string;
   email: string;
   fullName: string | null;
-  role: "USER" | "DEVELOPER" | "ADMIN" | "SUPER_ADMIN";
+  role: "USER";
   createdAt: string;
   profileCount: number;
 };
-type UserFilters = { query: string; role: string };
+type UserFilters = { query: string };
 type AuditEvent = {
   id: string;
   actorUserId: string | null;
@@ -38,12 +39,13 @@ type AuditEvent = {
   createdAt: string;
 };
 type AuditFilters = { action: string; startDate: string; endDate: string };
-type ModuleId = "overview" | "users" | "kundaliReports" | "health" | "auditLogs";
+type ModuleId = "overview" | "users" | "developers" | "kundaliReports" | "health" | "auditLogs";
 
-const modules: ModuleId[] = ["overview", "users", "kundaliReports", "health", "auditLogs"];
+const modules: ModuleId[] = ["overview", "kundaliReports", "health", "auditLogs"];
 const moduleLabels: Record<ModuleId, string> = {
   overview: "superAdmin.overview",
   users: "superAdmin.users",
+  developers: "superAdmin.developers",
   kundaliReports: "superAdmin.kundaliReports",
   health: "superAdmin.health",
   auditLogs: "superAdmin.auditLogs",
@@ -72,7 +74,7 @@ function validUserList(value: unknown): value is { users: AdminUser[]; page: num
       return typeof item.id === "string"
         && typeof item.email === "string"
         && (item.fullName === null || typeof item.fullName === "string")
-        && ["USER", "DEVELOPER", "ADMIN", "SUPER_ADMIN"].includes(item.role as string)
+        && item.role === "USER"
         && typeof item.createdAt === "string"
         && Number.isSafeInteger(item.profileCount);
     });
@@ -102,9 +104,16 @@ function validAuditList(value: unknown): value is { events: AuditEvent[]; page: 
     });
 }
 
-export default function SuperAdminDashboard({ email, userId }: { email: string; userId: string }) {
+export default function SuperAdminDashboard({
+  email,
+  initialModule = "overview",
+}: {
+  email: string;
+  initialModule?: ModuleId;
+}) {
   const [language, setLanguage] = useState<Language>("en");
-  const [activeModule, setActiveModule] = useState<ModuleId>("overview");
+  const [activeModule, setActiveModule] = useState<ModuleId>(initialModule);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -116,12 +125,8 @@ export default function SuperAdminDashboard({ email, userId }: { email: string; 
   const [usersLoading, setUsersLoading] = useState(false);
   const [usersLoaded, setUsersLoaded] = useState(false);
   const [usersError, setUsersError] = useState(false);
-  const [roleUpdatingId, setRoleUpdatingId] = useState("");
-  const [roleUpdateError, setRoleUpdateError] = useState(false);
-  const [roleUpdateDenied, setRoleUpdateDenied] = useState(false);
   const [accountSearch, setAccountSearch] = useState("");
-  const [roleSearch, setRoleSearch] = useState("ALL");
-  const [appliedFilters, setAppliedFilters] = useState<UserFilters>({ query: "", role: "ALL" });
+  const [appliedFilters, setAppliedFilters] = useState<UserFilters>({ query: "" });
   const [usersDenied, setUsersDenied] = useState(false);
   const usersRequest = useRef<AbortController | null>(null);
   const [auditEvents, setAuditEvents] = useState<AuditEvent[]>([]);
@@ -207,8 +212,8 @@ export default function SuperAdminDashboard({ email, userId }: { email: string; 
     setUsersDenied(false);
     try {
       const params = new URLSearchParams({ page: String(page) });
+      params.set("role", "USER");
       if (filters.query) params.set("q", filters.query);
-      if (filters.role !== "ALL") params.set("role", filters.role);
       const response = await fetch(`/api/super-admin/users?${params}`, { cache: "no-store", signal: controller.signal });
       if (response.status === 401 || response.status === 403) {
         setUsersDenied(true);
@@ -261,33 +266,6 @@ export default function SuperAdminDashboard({ email, userId }: { email: string; 
     }
   }, []);
 
-  async function updateUserRole(account: AdminUser, role: string) {
-    if (account.id === userId || account.role === "SUPER_ADMIN" || !["USER", "DEVELOPER", "ADMIN"].includes(role)) return;
-    setRoleUpdatingId(account.id);
-    setRoleUpdateError(false);
-    setRoleUpdateDenied(false);
-    try {
-      const response = await fetch(`/api/super-admin/users/${encodeURIComponent(account.id)}/role`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role }),
-      });
-      if (response.status === 401 || response.status === 403) {
-        setRoleUpdateDenied(true);
-        throw new Error("Role update was denied.");
-      }
-      if (!response.ok) throw new Error("Role update failed.");
-      const result: unknown = await response.json();
-      if (!result || typeof result !== "object" || !("role" in result) || result.role !== role) throw new Error("Role update response was invalid.");
-      setUsers((current) => current.map((item) => item.id === account.id ? { ...item, role: role as AdminUser["role"] } : item));
-      if (auditLoaded) void loadAuditEvents(1, appliedAuditFilters);
-    } catch {
-      setRoleUpdateError(true);
-    } finally {
-      setRoleUpdatingId("");
-    }
-  }
-
   useEffect(() => {
     if (activeModule === "users" && !usersLoaded && !usersLoading && !usersError) {
       void loadUsers(1, appliedFilters);
@@ -324,9 +302,13 @@ export default function SuperAdminDashboard({ email, userId }: { email: string; 
 
   function applyUserFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const nextFilters = { query: accountSearch.trim(), role: roleSearch };
+    const nextFilters = { query: accountSearch.trim() };
     setAppliedFilters(nextFilters);
     void loadUsers(1, nextFilters);
+  }
+
+  function closeMobileNavigation() {
+    setMobileNavOpen(false);
   }
 
   function applyAuditFilters(event: FormEvent<HTMLFormElement>) {
@@ -344,35 +326,72 @@ export default function SuperAdminDashboard({ email, userId }: { email: string; 
   ];
 
   return (
-    <main className="super-admin-shell">
+    <div className="super-admin-shell super-admin-dashboard-shell">
       <aside className="super-admin-sidebar">
         <a className="super-admin-brand" href="/super-admin">{t("superAdmin.title")}<small>LIFE · OPERATIONS</small></a>
+        <button
+          aria-controls="super-admin-navigation"
+          aria-expanded={mobileNavOpen}
+          className="super-admin-menu-toggle"
+          onClick={() => setMobileNavOpen((open) => !open)}
+          type="button"
+        >
+          <span aria-hidden="true">{mobileNavOpen ? "×" : "☰"}</span>
+          {mobileNavOpen ? t("superAdmin.closeNavigation") : t("superAdmin.openNavigation")}
+        </button>
         <p className="super-admin-identity"><span>{t("superAdmin.signedInAs")}</span><b>{email}</b></p>
-        <nav aria-label={t("superAdmin.navigation")} className="super-admin-nav">
-          {modules.map((module) => (
+        <nav aria-label={t("superAdmin.navigation")} className={`super-admin-nav${mobileNavOpen ? " is-open" : ""}`} id="super-admin-navigation">
+          <div className="super-admin-nav-group">
+            <p className="super-admin-nav-heading">{t("superAdmin.accountManagement")}</p>
             <button
-              aria-current={activeModule === module ? "page" : undefined}
-              className={activeModule === module ? "active" : ""}
-              key={module}
-              onClick={() => setActiveModule(module)}
+              aria-current={activeModule === "users" ? "page" : undefined}
+              className={activeModule === "users" ? "active" : ""}
+              onClick={() => { setActiveModule("users"); closeMobileNavigation(); }}
               type="button"
             >
-              {t(moduleLabels[module])}
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+              {t("superAdmin.users")}
             </button>
-          ))}
-          <a href="/super-admin/seo">{t("superAdmin.seoManagement")}</a>
-          <a href="/super-admin/blogs">Blog Management</a>
-          <a href="/super-admin/api">API Management</a>
-          <a href="/super-admin/api-products">API Products</a>
-          <a href="/super-admin/developers">Developer verification</a>
-          <a href="/super-admin/api-analytics">API analytics</a>
-          <a href="/super-admin/api-billing">API plans & billing</a>
-          <a href="/super-admin/database">Database Center</a>
-          <a href="/super-admin/kp-learning">KP Learning &amp; Research</a>
-          <a href="/super-admin/kp-accuracy">KP Accuracy Audit</a>
-          <a href="/super-admin/calculation-audit">Calculation audit</a>
-          <a href="/learning/manage">YouTube Learning</a>
-          <a href="/admin/scripts">Head / body scripts</a>
+            <a
+              aria-current={activeModule === "developers" ? "page" : undefined}
+              className={activeModule === "developers" ? "active" : ""}
+              href="/super-admin/developers"
+              onClick={closeMobileNavigation}
+            >
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+                <path d="m8 17-5-5 5-5m8 10 5-5-5-5m-2-7-4 20" />
+              </svg>
+              {t("superAdmin.developers")}
+            </a>
+          </div>
+          <div className="super-admin-nav-group">
+            <p className="super-admin-nav-heading">{t("superAdmin.workspace")}</p>
+            {modules.map((module) => (
+              <button
+                aria-current={activeModule === module ? "page" : undefined}
+                className={activeModule === module ? "active" : ""}
+                key={module}
+                onClick={() => { setActiveModule(module); closeMobileNavigation(); }}
+                type="button"
+              >
+                {t(moduleLabels[module])}
+              </button>
+            ))}
+            <a href="/super-admin/seo">{t("superAdmin.seoManagement")}</a>
+            <a href="/super-admin/blogs">Blog Management</a>
+            <a href="/super-admin/api">API Management</a>
+            <a href="/super-admin/api-products">API Products</a>
+            <a href="/super-admin/api-analytics">API analytics</a>
+            <a href="/super-admin/api-billing">API plans & billing</a>
+            <a href="/super-admin/database">Database Center</a>
+            <a href="/super-admin/kp-learning">KP Learning &amp; Research</a>
+            <a href="/super-admin/kp-accuracy">KP Accuracy Audit</a>
+            <a href="/super-admin/calculation-audit">Calculation audit</a>
+            <a href="/learning/manage">YouTube Learning</a>
+            <a href="/admin/scripts">Head / body scripts</a>
+          </div>
         </nav>
         <div className="super-admin-sidebar-foot">
           <a href="/dashboard">{t("superAdmin.userPanel")}</a>
@@ -383,7 +402,7 @@ export default function SuperAdminDashboard({ email, userId }: { email: string; 
         </div>
       </aside>
 
-      <section className="super-admin-main">
+      <main className="super-admin-main">
         <header className="super-admin-topbar"><span>{t(moduleLabels[activeModule])}</span><span>{t("superAdmin.title")}</span></header>
         <div className="super-admin-content">
           <p className="super-admin-eyebrow">LIFE · ADMINISTRATION</p>
@@ -430,13 +449,6 @@ export default function SuperAdminDashboard({ email, userId }: { email: string; 
                   <span>{t("superAdmin.searchAccount")}</span>
                   <input maxLength={254} onChange={(event) => setAccountSearch(event.target.value)} value={accountSearch} />
                 </label>
-                <label>
-                  <span>{t("superAdmin.roleFilter")}</span>
-                  <select onChange={(event) => setRoleSearch(event.target.value)} value={roleSearch}>
-                    <option value="ALL">{t("superAdmin.allEvents")}</option>
-                    {(["USER", "DEVELOPER", "ADMIN", "SUPER_ADMIN"] as const).map((role) => <option key={role} value={role}>{role}</option>)}
-                  </select>
-                </label>
                 <button type="submit">{t("superAdmin.search")}</button>
               </form>
               {usersLoading ? <p aria-live="polite" className="super-admin-state">{t("superAdmin.loading")}</p> : null}
@@ -447,7 +459,6 @@ export default function SuperAdminDashboard({ email, userId }: { email: string; 
                 </div>
               ) : null}
               {usersDenied ? <p className="super-admin-error" role="alert">{t("superAdmin.permissionDenied")}</p> : null}
-              {roleUpdateError ? <p className="super-admin-error" role="alert">{t(roleUpdateDenied ? "superAdmin.permissionDenied" : "superAdmin.roleUpdateError")}</p> : null}
               {!usersLoading && !usersError && !usersDenied && users.length === 0 ? <p className="super-admin-unavailable" role="status">{t("superAdmin.noUsers")}</p> : null}
               {!usersLoading && !usersError && !usersDenied && users.length > 0 ? (
                 <>
@@ -458,7 +469,6 @@ export default function SuperAdminDashboard({ email, userId }: { email: string; 
                         <th scope="col">{t("superAdmin.accountId")}</th>
                         <th scope="col">{t("superAdmin.fullName")}</th>
                         <th scope="col">{t("superAdmin.email")}</th>
-                        <th scope="col">{t("superAdmin.role")}</th>
                         <th scope="col">{t("superAdmin.created")}</th>
                         <th scope="col">{t("superAdmin.profileCount")}</th>
                       </tr></thead>
@@ -467,7 +477,6 @@ export default function SuperAdminDashboard({ email, userId }: { email: string; 
                           <td>{account.id}</td>
                           <td>{account.fullName ?? "—"}</td>
                           <td>{account.email}</td>
-                          <td><label className="sr-only" htmlFor={`role-${account.id}`}>{t("superAdmin.roleManagement")} · {account.email}</label><select id={`role-${account.id}`} aria-label={`${t("superAdmin.roleManagement")} ${account.email}`} disabled={account.id === userId || account.role === "SUPER_ADMIN" || roleUpdatingId === account.id} onChange={(event) => void updateUserRole(account, event.target.value)} value={account.role}><option value="USER">USER</option><option value="DEVELOPER">DEVELOPER</option><option value="ADMIN">ADMIN</option>{account.role === "SUPER_ADMIN" && <option value="SUPER_ADMIN">SUPER_ADMIN</option>}</select></td>
                           <td><time dateTime={account.createdAt}>{new Intl.DateTimeFormat(language === "hi" ? "hi-IN" : "en", { dateStyle: "medium" }).format(new Date(account.createdAt))}</time></td>
                           <td>{account.profileCount}</td>
                         </tr>
@@ -484,6 +493,8 @@ export default function SuperAdminDashboard({ email, userId }: { email: string; 
             </section>
           ) : activeModule === "kundaliReports" ? (
             <SuperAdminReportMonitoring language={language} />
+          ) : activeModule === "developers" ? (
+            <DeveloperManagementDashboard />
           ) : activeModule === "auditLogs" ? (
             <section aria-label={t("superAdmin.auditLogs")} className="super-admin-audit">
               <form className="super-admin-audit-filters" onSubmit={applyAuditFilters}>
@@ -582,7 +593,7 @@ export default function SuperAdminDashboard({ email, userId }: { email: string; 
             <p className="super-admin-unavailable" role="status">{t("superAdmin.noMetrics")}</p>
           )}
         </div>
-      </section>
-    </main>
+      </main>
+    </div>
   );
 }

@@ -1,7 +1,6 @@
 import { getCurrentUser } from "@/server/auth";
 import { notFound, redirect } from "next/navigation";
-import DeveloperManagementDashboard from "../DeveloperManagementDashboard";
-import "../super-admin.css";
+import SuperAdminDashboard from "../SuperAdminDashboard";
 
 export const dynamic = "force-dynamic";
 
@@ -9,5 +8,5 @@ export default async function SuperAdminDevelopersPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/super-login");
   if (user.role !== "SUPER_ADMIN") notFound();
-  return <main className="super-admin-shell"><DeveloperManagementDashboard /></main>;
+  return <SuperAdminDashboard email={user.email} initialModule="developers" />;
 }
