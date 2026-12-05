@@ -6,6 +6,7 @@ import { isSameOriginMutation, jsonError, RequestBodyError } from "@/server/http
 import { checkRateLimit, requestRateLimitKey } from "@/server/rate-limit";
 import { LEARNING_ROLES, handleLearningProgressRequest } from "@/server/learning-progress-handler";
 import { parseYouTubeUrl, youtubeChannelUrl, youtubeSourceUrl } from "@/server/youtube-learning";
+import { parseVisualDisplaySettings, resolveVisualDisplaySettings } from "@/presentation/visual-learning";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
     if (authorization.status !== 200 || !authorization.user) return denied(authorization.status);
 
     const result = await withUserScopedDatabase(authorization.user.id, async (transaction) => {
-      const [courses, progress] = await Promise.all([
+      const [courses, progress, visualizationSettings] = await Promise.all([
         transaction.learningCourse.findMany({
           where: { status: "PUBLISHED" },
           orderBy: [{ title: "asc" }, { id: "asc" }],
@@ -69,6 +70,24 @@ export async function GET(request: NextRequest) {
                     enabled: true,
                   },
                 },
+                visualizations: {
+                  where: { template: { status: "PUBLISHED" } },
+                  orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+                  select: {
+                    position: true,
+                    learningExplanation: true,
+                    template: {
+                      select: {
+                        id: true,
+                        module: true,
+                        rendererKey: true,
+                        title: true,
+                        educationalDescription: true,
+                        displaySettings: true,
+                      },
+                    },
+                  },
+                },
               },
             },
           },
@@ -77,8 +96,12 @@ export async function GET(request: NextRequest) {
           where: { userId: authorization.user.id },
           select: { lessonId: true, completedAt: true, lastViewedAt: true },
         }),
+        transaction.visualLearningModuleSetting.findMany({
+          select: { module: true, enabled: true, visualizationStates: true, displaySettings: true },
+        }),
       ]);
       const progressByLesson = new Map(progress.map((entry) => [entry.lessonId, entry]));
+      const visualSettings = new Map(visualizationSettings.map((entry) => [entry.module, entry]));
       return {
         courses: courses.map((course) => ({
           ...course,
@@ -95,6 +118,33 @@ export async function GET(request: NextRequest) {
               channel,
               completedAt: lessonProgress?.completedAt?.toISOString() ?? null,
               lastViewedAt: lessonProgress?.lastViewedAt?.toISOString() ?? null,
+              visualizations: lesson.visualizations.flatMap((entry) => {
+                const settings = visualSettings.get(entry.template.module);
+                const states = settings?.visualizationStates;
+                if (states !== undefined && (!states || typeof states !== "object" || Array.isArray(states))) {
+                  throw new Error("Stored visualization availability settings are invalid.");
+                }
+                const typeEnabled = states && typeof states === "object"
+                  ? (states as Record<string, unknown>)[entry.template.rendererKey]
+                  : undefined;
+                if (typeEnabled !== undefined && typeof typeEnabled !== "boolean") {
+                  throw new Error("Stored visualization availability setting is invalid.");
+                }
+                if (settings?.enabled === false || typeEnabled === false) return [];
+                return [{
+                  id: entry.template.id,
+                  module: entry.template.module,
+                  rendererKey: entry.template.rendererKey,
+                  title: entry.template.title,
+                  educationalDescription: entry.template.educationalDescription,
+                  learningExplanation: entry.learningExplanation,
+                  position: entry.position,
+                  displaySettings: resolveVisualDisplaySettings(
+                    parseVisualDisplaySettings(settings?.displaySettings),
+                    parseVisualDisplaySettings(entry.template.displaySettings),
+                  ),
+                }];
+              }),
             };
           }),
         })),

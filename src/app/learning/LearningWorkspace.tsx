@@ -2,8 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import styles from "./learning.module.css";
 import { summarizeLearningProgress } from "@/presentation/learning-progress";
+import type { VisualDisplaySettings, VisualizationModuleId } from "@/presentation/visual-learning";
+
+const VisualizationPreview = dynamic(() => import("./VisualizationPreview"));
 
 type LearningChannel = {
   id: string;
@@ -26,6 +30,17 @@ type LearningLesson = {
   completedAt: string | null;
   lastViewedAt: string | null;
   channel: LearningChannel | null;
+  visualizations: LearningVisualization[];
+};
+type LearningVisualization = {
+  id: string;
+  module: VisualizationModuleId;
+  rendererKey: string;
+  title: string;
+  educationalDescription: string;
+  learningExplanation: string;
+  position: number;
+  displaySettings: VisualDisplaySettings;
 };
 type LearningCourse = {
   id: string;
@@ -63,6 +78,7 @@ export default function LearningWorkspace({ canManage }: { canManage: boolean })
   const [error, setError] = useState("");
   const [progressError, setProgressError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [visualizationId, setVisualizationId] = useState("");
 
   const loadCatalog = useCallback(async () => {
     setLoading(true);
@@ -103,6 +119,9 @@ export default function LearningWorkspace({ canManage }: { canManage: boolean })
       && (difficulty === "ALL" || lesson.difficulty === difficulty));
   }, [selectedCourse, query, topic, difficulty]);
   const selectedLesson = filteredLessons.find((lesson) => lesson.id === lessonId) ?? filteredLessons[0] ?? null;
+  const activeVisualization = selectedLesson?.visualizations.find((item) => item.id === visualizationId)
+    ?? selectedLesson?.visualizations[0]
+    ?? null;
   const progress = summarizeLearningProgress(selectedCourse?.lessons ?? []);
   const totalLessons = progress.total;
   const completedLessons = progress.completed;
@@ -258,6 +277,17 @@ export default function LearningWorkspace({ canManage }: { canManage: boolean })
                 </div>
                 <p className={s.description}>{selectedLesson.description}</p>
                 {selectedLesson.learningObjectives.length > 0 && <section className={s.objectives}><h3>Learning objectives</h3><ul>{selectedLesson.learningObjectives.map((objective) => <li key={objective}>{objective}</li>)}</ul></section>}
+                {selectedLesson.visualizations.length > 0 && <section className={s.visualLessons}>
+                  <div className={s.sectionHeading}><p className={s.eyebrow}>VISUAL LEARNING</p><h2>Lesson diagrams</h2></div>
+                  {selectedLesson.visualizations.length > 1 && <nav aria-label="Lesson diagrams" className={s.visualLessonNav}>
+                    {selectedLesson.visualizations.map((visualization) => <button aria-pressed={visualization.id === activeVisualization?.id} key={visualization.id} onClick={() => setVisualizationId(visualization.id)} type="button">{visualization.title}</button>)}
+                  </nav>}
+                  {activeVisualization && <article className={s.visualLesson} key={activeVisualization.id}>
+                    <p>{activeVisualization.learningExplanation}</p>
+                    <VisualizationPreview rendererKey={activeVisualization.rendererKey} title={activeVisualization.title} settings={activeVisualization.displaySettings} />
+                    <small>{activeVisualization.educationalDescription}</small>
+                  </article>}
+                </section>}
                 {selectedLesson.channel && <p className={s.channelAttribution}>From <a href={selectedLesson.channel.url} target="_blank" rel="noopener noreferrer">{selectedLesson.channel.title}</a></p>}
                 <a className={s.youtubeLink} href={selectedLesson.url} target="_blank" rel="noopener noreferrer">Open on YouTube ↗</a>
               </> : <div className={s.emptyLessons}>Choose a lesson to begin.</div>}

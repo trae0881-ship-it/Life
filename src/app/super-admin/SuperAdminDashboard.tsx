@@ -4,10 +4,12 @@ import dynamic from "next/dynamic";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { readLanguagePreference } from "@/presentation/language-preference";
 import { translate, type Language } from "@/presentation/language";
+import { VISUALIZATION_MODULES, type VisualizationModuleId } from "@/presentation/visual-learning";
 import SuperAdminReportMonitoring from "./SuperAdminReportMonitoring";
 import DeveloperManagementDashboard from "./DeveloperManagementDashboard";
 
 const SuperAdminPerformanceDashboard = dynamic(() => import("./SuperAdminPerformanceDashboard"));
+const VisualLearningManagement = dynamic(() => import("./VisualLearningManagement"));
 
 type Metrics = {
   accounts: number;
@@ -42,9 +44,28 @@ type AuditEvent = {
   createdAt: string;
 };
 type AuditFilters = { action: string; startDate: string; endDate: string };
-type ModuleId = "overview" | "users" | "developers" | "kundaliReports" | "health" | "performance" | "auditLogs";
+type VisualSectionId = "visualDashboard" | "visualTemplates" | "visualSettings" | VisualizationModuleId;
+type ModuleId = "overview" | "users" | "developers" | "kundaliReports" | "health" | "performance" | "auditLogs" | VisualSectionId;
 
 const modules: ModuleId[] = ["overview", "kundaliReports", "health", "performance", "auditLogs"];
+const visualNavigation: { id: VisualSectionId; label: string; icon: string }[] = [
+  { id: "visualDashboard", label: "Visualization Dashboard", icon: "M3 3h7v7H3zM14 3h7v4h-7zM14 10h7v11h-7zM3 14h7v7H3z" },
+  ...VISUALIZATION_MODULES.map((module, index) => ({
+    id: module.id,
+    label: module.label,
+    icon: [
+      "M12 3 3 8l9 5 9-5-9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5",
+      "M4 19V5m0 14h16M8 15l3-4 3 2 5-7",
+      "M12 2v20M2 12h20M5 5l14 14m0-14L5 19",
+      "M12 21s8-5 8-12V5l-8-3-8 3v4c0 7 8 12 8 12Z",
+      "M4 4h16v16H4zM8 8h8v8H8z",
+      "M4 19V5m0 14h16M7 15l4-4 3 2 4-6",
+      "M4 4h16v16H4zM8 8h8M8 12h8M8 16h5",
+    ][index],
+  })),
+  { id: "visualTemplates", label: "Visualization Templates", icon: "M4 4h16v16H4zM8 8h8M8 12h8M8 16h5" },
+  { id: "visualSettings", label: "Visualization Settings", icon: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0-5v2m0 14v2m9-9h-2M5 12H3m15.36-6.36-1.42 1.42M7.06 16.94l-1.42 1.42m12.72 0-1.42-1.42M7.06 7.06 5.64 5.64" },
+];
 const moduleLabels: Record<ModuleId, string> = {
   overview: "superAdmin.overview",
   users: "superAdmin.users",
@@ -53,6 +74,16 @@ const moduleLabels: Record<ModuleId, string> = {
   health: "superAdmin.health",
   performance: "superAdmin.performance",
   auditLogs: "superAdmin.auditLogs",
+  visualDashboard: "Visualization Dashboard",
+  visualTemplates: "Visualization Templates",
+  visualSettings: "Visualization Settings",
+  VEDIC_CHART: "Vedic Chart Management",
+  KP_GRAPH: "KP Graph Management",
+  NUMEROLOGY: "Numerology Visuals",
+  PALMISTRY: "Palmistry Diagrams",
+  TAROT: "Tarot Visuals",
+  LEARNING_GRAPH: "Learning Graphs",
+  REPORT_VISUALIZATION: "Report Visualizations",
 };
 
 function validMetrics(value: unknown): value is Metrics {
@@ -396,6 +427,21 @@ export default function SuperAdminDashboard({
             <a href="/learning/manage">YouTube Learning</a>
             <a href="/admin/scripts">Head / body scripts</a>
           </div>
+          <div className="super-admin-nav-group">
+            <p className="super-admin-nav-heading">Visual Learning Management</p>
+            {visualNavigation.map((item) => (
+              <button
+                aria-current={activeModule === item.id ? "page" : undefined}
+                className={activeModule === item.id ? "active" : ""}
+                key={item.id}
+                onClick={() => { setActiveModule(item.id); closeMobileNavigation(); }}
+                type="button"
+              >
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d={item.icon} /></svg>
+                {item.label}
+              </button>
+            ))}
+          </div>
         </nav>
         <div className="super-admin-sidebar-foot">
           <a href="/dashboard">{t("superAdmin.userPanel")}</a>
@@ -595,6 +641,8 @@ export default function SuperAdminDashboard({
             </section>
           ) : activeModule === "performance" ? (
             <SuperAdminPerformanceDashboard language={language} />
+          ) : visualNavigation.some((item) => item.id === activeModule) ? (
+            <VisualLearningManagement section={activeModule} />
           ) : (
             <p className="super-admin-unavailable" role="status">{t("superAdmin.noMetrics")}</p>
           )}

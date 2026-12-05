@@ -33,6 +33,7 @@ export const REQUIRED_MIGRATIONS = [
   "20261205115900_kp_hmac_backfill_audit_action",
   "20261205120000_kp_historical_privacy_integrity",
   "20261205130000_youtube_learning",
+  "20261205130001_visual_learning_management",
 ] as const;
 
 const SENSITIVE_TABLES = new Set([
